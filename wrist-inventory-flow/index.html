@@ -1,0 +1,345 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wrist Inventory Flow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one dark HUD world. A flow map of three lanes on top, a large stage viewer under it, then the slot-state key and the rules. */
+:root{
+  color-scheme: dark;
+  --ink:#04070c;        /* page ground */
+  --panel:#0a1220;      /* raised surface */
+  --panel-2:#101b2d;
+  --line:#1d3b47;       /* hairlines, cyan-biased */
+  --text:#f2fbff;
+  --muted:#8fa9b5;
+  --cyan:#60e2ec;       /* hologram */
+  --gold:#ead065;       /* highlight / target */
+  --red:#ff5c5c;        /* full */
+  --orange:#ffab3d;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --label:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+h1{font-family:var(--display);font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:.02em;line-height:1.05;text-transform:uppercase}
+h1 b{color:var(--gold);font-weight:400}
+h2{font-family:var(--display);font-size:1.7rem;letter-spacing:.03em;text-transform:uppercase}
+.eyebrow{font-family:var(--label);font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-size:.9rem}
+p{margin:0;max-width:65ch}
+.lead{color:var(--muted);font-size:1.08rem}
+header{display:flex;flex-direction:column;gap:14px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.fact{border:1px solid var(--line);background:var(--panel);padding:8px 14px;font-family:var(--label);font-weight:600;letter-spacing:.06em;font-size:1rem}
+.fact b{color:var(--gold);font-family:var(--display);font-weight:400;font-size:1.15rem;margin-right:6px;letter-spacing:.03em}
+section{display:flex;flex-direction:column;gap:18px}
+.sec-head{display:flex;flex-direction:column;gap:6px}
+
+/* flow map */
+.lanes{display:flex;flex-direction:column;gap:12px}
+.lane{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:14px}
+.lane-name{font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-size:1.15rem;line-height:1.15}
+.lane-name small{display:block;font-family:var(--label);font-weight:600;color:var(--muted);letter-spacing:.08em;font-size:.82rem;margin-top:4px;text-transform:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.arrow{color:var(--cyan);font-family:var(--label);font-weight:700;font-size:1.3rem;opacity:.8}
+.fork{display:flex;flex-direction:column;gap:6px;border-left:2px solid var(--line);padding-left:8px}
+.or{font-family:var(--label);font-weight:600;color:var(--muted);letter-spacing:.14em;font-size:.72rem;text-transform:uppercase}
+.node{appearance:none;cursor:pointer;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:7px 12px 7px 7px;font:600 1rem var(--label);letter-spacing:.05em;text-transform:uppercase;text-align:left;min-width:0}
+.node .n{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:400 .95rem var(--display)}
+.node small{display:block;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:.02em;font-size:.8rem;line-height:1.2}
+.node:hover{border-color:var(--cyan)}
+.node:focus-visible,.thumb:focus-visible,.nav:focus-visible,.next-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.node[aria-current="true"]{border-color:var(--gold);background:#2a2614;box-shadow:0 0 0 1px var(--gold) inset}
+.node.red .n{border-color:var(--red);color:var(--red)}
+.pass{font-family:var(--label);color:var(--muted);font-weight:600;letter-spacing:.06em;font-size:.86rem;border:1px dashed var(--line);padding:6px 10px}
+
+/* stage viewer */
+.viewer{border:1px solid var(--line);background:var(--panel)}
+.shot{position:relative;aspect-ratio:16/9;max-width:100%;background:#000}
+.shot img{width:100%;height:100%;display:block;object-fit:cover}
+.nav{appearance:none;position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:1px solid var(--line);background:rgba(4,7,12,.72);color:var(--text);font:400 1.5rem var(--display);cursor:pointer}
+.nav:hover{border-color:var(--gold);color:var(--gold)}
+.nav.prev{left:10px}.nav.next{right:10px}
+.info{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:0;border-top:1px solid var(--line)}
+.info>div{padding:18px 20px;min-width:0}
+.info>div+div{border-left:1px solid var(--line)}
+.stage-id{display:flex;align-items:center;gap:14px}
+.badge{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:400 1.7rem var(--display)}
+.stage-name{font-family:var(--display);font-size:1.6rem;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
+.stage-sub{font-family:var(--label);font-weight:600;color:var(--cyan);letter-spacing:.16em;font-size:.82rem;text-transform:uppercase}
+.k{font-family:var(--label);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.k.do{color:var(--gold)}.k.ui{color:var(--cyan)}
+.info ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px}
+.nexts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.next-btn{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:7px 12px;font:600 .95rem var(--label);letter-spacing:.05em;text-transform:uppercase}
+.next-btn b{color:var(--gold);font-family:var(--display);font-weight:400;margin-right:6px}
+.next-btn:hover{border-color:var(--gold)}
+.thumbs{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;padding:10px;border-top:1px solid var(--line)}
+.thumb{appearance:none;cursor:pointer;padding:0;border:1px solid var(--line);background:#000;position:relative;aspect-ratio:16/9;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.6}
+.thumb span{position:absolute;left:3px;top:2px;font:400 .8rem var(--display);color:var(--gold);text-shadow:0 0 4px #000}
+.thumb[aria-current="true"]{border-color:var(--gold)}
+.thumb[aria-current="true"] img,.thumb:hover img{opacity:1}
+.hint{font-family:var(--label);color:var(--muted);letter-spacing:.06em;font-size:.9rem}
+
+/* slot key */
+.key{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.slot{border:1px solid var(--line);background:var(--panel);padding:16px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cell{height:74px;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);display:grid;place-items:center;font:400 1.5rem var(--display)}
+.cell.item{background:linear-gradient(#60e2ec55,#60e2ec1c);box-shadow:0 0 0 3px var(--cyan) inset;color:var(--text)}
+.cell.hi{background:linear-gradient(#ead06575,#ead06526);box-shadow:0 0 0 4px var(--gold) inset;transform:translateY(-8px);color:var(--text)}
+.cell.grip{background:linear-gradient(#ead06575,#ead06526);box-shadow:0 0 0 4px var(--gold) inset;transform:translateY(-8px);color:var(--gold)}
+.cell.empty{background:#0d1826;outline:2px dashed #60e2ec99;outline-offset:-4px;color:#60e2ec99}
+.cell.full{background:#ff5c5c40;box-shadow:0 0 0 4px var(--red) inset;color:var(--text)}
+.slot h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:1.05rem}
+.slot p{color:var(--muted);font-size:.93rem;line-height:1.4}
+.slot .where{font-family:var(--label);font-weight:600;letter-spacing:.08em;color:var(--cyan);font-size:.82rem;text-transform:uppercase}
+
+/* rules */
+.tablebox{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--label);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td .tag{font-family:var(--display);color:var(--gold);margin-right:8px;white-space:nowrap}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{border:1px solid var(--line);background:var(--panel);padding:18px 20px;min-width:0}
+.note h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:1.1rem;margin-bottom:8px}
+.note ul{margin:0;padding-left:1.1em;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.note.open h3{color:var(--orange)}
+footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:860px){
+  .lane{grid-template-columns:1fr}
+  .info{grid-template-columns:1fr}
+  .info>div+div{border-left:0;border-top:1px solid var(--line)}
+  .thumbs{grid-template-columns:repeat(6,1fr)}
+  .key{grid-template-columns:repeat(2,1fr)}
+  .notes{grid-template-columns:1fr}
+  .nav{width:36px;height:52px}
+}
+@media (prefers-reduced-motion:no-preference){.shot img{transition:opacity .18s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Teabag · VR · Band Fan</div>
+    <h1>Wrist Inventory <b>UI-UX Flow</b></h1>
+    <p class="lead">Kho đồ nhanh nằm trên cổ tay: một dải 5 ô hologram bung ra phía trên các ngón tay. Trang này đi qua 12 giai đoạn của thiết kế Band Fan, theo đúng thứ tự người chơi gặp chúng.</p>
+    <div class="facts">
+      <div class="fact"><b>5</b>ô đồ, không chứa vũ khí</div>
+      <div class="fact"><b>Giữ Y / B</b>để mở, bấm nhanh là reload</div>
+      <div class="fact"><b>Grip</b>để lấy, thả để cất</div>
+      <div class="fact"><b>Hai tay</b>bố cục lật gương</div>
+    </div>
+  </header>
+
+  <section aria-labelledby="map-h">
+    <div class="sec-head">
+      <div class="eyebrow">Sơ đồ</div>
+      <h2 id="map-h">Ba nhánh của flow</h2>
+      <p class="lead">Bấm vào một giai đoạn để xem hình bên dưới. Chỗ có chữ "hoặc" là nơi flow rẽ theo hành động của người chơi.</p>
+    </div>
+    <div class="lanes">
+      <div class="lane">
+        <div class="lane-name">Mở kho<small>Từ bàn tay trống tới band 5 ô</small></div>
+        <div class="row">
+          <button class="node" data-go="1"><span class="n">01</span><span>Hold to open<small>Giữ Y</small></span></button><span class="arrow">→</span>
+          <button class="node" data-go="2"><span class="n">02</span><span>Opening<small>Band bung ra</small></span></button><span class="arrow">→</span>
+          <button class="node" data-go="3"><span class="n">03</span><span>Open<small>Sẵn sàng</small></span></button>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="lane-name">Lấy item<small>Tay kia với vào một ô có đồ</small></div>
+        <div class="row">
+          <span class="pass">Từ 03</span><span class="arrow">→</span>
+          <button class="node" data-go="4"><span class="n">04</span><span>Reach<small>Ô sáng vàng</small></span></button><span class="arrow">→</span>
+          <button class="node" data-go="5"><span class="n">05</span><span>Grip<small>Nắm item</small></span></button><span class="arrow">→</span>
+          <div class="fork">
+            <button class="node" data-go="6"><span class="n">06</span><span>Pulled out<small>Kéo ra ngoài band</small></span></button>
+            <span class="or">hoặc</span>
+            <button class="node" data-go="7"><span class="n">07</span><span>Let go inside<small>Thả khi còn trong band</small></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="lane-name">Cất item<small>Đang cầm một item, kho đang mở</small></div>
+        <div class="row">
+          <span class="pass">Từ 03</span><span class="arrow">→</span>
+          <div class="fork">
+            <button class="node" data-go="8"><span class="n">08</span><span>Store on a slot<small>Đặt đúng ô trống</small></span></button>
+            <span class="or">hoặc</span>
+            <button class="node" data-go="9"><span class="n">09</span><span>Store assist<small>Thả gần band</small></span></button>
+          </div>
+          <span class="arrow">→</span>
+          <button class="node" data-go="10"><span class="n">10</span><span>Stored<small>+1, vào ô</small></span></button>
+          <span class="arrow">·</span>
+          <button class="node red" data-go="11"><span class="n">11</span><span>Inventory full<small>Hết ô, item rơi</small></span></button>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="lane-name">Biến thể<small>Cùng flow trên tay còn lại</small></div>
+        <div class="row">
+          <button class="node" data-go="12"><span class="n">12</span><span>Right hand<small>Lật gương, mở bằng B</small></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="view-h">
+    <div class="sec-head">
+      <div class="eyebrow">Từng giai đoạn</div>
+      <h2 id="view-h">Người chơi làm gì, UI trả lời thế nào</h2>
+    </div>
+    <div class="viewer">
+      <div class="shot">
+        <img id="shot" src="img/03.jpg" alt="">
+        <button class="nav prev" id="prev" aria-label="Giai đoạn trước">‹</button>
+        <button class="nav next" id="next" aria-label="Giai đoạn sau">›</button>
+      </div>
+      <div class="info" aria-live="polite">
+        <div>
+          <div class="stage-id"><div class="badge" id="badge">03</div><div><div class="stage-sub" id="sub"></div><div class="stage-name" id="name"></div></div></div>
+          <div class="nexts" id="nexts"></div>
+        </div>
+        <div><div class="k do">Người chơi</div><ul id="do"></ul></div>
+        <div><div class="k ui">UI phản hồi</div><ul id="ui"></ul></div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="hint">Dùng phím ← → hoặc bấm vào hình nhỏ để chuyển giai đoạn.</div>
+  </section>
+
+  <section aria-labelledby="key-h">
+    <div class="sec-head">
+      <div class="eyebrow">Ngôn ngữ hình ảnh</div>
+      <h2 id="key-h">Năm trạng thái của một ô</h2>
+      <p class="lead">Màu và hình dạng của ô nói cho người chơi biết ô đó đang ở đâu trong flow, không cần đọc chữ.</p>
+    </div>
+    <div class="key">
+      <div class="slot"><div class="cell item">●</div><h3>Có item</h3><p>Viền cyan, icon item ở giữa ô.</p><div class="where">Giai đoạn 03</div></div>
+      <div class="slot"><div class="cell hi">●</div><h3>Highlight</h3><p>Viền vàng, ô đẩy ra khỏi band khi tay kia tới gần.</p><div class="where">Giai đoạn 04</div></div>
+      <div class="slot"><div class="cell grip">+</div><h3>Đang cầm / đích cất</h3><p>Ô vàng với dấu +: item đã rời ô, hoặc ô sắp nhận item.</p><div class="where">Giai đoạn 05, 08, 09</div></div>
+      <div class="slot"><div class="cell empty">+</div><h3>Trống</h3><p>Nền tối, viền nét đứt, dấu + mờ.</p><div class="where">Giai đoạn 03, 06</div></div>
+      <div class="slot"><div class="cell full">●</div><h3>Đầy</h3><p>Cả band chuyển đỏ khi không còn ô nào trống.</p><div class="where">Giai đoạn 11</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rule-h">
+    <div class="sec-head">
+      <div class="eyebrow">Quy tắc tương tác</div>
+      <h2 id="rule-h">Hành động và kết quả</h2>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Người chơi làm</th><th>Điều kiện</th><th>Kết quả</th><th>Hình</th></tr></thead>
+        <tbody>
+          <tr><td>Giữ Y (tay trái) hoặc B (tay phải)</td><td>Lòng bàn tay hướng về mình, giữ quá ngưỡng reload</td><td>Kho mở và giữ nguyên trạng thái mở</td><td><span class="tag">01–03</span></td></tr>
+          <tr><td>Bấm nhanh Y / B</td><td>Thả trước ngưỡng</td><td>Reload như bình thường, kho không mở</td><td><span class="tag">01</span></td></tr>
+          <tr><td>Đưa tay kia tới một ô có đồ</td><td>Kho đang mở</td><td>Ô highlight, hiện tên item</td><td><span class="tag">04</span></td></tr>
+          <tr><td>Bóp grip trên ô</td><td>Ô đang highlight</td><td>Icon rời ô, model trong suốt xuất hiện trong tay</td><td><span class="tag">05</span></td></tr>
+          <tr><td>Kéo tay ra ngoài band</td><td>Vẫn giữ grip</td><td>Item nằm trong tay, ô thành trống, bộ đếm giảm 1</td><td><span class="tag">06</span></td></tr>
+          <tr><td>Thả grip khi còn trong band</td><td>Chưa kéo ra ngoài</td><td>Item quay về ô cũ</td><td><span class="tag">07</span></td></tr>
+          <tr><td>Đưa item đang cầm lên một ô trống rồi thả</td><td>Còn ô trống</td><td>Item vào đúng ô đó, hiện "+1" và tên item</td><td><span class="tag">08 → 10</span></td></tr>
+          <tr><td>Thả item gần band, không trúng ô nào</td><td>Trong vùng assist, còn ô trống</td><td>Item tự vào ô trống đầu tiên</td><td><span class="tag">09 → 10</span></td></tr>
+          <tr><td>Thả item vào band</td><td>Cả 5 ô đã có đồ</td><td>Band báo đỏ "INVENTORY FULL", item rơi xuống</td><td><span class="tag">11</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <div class="note">
+        <h3>Đọc hình cho đúng</h3>
+        <ul>
+          <li>Vùng assist màu xanh lá ở giai đoạn 09 chỉ vẽ để giải thích. Trong game nó vô hình.</li>
+          <li>Vòng tròn số và tên giai đoạn ở góc trái trên là chú thích của storyboard, không thuộc UI trong game.</li>
+          <li>Bàn tay phải với vào là hình vẽ thế chỗ cho model tay thật.</li>
+          <li>Item trong các ô (Duct Tape, Shield, Grenade, Fuel Can, Ammo Box) là nội dung mẫu để minh hoạ.</li>
+        </ul>
+      </div>
+      <div class="note open">
+        <h3>Chưa có trong bộ hình</h3>
+        <ul>
+          <li>Cách đóng kho và trạng thái khi lòng bàn tay quay đi.</li>
+          <li>Thả item lên một ô đang có đồ.</li>
+          <li>Directed Vacuum (mục còn để ngỏ trong spec).</li>
+          <li>Chuyển động giữa các giai đoạn: thời lượng, easing, âm thanh, rung.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Nguồn hình: 12 khung Band Fan xuất từ file Illustrator của dự án. Quy tắc tương tác theo spec Inventory &amp; Quick Access System v0.7.</footer>
+</div>
+
+<script>
+const STAGES = [
+  {n:1, name:"Hold to open", sub:"Mở kho", next:[2],
+   act:["Xoay lòng bàn tay trái về phía mình.","Giữ nút Y lâu hơn ngưỡng reload."],
+   ui:["Vòng tiến trình vàng chạy quanh đèn ở cổ tay.","Nhãn HOLD Y, kèm nhắc TAP = RELOAD."]},
+  {n:2, name:"Opening", sub:"Mở kho", next:[3],
+   act:["Vẫn giữ Y cho tới khi band mở xong."],
+   ui:["Tia sáng toả từ cổ tay, band 5 ô lớn dần từ đó ra vị trí cuối.","Vị trí cuối của band hiện mờ phía trên các ngón tay."]},
+  {n:3, name:"Open", sub:"Mở kho", next:[4,8],
+   act:["Buông Y. Kho giữ trạng thái mở, tay trái đứng yên làm khay."],
+   ui:["Band 5 ô nằm phía trên các ngón tay, lòng bàn tay để trống.","4 ô có item viền cyan, 1 ô trống nền tối viền nét đứt.","Bộ đếm 4/5 SLOTS ở đầu trái của band."]},
+  {n:4, name:"Reach", sub:"Lấy item", next:[5],
+   act:["Đưa tay phải tới gần ô muốn lấy (ô 4)."],
+   ui:["Ô 4 chuyển vàng và đẩy ra khỏi band.","Tên item hiện phía trên ô, kèm nhắc GRIP TO TAKE."]},
+  {n:5, name:"Grip", sub:"Lấy item", next:[6,7],
+   act:["Bóp grip trên ô đang sáng."],
+   ui:["Icon rời khỏi ô, ô còn lại dấu + vàng.","Model item trong suốt xuất hiện trong tay phải.","Nhãn đổi thành GRIPPED."]},
+  {n:6, name:"Pulled out", sub:"Lấy item", next:[3],
+   act:["Kéo tay ra ngoài band trong khi vẫn giữ grip."],
+   ui:["Item thành vật thật trong tay, nhãn IN HAND.","Ô 4 thành ô trống, có vệt nét đứt nối từ ô tới item.","Bộ đếm giảm còn 3/5."]},
+  {n:7, name:"Let go inside", sub:"Lấy item (huỷ)", next:[3],
+   act:["Thả grip khi tay vẫn còn trong band."],
+   ui:["Item quay về ô cũ, vòng sáng lan quanh ô 4.","Nhãn RETURNED. Bộ đếm vẫn 4/5."]},
+  {n:8, name:"Store on a slot", sub:"Cất item", next:[10],
+   act:["Cầm một item, đưa lên đúng ô trống (ô 5)."],
+   ui:["Ô 5 chuyển vàng, đẩy ra, dấu + sáng lên.","Nhãn SLOT 5, RELEASE TO STORE."]},
+  {n:9, name:"Store assist", sub:"Cất item", next:[10],
+   act:["Thả item ở gần band mà không cần nhắm trúng ô."],
+   ui:["Item tự bay vào ô trống đầu tiên, ô đó sáng vàng.","Nhãn FIRST FREE SLOT, AUTO ASSIGN.","Vùng assist xanh lá chỉ để minh hoạ, trong game không thấy."]},
+  {n:10, name:"Stored", sub:"Cất item", next:[3,11],
+   act:["Buông tay. Item đã nằm trong ô."],
+   ui:["Chữ +1 và tên item hiện phía trên ô vừa nhận.","Ô 5 có icon mới, vòng sáng và tia lửa nhỏ quanh ô.","Bộ đếm lên 5/5."]},
+  {n:11, name:"Inventory full", sub:"Cất item (thất bại)", next:[3],
+   act:["Thử cất thêm một item khi cả 5 ô đã có đồ."],
+   ui:["Cả band và bộ đếm chuyển đỏ, nhãn INVENTORY FULL.","Mũi tên đỏ chỉ xuống: ITEM DROPS, item rơi khỏi tay."]},
+  {n:12, name:"Right hand", sub:"Biến thể", next:[1],
+   act:["Làm y hệt trên tay phải, mở bằng nút B."],
+   ui:["Band lật gương: ô 1 nằm bên phải, ô trống bên trái.","Bộ đếm chuyển sang đầu phải của band."]}
+];
+const pad = n => String(n).padStart(2,"0");
+const $ = id => document.getElementById(id);
+let cur = 3;
+const thumbs = $("thumbs");
+STAGES.forEach(s => {
+  const b = document.createElement("button");
+  b.className = "thumb"; b.dataset.go = s.n; b.setAttribute("aria-label", "Giai đoạn " + pad(s.n) + " " + s.name);
+  b.innerHTML = '<img src="img/' + pad(s.n) + '.jpg" alt="" loading="lazy"><span>' + pad(s.n) + '</span>';
+  thumbs.appendChild(b);
+});
+function li(arr){ return arr.map(t => "<li>" + t + "</li>").join(""); }
+function show(n){
+  cur = ((n - 1 + STAGES.length) % STAGES.length) + 1;
+  const s = STAGES[cur - 1];
+  const img = $("shot"); img.src = "img/" + pad(s.n) + ".jpg"; img.alt = "Giai đoạn " + pad(s.n) + ": " + s.name;
+  $("badge").textContent = pad(s.n); $("name").textContent = s.name; $("sub").textContent = s.sub + " · " + s.n + " / 12";
+  $("do").innerHTML = li(s.act); $("ui").innerHTML = li(s.ui);
+  $("nexts").innerHTML = s.next.map(k => '<button class="next-btn" data-go="' + k + '"><b>' + pad(k) + '</b>' + STAGES[k-1].name + ' →</button>').join("");
+  document.querySelectorAll("[data-go]").forEach(el => { if (el.classList.contains("node") || el.classList.contains("thumb")) el.setAttribute("aria-current", String(+el.dataset.go === cur)); });
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-go]"); if (!el) return;
+  show(+el.dataset.go);
+  if (el.classList.contains("node")) document.querySelector(".viewer").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+});
+$("prev").addEventListener("click", () => show(cur - 1));
+$("next").addEventListener("click", () => show(cur + 1));
+document.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(cur - 1); else if (e.key === "ArrowRight") show(cur + 1); });
+show(3);
+</script>
+
+</body></html>

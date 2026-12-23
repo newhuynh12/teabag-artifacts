@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<!-- Drip customizer (TBG-1482) showcase, built by build.py from the shared gallery template (Concept Art/_showcase_template), with a VI / EN switch. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drip customizer touchscreen showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* One visual world, chosen to sit behind the art: charcoal core, off-white shell, orange accent, cyan glow.
+     Layout: sticky filter + pick bar on top, three sections of a dense image grid, lightbox for close reading. */
+  color-scheme: dark;
+  --core:#1b1d21;      /* page */
+  --plate:#25282e;     /* cards, bar */
+  --seam:#3a3e46;      /* borders */
+  --shell:#ecebe6;     /* main text */
+  --dust:#a3a7ae;      /* secondary text */
+  --accent:#ff8a2a;    /* picks, active */
+  --glow:#6fe3f2;      /* focus, state hints */
+  --display:"Chakra Petch","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--core);color:var(--shell);font-family:var(--body);font-size:15px;line-height:1.55}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+
+header.top{padding:36px 0 20px}
+.eyebrow{font-family:var(--display);font-weight:600;letter-spacing:.12em;font-size:12px;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+.lede{max-width:65ch;color:var(--dust);margin:0}
+.how{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;padding:0;list-style:none;color:var(--dust);font-size:13.5px}
+.how b{color:var(--shell);font-weight:600}
+
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--core) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--seam)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{background:transparent;border:1px solid var(--seam);border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--dust)}
+.tab:hover{color:var(--shell);border-color:var(--dust)}
+.tab[aria-pressed="true"]{background:var(--shell);color:var(--core);border-color:var(--shell)}
+.tab .n{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+.spacer{flex:1 1 20px}
+.picked{font-size:13.5px;color:var(--dust);font-variant-numeric:tabular-nums}
+.picked b{color:var(--accent);font-family:var(--display);font-size:17px}
+.act{background:var(--accent);color:#1b1d21;border:0;border-radius:4px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--seam);border-radius:4px;padding:6px 12px;font-size:13.5px;color:var(--dust)}
+.ghost:hover{color:var(--shell);border-color:var(--dust)}
+.chips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.chip{font-family:var(--display);font-size:12.5px;font-weight:600;background:var(--plate);border:1px solid var(--accent);color:var(--shell);border-radius:3px;padding:2px 8px}
+.chip:hover{background:var(--accent);color:var(--core)}
+
+section.set{padding:34px 0 8px}
+.set-head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:baseline;margin-bottom:16px}
+.set-no{font-family:var(--display);font-weight:700;font-size:15px;color:var(--core);background:var(--shell);padding:2px 10px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.set h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
+.set p{grid-column:2;margin:0;color:var(--dust);max-width:70ch;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.empty{color:var(--dust);padding:40px 0;text-align:center;display:none}
+
+.card{background:var(--plate);border:1px solid var(--seam);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.shot{position:relative;padding:0;border:0;background:#8a8a8a;aspect-ratio:4/3;width:100%;display:block}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot:hover img{filter:brightness(1.06)}
+.num{position:absolute;left:0;top:0;font-family:var(--display);font-weight:700;font-size:15px;background:var(--core);color:var(--shell);padding:3px 10px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);font-variant-numeric:tabular-nums}
+.card.on .num{background:var(--accent);color:var(--core)}
+.meta{display:flex;flex-direction:column;gap:10px;justify-content:space-between;flex:1;padding:10px 12px 12px}
+.meta h3{font-family:var(--display);font-weight:600;font-size:15.5px;margin:0;line-height:1.25}
+.meta p{margin:3px 0 0;color:var(--dust);font-size:12.8px;line-height:1.4}
+.vt{position:absolute;right:8px;bottom:8px;font-family:var(--display);font-weight:700;font-size:13px;background:var(--core);color:var(--glow);border:1px solid var(--glow);border-radius:3px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.status{flex-basis:100%;font-size:12.8px;color:var(--dust);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status:empty{display:none}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--dust);flex:none}
+.status.ok .dot{background:var(--glow)}
+.status.warn .dot{background:var(--accent)}
+#results{padding:34px 0 8px}
+#results h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#results .sub{color:var(--dust);font-size:14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:34px 96px minmax(0,1.2fr) minmax(60px,1fr) 70px;gap:12px;align-items:center;text-align:left;background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:8px 12px 8px 8px;min-width:0}
+.row:hover{border-color:var(--dust)}
+.row .rk{font-family:var(--display);font-weight:700;color:var(--dust);text-align:center;font-variant-numeric:tabular-nums}
+.row img{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:#8a8a8a}
+.row .rn{min-width:0}
+.row .rn b{font-family:var(--display);font-weight:600;font-size:15.5px;display:block}
+.row .rn i{font-style:normal;color:var(--dust);font-size:12.8px;display:block;overflow-wrap:anywhere}
+.row .rb{height:10px;background:var(--core);border-radius:2px;overflow:hidden}
+.row .rb span{display:block;height:100%;background:var(--glow)}
+.row .rc{font-family:var(--display);font-weight:700;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.mine{border-color:var(--accent)}
+@media (max-width:620px){.row{grid-template-columns:28px 72px minmax(0,1fr) 56px}.row .rb{display:none}.row img{width:72px}}
+.pick{flex:none;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:5px;padding:9px 14px;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);white-space:nowrap;transition:background .12s,color .12s,transform .08s}
+.pick::before{content:"+ ";font-weight:700}
+.pick:hover{background:var(--accent);color:var(--core)}
+.pick:active{transform:scale(.98)}
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--core);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.pick[aria-pressed="true"]::before{content:"✓ "}
+.card .pick{width:100%}
+@media (prefers-reduced-motion:reduce){.pick{transition:none}}
+/* this page: latest set first and large, earlier sets small in an archive with small tabs (2026-12-22) */
+section.set.featured{padding-top:28px}
+.featured .set-no{background:var(--accent)}
+.featured h2{font-size:clamp(24px,3vw,32px)}
+.featured .set-head p{font-size:15px}
+.featured .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.featured .card{border-color:color-mix(in srgb,var(--accent) 45%,var(--seam))}
+.featured .meta{padding:14px 16px 16px}
+.featured .meta h3{font-size:20px}
+.featured .meta p{font-size:14.5px}
+.featured .num{font-size:20px;padding:5px 14px 5px 10px}
+@media (max-width:1000px){.featured .grid{grid-template-columns:1fr}}
+.archive{margin-top:48px;padding-top:18px;border-top:1px solid var(--seam)}
+.arch-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.arch-head h2{font-family:var(--display);font-weight:600;font-size:15px;margin:0;color:var(--dust);letter-spacing:.06em;text-transform:uppercase}
+.arch-head p{margin:0;color:var(--dust);font-size:13px;flex:1 1 240px}
+.subtabs{display:flex;gap:6px}
+.tab.sm{padding:3px 10px;font-size:12.5px}
+section.set.old{padding:14px 0 4px}
+.old .set-head{margin-bottom:10px;gap:2px 12px}
+.old .set-no{font-size:12px;padding:1px 8px;background:var(--seam);color:var(--dust)}
+.old h2{font-size:15px;color:var(--dust)}
+.old .set-head p{font-size:12.8px}
+.old .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.old .meta{padding:8px 9px 9px;gap:7px}
+.old .meta h3{font-size:13.5px}
+.old .meta p{display:none}
+.old .num{font-size:12px;padding:2px 8px 2px 6px}
+.old .pick{padding:5px 8px;font-size:12px}
+.old .vt{font-size:11px}
+/* final pick (2026-12-22, the user: "tôi chốt V2, hãy promote nó lên trong artifact"): V2 large on the left, V1 and V3 smaller on the right */
+.featured .grid{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);align-items:start}
+.card.final{order:-1;grid-row:span 2;border:2px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.card.final .meta{padding:16px 20px 20px}
+.card.final .meta h3{font-size:clamp(22px,2.4vw,30px)}
+.card.final .meta p{font-size:15px;color:var(--shell);opacity:.88;max-width:75ch}
+.final-tag{position:absolute;right:0;top:0;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;background:var(--accent);color:var(--core);padding:6px 14px 6px 22px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}
+.featured .card:not(.final){opacity:.92}
+.featured .card:not(.final) .meta h3{font-size:16px}
+.featured .card:not(.final) .meta p{font-size:13px}
+.featured .card:not(.final) .num{font-size:15px;padding:3px 10px 3px 8px}
+.featured .card:not(.final) .pick{padding:7px 10px;font-size:13px}
+@media (max-width:760px){.featured .grid{grid-template-columns:1fr}.card.final{grid-row:auto}.final-tag{font-size:12.5px;padding:4px 10px 4px 18px}}
+
+/* feedback per concept (added 2026-12-21; shown only when the page sets FEEDBACK=true) */
+.lb-body{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+.lb-body.has-fb{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}
+.fb{background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.fb h4{font-family:var(--display);font-weight:600;font-size:16px;margin:0}
+.fb h4 span{color:var(--dust);font-weight:500}
+.fb-list{display:flex;flex-direction:column;gap:10px}
+.fb-item{border-left:3px solid var(--seam);padding:1px 0 1px 10px}
+.fb-item.mine{border-left-color:var(--accent)}
+.fb-item b{font-family:var(--display);font-weight:600;font-size:14px;display:block}
+.fb-item p{margin:2px 0 0;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-empty{color:var(--dust);font-size:13.5px;margin:0}
+.fb-form{display:flex;flex-direction:column;gap:6px;margin-top:auto;border-top:1px solid var(--seam)}
+.fb-form label{font-size:13px;color:var(--dust);padding-top:8px}
+.fb textarea{width:100%;background:var(--core);color:var(--shell);border:1px solid var(--seam);border-radius:4px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.45;resize:vertical;min-height:76px}
+.fb textarea:focus{border-color:var(--glow);outline:none}
+.fb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb-act .msg{font-size:12.8px;color:var(--glow)}
+.fb-note{color:var(--dust);font-size:13px;margin:0}
+.fb-link{align-self:flex-start;background:none;border:0;padding:0;color:var(--glow);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.fb-link:hover{color:var(--shell)}
+.fb-link .n{margin-left:4px;font-variant-numeric:tabular-nums}
+#notesView{padding:34px 0 8px}
+#notesView h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#notesView .sub{color:var(--dust);font-size:14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nt{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:12px;margin-bottom:10px}
+.nt h3{font-family:var(--display);font-weight:600;font-size:16px;margin:0 0 8px}
+.nt .fb-list{gap:8px}
+@media (max-width:900px){.lb-body.has-fb{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content;overflow:auto;align-content:start}.lb-body.has-fb .lb-stage img{max-height:62vh}.lb-body.has-fb .fb{overflow:visible}}
+@media (max-width:520px){.nt{grid-template-columns:1fr}.nt .th{max-width:220px}}
+
+/* save + everyone's picks (added 2026-12-21) */
+.save{background:var(--accent);color:var(--core);border:0;border-radius:4px;padding:7px 16px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.save:disabled{opacity:.45;cursor:not-allowed}
+.save.dirty{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ghost:disabled{opacity:.4;cursor:not-allowed}
+#people{padding:34px 0 8px}
+#people h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#people .sub{color:var(--dust);font-size:14px;margin:0 0 16px;max-width:75ch}
+.person{background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:12px;margin-bottom:10px}
+.person.me{border-color:var(--accent)}
+.p-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.p-head b{font-family:var(--display);font-weight:600;font-size:17px}
+.p-head span{color:var(--dust);font-size:13px;font-variant-numeric:tabular-nums}
+.p-head .ghost{margin-left:auto}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.th{position:relative;padding:0;border:2px solid transparent;border-radius:4px;background:#8a8a8a;aspect-ratio:4/3;overflow:hidden;display:block;width:100%}
+.th img{width:100%;height:100%;object-fit:cover}
+.th span{position:absolute;left:0;top:0;font-family:var(--display);font-weight:700;font-size:12px;background:var(--core);color:var(--shell);padding:1px 6px;font-variant-numeric:tabular-nums}
+.th.same{border-color:var(--accent)}
+.th.same span{background:var(--accent);color:var(--core)}
+.th:hover img{filter:brightness(1.06)}
+@media (max-width:520px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.p-head .ghost{margin-left:0}}
+
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.toprow .eyebrow{flex:1 1 auto}
+.lang{display:inline-flex;border:1px solid var(--seam);border-radius:4px;overflow:hidden}
+.lang button{background:transparent;border:0;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:13.5px;letter-spacing:.08em;color:var(--dust)}
+.lang button+button{border-left:1px solid var(--seam)}
+.lang button:hover{color:var(--shell)}
+.lang button[aria-pressed="true"]{background:var(--shell);color:var(--core)}
+footer{padding:36px 0 60px;color:var(--dust);font-size:13px}
+footer p{max-width:70ch;margin:0}
+
+dialog{border:0;padding:0;background:transparent;color:var(--shell);max-width:none;max-height:none;width:100%;height:100%}
+dialog::backdrop{background:rgba(12,13,15,.92)}
+.lb{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:14px 16px 16px}
+.lb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lb-top .num2{font-family:var(--display);font-weight:700;font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.lb-top h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
+.lb-top small{color:var(--dust);font-size:13px}
+.lb-stage{min-height:0;display:flex;align-items:center;justify-content:center}
+.lb-stage img{max-height:100%;max-width:100%;object-fit:contain;border-radius:4px}
+.lb-bot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.lb-bot p{flex-basis:100%;text-align:center;margin:0 auto;color:var(--dust);font-size:13.5px;max-width:80ch}
+.nav{border:1px solid var(--seam);background:var(--plate);border-radius:4px;padding:8px 16px;font-weight:600}
+.nav:hover{border-color:var(--dust)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--shell);color:var(--core);padding:9px 16px;border-radius:4px;font-weight:600;font-size:13.5px;z-index:20;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.copybox{width:min(720px,100%);margin:0 auto}
+.copybox textarea{width:100%;min-height:140px;background:var(--plate);color:var(--shell);border:1px solid var(--seam);border-radius:4px;padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .set-head{grid-template-columns:1fr}.set p{grid-column:1}
+  .set-no{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="toprow"><div class="eyebrow">Teabag · TBG-1482 · Concept 2D</div><div class="lang" role="group" aria-label="Ngôn ngữ" data-en-aria-label="Language"><button type="button" data-l="vi" aria-pressed="true" title="Tiếng Việt">VI</button><button type="button" data-l="en" aria-pressed="false" title="English">EN</button></div></div>
+  <h1 data-en="Drip customizer: final pick V2, the white Mecha Cradle">Drip customizer: chốt V2, Mecha Cradle trắng</h1>
+  <p class="lede" data-en="The machine where players change and buy outfits in the Shop / Social Lobby. Current direction: only the character appears as a hologram; everything else (owned items, locked items, the shop) is on one touchscreen; the hologram never stands in front of the screen; a sign marks the place to change and buy outfits. The picked direction is 20 Mecha Cradle and the final pick is V2, white lead, at the top with V1 and V3 for reference; the 32 earlier designs are at the bottom. Earlier directions (physical models, a hologram for each part) are no longer used and are left out.">Máy thay đồ và mua đồ trong Shop / Social Lobby. Hướng hiện tại: chỉ nhân vật hiện thành hologram; mọi thứ khác (đồ đã có, đồ chưa có, cửa hàng) nằm trên một màn hình cảm ứng; hologram không đứng chắn trước màn hình; biển báo đây là chỗ thay đồ, mua đồ. Hướng đã chọn là 20 Mecha Cradle và bản chốt là V2, trắng chủ đạo, ở đầu trang cùng V1 và V3 để tham khảo; 32 thiết kế trước đó ở cuối trang. Các bản theo hướng cũ (mô hình thật, hologram từng bộ phận) không còn dùng và không đưa vào đây.</p>
+  <ul class="how">
+    <li data-en="&lt;b&gt;Click a picture&lt;/b&gt; to enlarge it, use the ← → keys to move"><b>Bấm vào hình</b> để phóng to, dùng phím ← → để chuyển</li>
+    <li data-en="&lt;b&gt;Click “Pick”&lt;/b&gt; to mark the options you like; they are kept in this browser"><b>Bấm “Chọn”</b> để đánh dấu option bạn thích; lựa chọn được lưu trên trình duyệt này</li>
+    <li id="howFb" hidden data-en="&lt;b&gt;Open a picture&lt;/b&gt; to read and write feedback on that option; &lt;b&gt;the “Feedback” tab&lt;/b&gt; gathers everyone's feedback"><b>Mở một hình</b> để đọc và viết nhận xét cho option đó; <b>tab “Nhận xét”</b> gom nhận xét của mọi người</li>
+  </ul>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="tabs" role="group" aria-label="Lọc theo đợt" data-en-aria-label="Filter by round" id="tabs"></div>
+  <span class="spacer"></span>
+  <span class="picked"><span data-en="Picked">Đã chọn</span> <b id="count">0</b></span>
+  <button class="save" id="save" type="button" disabled hidden>Lưu lựa chọn</button>
+  <button class="ghost" id="copy" type="button" disabled data-en="Copy list">Sao chép danh sách</button>
+  <button class="ghost" id="clear" type="button" data-en="Clear all">Bỏ chọn hết</button>
+  <div class="chips" id="chips" aria-label="Các option đã chọn" data-en-aria-label="Picked options"></div>
+  <div class="status" id="status" role="status"></div>
+</div></div>
+
+<section class="wrap" id="results" hidden>
+  <h2 data-en="Shared vote results">Kết quả bình chọn chung</h2>
+  <p class="sub"><span id="resHead"></span><button class="ghost" id="copyRes" type="button" data-en="Copy results">Sao chép kết quả</button></p>
+  <div class="rows" id="resList"></div>
+</section>
+<section class="wrap" id="people" hidden>
+  <h2 data-en="What everyone picked">Mọi người chọn gì</h2>
+  <p class="sub" id="pplHead"></p>
+  <div id="pplList"></div>
+</section>
+<section class="wrap" id="notesView" hidden>
+  <h2 data-en="Feedback on each option">Nhận xét cho từng option</h2>
+  <p class="sub"><span id="ntHead"></span><button class="ghost" id="copyNotes" type="button" data-en="Copy all feedback">Sao chép tất cả nhận xét</button></p>
+  <div id="ntList"></div>
+</section>
+<main class="wrap" id="main"></main>
+<p class="empty wrap" id="empty" data-en="You have not picked any option yet. Click “Pick” under a picture to add it to the list.">Bạn chưa chọn option nào. Bấm “Chọn” dưới hình để thêm vào danh sách.</p>
+
+<footer><div class="wrap">
+  <p data-en="Pictures made with generative AI (Gemini) to explore shapes; they are not final designs. Names, shapes, colours and screen layouts are proposals, and none has been approved. The robot does not follow the in-game model yet, and the text and icons on the screens are placeholders; prices are only hinted at by coin tags. While shared voting is on, the options you save are stored with your name and everyone who opens this page can see them. If you can only view the page, your picks stay in this browser.">Hình được tạo bằng AI tạo sinh (Gemini) để khám phá hình khối, chưa phải thiết kế cuối. Tên, hình khối, màu và cách chia màn hình là đề xuất, chưa có phương án nào được duyệt. Robot trong hình chưa theo model trong game, chữ và icon trên màn hình là minh hoạ; giá chỉ gợi ý bằng thẻ đồng xu. Khi bình chọn chung đang bật, các option bạn chọn được lưu kèm tên bạn và mọi người mở trang này đều thấy. Nếu bạn chỉ có quyền xem, lựa chọn chỉ lưu trên trình duyệt này.</p>
+</div></footer>
+
+<dialog id="lb" aria-label="Xem hình lớn" data-en-aria-label="Large view">
+  <div class="lb">
+    <div class="lb-top">
+      <span class="num2" id="lbNum"></span><h3 id="lbName"></h3><small id="lbSet"></small>
+      <span class="spacer"></span>
+      <button class="pick" id="lbPick" type="button" aria-pressed="false">Chọn</button>
+      <button class="ghost" id="lbClose" type="button" data-en="Close">Đóng</button>
+    </div>
+    <div class="lb-body" id="lbBody">
+      <div class="lb-stage"><img id="lbImg" alt=""></div>
+      <aside class="fb" id="fb" hidden aria-label="Nhận xét cho option này" data-en-aria-label="Feedback on this option">
+        <h4><span data-en="Feedback">Nhận xét</span> <span id="fbCount"></span></h4>
+        <div class="fb-list" id="fbList"></div>
+        <div class="fb-form" id="fbForm" hidden>
+          <label for="fbText" data-en="Your feedback on this option. One note per person; you can edit it.">Nhận xét của bạn về option này. Mỗi người một nhận xét, sửa lại được.</label>
+          <textarea id="fbText" maxlength="1000" rows="3" placeholder="Ví dụ: dáng ngầu, nhưng chi tiết hơi rối" data-en-placeholder="For example: cool shape, but the details are a bit busy"></textarea>
+          <div class="fb-act"><button class="save" id="fbSend" type="button" disabled>Gửi nhận xét</button><button class="ghost" id="fbDel" type="button" hidden data-en="Delete feedback">Xoá nhận xét</button><span class="msg" id="fbMsg" role="status"></span></div>
+        </div>
+        <p class="fb-note" id="fbNote" hidden></p>
+      </aside>
+    </div>
+    <div class="lb-bot">
+      <button class="nav" id="lbPrev" type="button" data-en="← Previous">← Trước</button>
+      <button class="nav" id="lbNext" type="button" data-en="Next →">Sau →</button>
+      <p id="lbDesc"></p>
+      <p id="lbVotes" style="color:var(--glow)"></p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="copyDlg" aria-label="Danh sách đã chọn" data-en-aria-label="Picked list">
+  <div class="lb" style="grid-template-rows:1fr">
+    <div class="copybox" style="align-self:center">
+      <p data-en="Could not copy automatically. Select all the text below and copy it by hand.">Không sao chép tự động được. Hãy chọn toàn bộ nội dung dưới đây và sao chép bằng tay.</p>
+      <textarea id="copyText" readonly></textarea>
+      <p><button class="ghost" id="copyClose" type="button" data-en="Close">Đóng</button></p>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const I18N={
+vi:{ROUND:"ĐỢT",round:"Đợt",imgs:"hình",zoom:"Phóng to option",pick:"Chọn",picked:"Đã chọn",all:"Tất cả",results:"Kết quả",people:"Mọi người",of:"Của ",
+votes:"phiếu",nv:a=>a+" phiếu",nc:a=>a+" lựa chọn",saving:"Đang lưu…",saved:"Đã lưu",save:"Lưu lựa chọn",seeThis:"Xem hình này",someone:"Ai đó",
+loading:"Đang tải bảng bình chọn chung…",slow:"Chưa kết nối được bảng bình chọn chung. Số phiếu có thể chưa cập nhật.",
+local:"Lựa chọn của bạn chỉ lưu trên trình duyệt này.",
+readonly:"Bạn xem được lựa chọn của mọi người nhưng chưa có quyền lưu (cần quyền Contributor trở lên). Lựa chọn của bạn chỉ lưu trên máy này.",
+dirtySaved:"Bạn đã đổi lựa chọn nhưng chưa lưu. Bấm “Lưu lựa chọn” để cập nhật bảng chung.",
+dirtyNew:"Lựa chọn của bạn mới nằm trên máy này. Bấm “Lưu lựa chọn” để gửi lên bảng chung và xem người khác chọn gì.",
+revert:"Quay về bản đã lưu",okSaved:(a,b)=>"Đã lưu "+a+" lựa chọn của bạn, kèm tên bạn. "+b+" người đã lưu.",seePeople:"Xem mọi người chọn gì",
+okEmpty:a=>"Bình chọn chung đang bật. "+a+" người đã lưu lựa chọn. Chọn các option bạn thích rồi bấm “Lưu lựa chọn”.",
+resHead:(a,b)=>a+" người đã lưu, "+b+" option có phiếu.",resNone:"Chưa ai lưu lựa chọn. Hãy là người đầu tiên: quay lại tab Tất cả, bấm “Chọn” rồi “Lưu lựa chọn”.",
+pplHead:a=>a+" người đã lưu lựa chọn. Viền cam là option trùng với lựa chọn của bạn. Bấm vào hình để xem lớn, hoặc “Xem trên lưới” để lọc các hình của một người.",
+pplNone:"Chưa ai lưu lựa chọn. Chọn các option bạn thích rồi bấm “Lưu lựa chọn”.",you:" (bạn)",choices:"lựa chọn",same:"trùng với bạn",onGrid:"Xem trên lưới",view:"Xem option",
+savedToast:a=>"Đã lưu "+a+" lựa chọn. Đây là lựa chọn của mọi người.",clearedToast:"Đã xoá lựa chọn của bạn khỏi bảng chung.",saveFail:"Chưa lưu được lên bảng chung. Lựa chọn vẫn nằm trên máy này.",
+unsaved:"chưa lưu",myList:"Drip customizer, các option tôi chọn",resTitle:a=>"Drip customizer, kết quả bình chọn ("+a+" người)",
+copied:a=>"Đã sao chép "+a+" option. Dán vào tin nhắn để gửi.",resCopied:"Đã sao chép bảng kết quả.",clearedAll:"Đã bỏ chọn hết.",undo:"Hoàn tác",
+fb:"Nhận xét",fbLower:"nhận xét",fbSending:"Đang gửi…",fbUpdate:"Cập nhật nhận xét",fbSend:"Gửi nhận xét",fbLoadErr:"Chưa tải được nhận xét.",fbNone:"Chưa có nhận xét cho option này.",fbLoading:"Đang tải nhận xét…",
+fbReadonly:"Bạn đọc được nhận xét nhưng chưa có quyền viết (cần quyền Contributor trở lên).",fbSent:"Đã gửi. Mọi người mở trang đều thấy nhận xét này.",fbDeleted:"Đã xoá nhận xét của bạn. Chữ vẫn còn trong ô nếu muốn gửi lại.",fbFail:"Chưa gửi được nhận xét. Nội dung vẫn còn trong ô.",
+ntHead:(a,b,c)=>a+" nhận xét cho "+b+" option, của "+c+" người. Bấm vào hình để xem lớn và viết thêm nhận xét.",ntNone:"Chưa có nhận xét nào. Mở một hình và viết nhận xét trong khung bên cạnh hình.",fbCopied:"Đã sao chép tất cả nhận xét.",
+featTag:"ĐÃ CHỐT",featLb:"Tham khảo",finalTag:"PHƯƠNG ÁN CHỐT",finalLb:"Phương án chốt",archTitle:"Các hướng trước",archNote:"32 thiết kế màn hình cảm ứng của hai đợt đầu, giữ lại để tham khảo.",subAria:"Chọn đợt cũ"},
+en:{ROUND:"ROUND",round:"Round",imgs:"designs",zoom:"Enlarge option",pick:"Pick",picked:"Picked",all:"All",results:"Results",people:"People",of:"By ",
+votes:"votes",nv:a=>a+(a===1?" vote":" votes"),nc:a=>a+(a===1?" pick":" picks"),saving:"Saving…",saved:"Saved",save:"Save picks",seeThis:"See this picture",someone:"Someone",
+loading:"Loading the shared vote board…",slow:"Could not reach the shared vote board yet. Vote counts may be out of date.",
+local:"Your picks are kept in this browser only.",
+readonly:"You can see everyone's picks but cannot save yours (Contributor access or higher is needed). Your picks stay on this device.",
+dirtySaved:"You changed your picks but have not saved them. Click “Save picks” to update the shared board.",
+dirtyNew:"Your picks are only on this device so far. Click “Save picks” to send them to the shared board and see what others picked.",
+revert:"Back to my saved picks",okSaved:(a,b)=>"Saved your "+a+(a===1?" pick":" picks")+" with your name. "+b+(b===1?" person has":" people have")+" saved.",seePeople:"See what everyone picked",
+okEmpty:a=>"Shared voting is on. "+a+(a===1?" person has":" people have")+" saved picks. Pick the options you like, then click “Save picks”.",
+resHead:(a,b)=>a+(a===1?" person":" people")+" saved, "+b+(b===1?" option has":" options have")+" votes.",resNone:"Nobody has saved picks yet. Be the first: go back to the All tab, click “Pick”, then “Save picks”.",
+pplHead:a=>a+(a===1?" person has":" people have")+" saved picks. An orange outline marks an option you also picked. Click a picture to see it large, or “Show on grid” to filter the grid to one person's picks.",
+pplNone:"Nobody has saved picks yet. Pick the options you like, then click “Save picks”.",you:" (you)",choices:"picks",same:"in common with you",onGrid:"Show on grid",view:"View option",
+savedToast:a=>"Saved "+a+(a===1?" pick":" picks")+". Here is what everyone picked.",clearedToast:"Your picks were removed from the shared board.",saveFail:"Could not save to the shared board. Your picks are still on this device.",
+unsaved:"not saved",myList:"Drip customizer, the options I picked",resTitle:a=>"Drip customizer, vote results ("+a+(a===1?" person)":" people)"),
+copied:a=>"Copied "+a+(a===1?" option":" options")+". Paste them into a message to send.",resCopied:"Copied the results.",clearedAll:"Cleared all picks.",undo:"Undo",
+fb:"Feedback",fbLower:"feedback",fbSending:"Sending…",fbUpdate:"Update feedback",fbSend:"Send feedback",fbLoadErr:"Could not load the feedback.",fbNone:"No feedback on this option yet.",fbLoading:"Loading feedback…",
+fbReadonly:"You can read the feedback but cannot write any (Contributor access or higher is needed).",fbSent:"Sent. Everyone who opens the page can see this feedback.",fbDeleted:"Your feedback was deleted. The text is still in the box if you want to send it again.",fbFail:"Could not send the feedback. Your text is still in the box.",
+ntHead:(a,b,c)=>a+(a===1?" note":" notes")+" on "+b+(b===1?" option":" options")+", from "+c+(c===1?" person":" people")+". Click a picture to see it large and add feedback.",ntNone:"No feedback yet. Open a picture and write in the box beside it.",fbCopied:"Copied all feedback.",
+featTag:"LOCKED",featLb:"For reference",finalTag:"FINAL PICK",finalLb:"Final pick",archTitle:"Earlier directions",archNote:"The 32 touchscreen designs of the first two rounds, kept for reference.",subAria:"Pick an earlier round"}};
+const LANG_KEY="drip-lang";let LANG="vi";try{if(localStorage.getItem(LANG_KEY)==="en")LANG="en"}catch(e){}
+const L=(k,...a)=>{const v=I18N[LANG][k];return typeof v==="function"?v(...a):v};
+const SETS = [{"id": 1, "title": {"vi": "20 hướng đầu", "en": "First 20 directions"}, "note": {"vi": "Chỉ nhân vật là hologram, mọi thứ khác nằm trên một màn hình cảm ứng, hologram không đứng chắn trước màn hình. Mỗi hình một dáng máy riêng, màu tự do.", "en": "Only the character is a hologram, everything else is on one touchscreen, and the hologram never stands in front of the screen. Each design has its own body shape and free colours."}}, {"id": 2, "title": {"vi": "12 hướng thêm", "en": "12 more directions"}, "note": {"vi": "Cùng các yêu cầu trên. Đợt này có 20 ý tưởng nhưng Gemini hết lượt tạo ảnh sau 12 hình nên dừng lại; 8 ý tưởng chưa vẽ là Giant Magnet, Headphones, Giant Sneaker, Title Belt, Thunder Coils, Boxing Ring, Chopper Bike, Giant Shades.", "en": "Same rules as above. This round had 20 ideas, but Gemini ran out of image generations after 12 and drawing stopped; the 8 undrawn ideas are Giant Magnet, Headphones, Giant Sneaker, Title Belt, Thunder Coils, Boxing Ring, Chopper Bike, Giant Shades."}}, {"id": 3, "title": {"vi": "20 Mecha Cradle · chốt V2 trắng", "en": "20 Mecha Cradle · final pick V2, white"}, "note": {"vi": "Đã chốt V2, trắng chủ đạo (2026-12-22). Biển chữ CUSTOMIZATION không icon; tấm lót kim loại chữ nhật trước màn hình mang icon hai con bu-long của robot clanker. V1 cam và V3 xám đen cùng thiết kế, để bên cạnh tham khảo.", "en": "V2, white lead, is the final pick (2026-12-22). The sign reads CUSTOMIZATION without icons; the rectangular metal floor plate in front of the screen carries an icon of the clanker robot's two nuts. V1 orange and V3 dark grey are the same design, kept beside it for reference."}}];
+const O = [["01_vanity_mirror", "01", "Vanity Mirror", "Bàn trang điểm: hologram đứng trong khung gương như ảnh phản chiếu", "Dressing-room vanity: the hologram stands in the mirror frame like a reflection", 1], ["02_runway", "02", "Runway", "Sàn catwalk có giàn đèn, hologram tạo dáng giữa sàn", "Catwalk under a lighting truss; the hologram poses mid-runway", 1], ["03_wardrobe_doors", "03", "Wardrobe Doors", "Tủ quần áo mở hai cánh, hologram đứng chỗ treo đồ", "Wardrobe with both doors open; the hologram stands where clothes would hang", 1], ["04_hanger_arch", "04", "Hanger Arch", "Cả máy là một chiếc móc áo neon, hologram “treo” bên dưới", "The whole machine is a neon clothes hanger; the hologram “hangs” beneath it", 1], ["05_showroom_turntable", "05", "Showroom Turntable", "Bàn xoay showroom, hologram trưng như xe mới", "Showroom turntable; the hologram is on display like a new car", 1], ["06_popup_container", "06", "Pop-Up Container", "Container mở vách thành cửa hàng pop-up, hologram bên trong", "Shipping container opened into a pop-up shop, hologram inside", 1], ["07_boombox", "07", "Boombox", "Boombox khổng lồ, cửa băng là màn hình, hologram đứng trên nóc", "Giant boombox; the cassette door is the screen, the hologram stands on top", 1], ["08_retro_tv", "08", "Retro TV", "TV cổ không kính, hologram đứng trong khung hình như ngôi sao", "Glassless retro TV; the hologram stars inside the picture frame", 1], ["09_giant_phone", "09", "Giant Phone", "Điện thoại khổng lồ là màn hình, hologram đứng trên đế sạc", "A giant phone is the screen; the hologram stands on the charging pad", 1], ["10_spray_can", "10", "Spray Can", "Bình xịt sơn nằm ngang “xịt” ra hologram, sơn chảy giọt", "A spray can lying on its side “sprays” the hologram, with paint drips", 1], ["11_sewing_machine", "11", "Sewing Machine", "Máy may khổng lồ, đầu kim chiếu hologram như đang may đồ", "Giant sewing machine; the needle head projects the hologram as if stitching it", 1], ["12_giant_hand", "12", "Giant Hand", "Bàn tay robot khổng lồ ngửa ra, hologram đứng trong lòng bàn tay", "Giant robot hand palm up; the hologram stands in the palm", 1], ["13_giant_helmet", "13", "Giant Helmet", "Mũ robot khổng lồ, hologram đứng trong khe kính che mặt", "Giant robot helmet; the hologram stands inside the visor opening", 1], ["14_wings", "14", "Wings", "Đôi cánh máy xòe rộng, hologram đứng giữa như đang mang cánh", "Mechanical wings spread wide; the hologram seems to wear them", 1], ["15_throne", "15", "Throne", "Ngai vàng có vương miện, hologram lơ lửng trên ngai", "Crowned throne; the hologram hovers on the seat", 1], ["16_bridge_crescent", "16", "Bridge Crescent", "Đài chỉ huy: màn hình cong ôm quanh người chơi, hologram trên bàn chiếu", "Captain's bridge: a curved screen wraps the player, hologram on the holo-table", 1], ["17_the_eye", "17", "The Eye", "Con mắt máy khổng lồ, hologram đứng ở vị trí con ngươi", "Giant mechanical eye; the hologram stands where the pupil is", 1], ["18_forge", "18", "Forge", "Lò rèn: hologram trồi lên từ nồi nung trên cái đe", "Forge: the hologram rises from a glowing crucible on the anvil", 1], ["19_vault", "19", "Vault", "Cửa két sắt mở toang, hologram là “kho báu” bên trong", "Bank vault door swung open; the hologram is the treasure inside", 1], ["20_mecha_cradle", "20", "Mecha Cradle", "Giá đỡ mecha với hai tay kẹp, hologram đứng giữa", "Mecha docking cradle with two clamp arms, hologram in between", 1], ["21_oni_mask", "21", "Oni Mask", "Mặt nạ quỷ Oni, hologram đứng trong miệng có răng nanh", "Oni demon mask; the hologram stands inside the fanged mouth", 2], ["22_cobra", "22", "Cobra", "Rắn hổ mang cuộn tròn, mang bành ra sau lưng hologram", "Coiled cobra with its hood flared behind the hologram", 2], ["23_supercar", "23", "Supercar", "Siêu xe cửa cắt kéo, nắp capo là màn hình, hologram trong khoang lái", "Supercar with scissor doors; the bonnet is the screen, hologram in the cockpit", 2], ["24_jet_cockpit", "24", "Jet Cockpit", "Mũi máy bay chiến đấu, hologram ngồi chỗ phi công. Lỗi chưa sửa: trên kính buồng lái có thêm một chữ DRIP bị lật ngược.", "Fighter jet nose; the hologram sits in the pilot's seat. Known flaw: a second, mirrored DRIP appears on the canopy glass.", 2], ["25_drop_pod", "25", "Drop Pod", "Khoang đổ bộ vừa đáp, bốn cánh bung ra, màn hình ở phía trước", "Freshly landed drop pod with four petal doors blown open, screen at the front", 2], ["26_bear_trap", "26", "Bear Trap", "Bẫy gấu khổng lồ vòng răng, hologram đứng trên đĩa kích hoạt", "Giant toothed bear trap; the hologram stands on the trigger plate", 2], ["27_graphics_card", "27", "Graphics Card", "Card đồ hoạ khổng lồ, hologram đứng trên quạt giữa", "Giant graphics card; the hologram stands on the middle fan", 2], ["28_geode", "28", "Geode", "Khối đá thạch anh tách đôi, pha lê tím chiếu sáng hologram", "Geode split in two; violet crystals light the hologram", 2], ["29_katana_rack", "29", "Katana Rack", "Giá kiếm katana, lưỡi kiếm phát sáng phía trên hologram", "Katana display rack; the glowing blade lies above the hologram", 2], ["30_mecha_core", "30", "Mecha Core", "Thân mecha mở ngực, hologram đứng chỗ lõi năng lượng", "Mecha torso with its chest open; the hologram stands where the core would be", 2], ["31_ufo", "31", "UFO", "Đĩa bay chiếu tia sáng “bắt cóc” hologram", "Flying saucer beaming up the hologram", 2], ["32_pyramid", "32", "Pyramid", "Kim tự tháp tách đỉnh, hologram đứng trong khe hở", "Pyramid with a floating capstone; the hologram stands in the gap", 2], ["V1_customization_tam_icon_nut", "V1", "Mecha Cradle · Orange", "Cam chủ đạo: giáp hai tay và mặt bệ màu cam, khung và viền xám đen, khớp và piston xám, sọc cảnh báo vàng đen.", "Orange lead: orange armour on both arms and the base top, dark grey frame and trim, grey joints and pistons, yellow and black hazard stripes.", 3], ["V2_customization_tam_icon_nut", "V2", "Mecha Cradle · White", "Phương án chốt (2026-12-22). Trắng chủ đạo: giáp hai tay và mặt bệ màu trắng, cam ở tấm trong của tay và dải hông bệ, khung xám đen, sọc vàng đen.", "Final pick (2026-12-22). White lead: white armour on both arms and the base top, orange on the inner arm plates and the base side strips, dark grey frame, yellow and black stripes.", 3], ["V3_customization_tam_icon_nut", "V3", "Mecha Cradle · Dark Grey", "Xám đen chủ đạo, kiểu công nghiệp: giáp xám đen và xám, cam ở mép tay, đầu kẹp và góc bệ, khung biển chữ trắng, sọc vàng đen.", "Dark grey lead, industrial: dark grey and grey armour, orange on the arm edges, clamp tips and base corners, white sign frame, yellow and black stripes.", 3]].map(([file,label,name,vi,en,set],i)=>({n:i+1,file,label,name,desc:{vi,en},set}));
+const KEY="drip-picks-v1";
+const FEEDBACK=true; /* true: each concept gets a feedback box (one note per person, all of a person's notes in notes/<id>) and a "Nhận xét" tab */
+let picks=new Set();
+try{picks=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...picks]))}catch(e){}};
+const pad=n=>O[n-1]?O[n-1].label:String(n);
+const $=id=>document.getElementById(id);
+let filter="all";
+/* Shared voting: one doc per person at votes/<their id> = {picks:[numbers]}.
+   Picks are a draft on this device (localStorage) until "Lưu lựa chọn" writes them;
+   after saving, the page opens the "Mọi người" tab that lists each person's saved picks. */
+let shared=false, confirmed=false, synced=false, myId=null, myRef=null, writing=false, canWrite=true;
+let saved=new Set(), tally=new Map(), voterIds=[], byVoter=new Map(), names={}, namesKey="", userApi=null, statusKind="";
+const count=n=>(tally.get(n)||[]).length;
+const who=id=>(names[id]&&names[id].name)||L("someone");
+const ranked=()=>O.filter(o=>count(o.n)>0).sort((a,b)=>count(b.n)-count(a.n)||a.n-b.n);
+const dirty=()=>picks.size!==saved.size||[...picks].some(n=>!saved.has(n));
+const canSave=()=>shared&&confirmed&&canWrite&&!!myRef;
+let notesBy=new Map(), myNotes={}, notesReady=false, notesErr=false, notesRef=null, notesCanWrite=true, fbWriting=false, fbFor=0;
+const drafts=new Map();
+const notesOf=n=>[...notesBy].filter(([,m])=>m[n]).map(([id,m])=>({id,t:m[n]})).sort((a,b)=>(a.id===myId?-1:b.id===myId?1:0)||who(a.id).localeCompare(who(b.id),"vi"));
+const noteCount=n=>{let k=0;notesBy.forEach(m=>{if(m[n])k++});return k};
+const totalNotes=()=>{let k=0;notesBy.forEach(m=>{k+=Object.keys(m).length});return k};
+const canNote=()=>FEEDBACK&&shared&&notesReady&&!notesErr&&notesCanWrite&&!!notesRef;
+
+const main=$("main");
+const FEATURE=3;let oldSet=1,arch=null;
+function build(){main.textContent="";
+arch=document.createElement("section");arch.className="archive";
+arch.innerHTML='<div class="arch-head"><h2></h2><p></p><div class="subtabs" role="group" id="subtabs"></div></div>';
+arch.querySelector("h2").textContent=L("archTitle");arch.querySelector("p").textContent=L("archNote");arch.querySelector(".subtabs").setAttribute("aria-label",L("subAria"));
+[...SETS].sort((a,b)=>(b.id===FEATURE)-(a.id===FEATURE)||a.id-b.id).forEach(s=>{
+  const sec=document.createElement("section");sec.className="set"+(s.id===FEATURE?" featured":" old");sec.dataset.set=s.id;
+  sec.innerHTML=`<div class="set-head"><span class="set-no">${s.id===FEATURE?L("featTag"):L("ROUND")+" "+s.id}</span><h2>${s.title[LANG]}</h2><p>${s.note[LANG]} ${O.filter(o=>o.set===s.id).length} ${L("imgs")}.</p></div><div class="grid"></div>`;
+  const grid=sec.querySelector(".grid");
+  O.filter(o=>o.set===s.id).forEach(o=>{
+    const c=document.createElement("article");c.className="card"+(o.file==="V2_customization_tam_icon_nut"?" final":"");c.dataset.n=o.n;
+    c.innerHTML=`<button class="shot" type="button" aria-label="${L("zoom")} ${pad(o.n)} ${o.name}"><img loading="lazy" src="img/${o.file}.jpg" alt="Option ${pad(o.n)}: ${o.name}. ${o.desc[LANG]}" width="1600" height="1200"><span class="num">${pad(o.n)}</span>${o.file==="V2_customization_tam_icon_nut"?'<span class="final-tag">'+L("finalTag")+'</span>':""}<span class="vt" hidden></span></button>
+    <div class="meta"><div><h3>${o.name}</h3><p>${o.desc[LANG]}</p></div><button class="pick" type="button" aria-pressed="false">${L("pick")}</button></div>`;
+    c.querySelector(".shot").addEventListener("click",()=>openLb(o.n));
+    c.querySelector(".pick").addEventListener("click",()=>toggle(o.n));
+    if(FEEDBACK){const f=document.createElement("button");f.className="fb-link";f.type="button";f.hidden=true;f.append(L("fb"));const k=document.createElement("span");k.className="n";f.append(k);f.addEventListener("click",()=>{openLb(o.n);if(canNote())setTimeout(()=>$("fbText").focus(),60)});c.querySelector(".meta").insertBefore(f,c.querySelector(".pick"))}
+    grid.appendChild(c);
+  });
+  (s.id===FEATURE?main:arch).appendChild(sec);
+});
+main.appendChild(arch);
+}
+build();
+function drawSub(){
+  const box=$("subtabs");if(!box)return;box.textContent="";box.hidden=filter!=="all";
+  SETS.filter(s=>s.id!==FEATURE).forEach(s=>{
+    const b=document.createElement("button");b.className="tab sm";b.type="button";b.setAttribute("aria-pressed",String(oldSet===s.id));
+    const n=document.createElement("span");n.className="n";n.textContent=O.filter(o=>o.set===s.id).length;
+    b.append(L("round")+" "+s.id,n);b.addEventListener("click",()=>{oldSet=s.id;render()});box.append(b);
+  });
+}
+
+const TABS=[["all",()=>L("all"),()=>O.length],["picked",()=>L("picked"),()=>picks.size],["top",()=>L("results"),()=>ranked().length],["people",()=>L("people"),()=>voterIds.length]];
+const LIST_VIEWS=["top","people","notes"];
+if(FEEDBACK)TABS.push(["notes",()=>L("fb"),()=>totalNotes()]);
+function go(id){
+  filter=id;render();
+  const el=[$("results"),$("people"),$("notesView"),main].find(e=>!e.hidden)||main;
+  const bar=document.querySelector(".bar");
+  window.scrollTo({top:Math.max(0,el.offsetTop-bar.offsetHeight-8)});
+}
+function drawTabs(){
+  const box=$("tabs");box.textContent="";
+  const list=TABS.filter(t=>!LIST_VIEWS.includes(t[0])||shared);
+  if(filter.startsWith("p:")){const id=filter.slice(2);list.push([filter,()=>L("of")+who(id),()=>(byVoter.get(id)||[]).length])}
+  list.forEach(([id,label,cnt])=>{
+    const b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("aria-pressed",String(filter===id));
+    const n=document.createElement("span");n.className="n";n.textContent=cnt();
+    b.append(label(),n);
+    b.addEventListener("click",()=>go(id));
+    box.appendChild(b);
+  });
+}
+function visible(){
+  if(filter==="top")return ranked();
+  if(filter==="notes")return O.filter(o=>noteCount(o.n)>0);
+  if(filter==="people")return O.filter(o=>count(o.n)>0);
+  if(filter.startsWith("p:")){const k=new Set(byVoter.get(filter.slice(2))||[]);return O.filter(o=>k.has(o.n))}
+  return O.filter(o=>filter==="all"?(o.set===FEATURE||o.set===oldSet):(filter==="picked"?picks.has(o.n):String(o.set)===filter));
+}
+function render(){
+  drawTabs();
+  const top=filter==="top",ppl=filter==="people",listView=top||ppl||filter==="notes";
+  const vis=new Set(visible().map(o=>o.n));
+  document.querySelectorAll(".card").forEach(c=>{
+    const n=+c.dataset.n,on=picks.has(n);
+    c.hidden=listView||!vis.has(n);c.classList.toggle("on",on);
+    const v=c.querySelector(".vt"),k=count(n);v.hidden=!(shared&&k);v.textContent=L("nv",k);
+    const p=c.querySelector(".pick");p.setAttribute("aria-pressed",String(on));p.textContent=on?L("picked"):L("pick");
+    if(FEEDBACK){const f=c.querySelector(".fb-link");f.hidden=!shared;const k=noteCount(n);f.querySelector(".n").textContent=k?"("+k+")":""}
+  });
+  document.querySelectorAll("section.set").forEach(s=>{s.hidden=!s.querySelector(".card:not([hidden])")});
+  drawSub();arch.hidden=!arch.querySelector("section.set:not([hidden])");
+  $("empty").style.display=(listView||vis.size)?"none":"block";
+  $("results").hidden=!top;if(top)drawResults();
+  $("people").hidden=!ppl;if(ppl)drawPeople();
+  $("notesView").hidden=filter!=="notes";if(filter==="notes")drawNotes();
+  $("howFb").hidden=!(FEEDBACK&&shared);
+  drawStatus();
+  $("count").textContent=picks.size;
+  $("copy").disabled=!picks.size;
+  const sv=$("save"),d=dirty();
+  sv.hidden=!(shared&&canWrite&&myRef);
+  sv.disabled=!canSave()||!d||writing;
+  sv.classList.toggle("dirty",canSave()&&d&&!writing);
+  sv.textContent=writing?L("saving"):(!d&&saved.size)?L("saved"):L("save");
+  const chips=$("chips");chips.innerHTML="";
+  [...picks].sort((a,b)=>a-b).forEach(n=>{
+    const o=O[n-1],b=document.createElement("button");b.className="chip";b.type="button";b.textContent=`${pad(n)} ${o.name}`;
+    b.title=L("seeThis");b.addEventListener("click",()=>openLb(n));chips.appendChild(b);
+  });
+  if(cur) syncLb();
+}
+function toggle(n){picks.has(n)?picks.delete(n):picks.add(n);save();render()}
+
+function drawStatus(){
+  const el=$("status");el.className="status";el.textContent="";
+  if(!statusKind)return;
+  const dot=document.createElement("span");dot.className="dot";const t=document.createElement("span");
+  el.append(dot,t);
+  const btn=(label,fn)=>{const b=document.createElement("button");b.className="ghost";b.type="button";b.textContent=label;b.addEventListener("click",fn);el.append(b)};
+  if(statusKind==="loading"){t.textContent=L("loading")}
+  else if(statusKind==="slow"){el.classList.add("warn");t.textContent=L("slow")}
+  else if(statusKind==="local"){t.textContent=L("local")}
+  else if(statusKind==="readonly"){el.classList.add("warn");t.textContent=L("readonly")}
+  else if(statusKind==="ok"){
+    if(dirty()){
+      el.classList.add("warn");
+      t.textContent=saved.size?L("dirtySaved"):L("dirtyNew");
+      if(saved.size)btn(L("revert"),()=>{picks=new Set(saved);save();render()});
+    }else if(saved.size){
+      el.classList.add("ok");t.textContent=L("okSaved",saved.size,voterIds.length);
+      if(filter!=="people")btn(L("seePeople"),()=>go("people"));
+    }else{
+      el.classList.add("ok");t.textContent=L("okEmpty",voterIds.length);
+    }
+  }
+}
+function drawResults(){
+  const box=$("resList");box.textContent="";
+  const r=ranked();
+  $("resHead").textContent=voterIds.length?L("resHead",voterIds.length,r.length):L("resNone");
+  $("copyRes").hidden=!r.length;
+  const max=r.length?count(r[0].n):1;
+  r.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="row"+(picks.has(o.n)?" mine":"");b.type="button";
+    b.innerHTML='<span class="rk"></span><img alt="" loading="lazy"><span class="rn"><b></b><i></i></span><span class="rb"><span></span></span><span class="rc"></span>';
+    b.querySelector(".rk").textContent=i+1;
+    b.querySelector("img").src="img/"+o.file+".jpg";
+    b.querySelector("b").textContent=pad(o.n)+" "+o.name;
+    b.querySelector("i").textContent=tally.get(o.n).map(who).join(", ");
+    b.querySelector(".rb span").style.width=Math.round(count(o.n)/max*100)+"%";
+    b.querySelector(".rc").textContent=L("nv",count(o.n));
+    b.addEventListener("click",()=>openLb(o.n));
+    box.appendChild(b);
+  });
+}
+function drawPeople(){
+  const box=$("pplList");box.textContent="";
+  const ids=voterIds.slice().sort((a,b)=>(a===myId?-1:b===myId?1:0)||who(a).localeCompare(who(b),"vi"));
+  $("pplHead").textContent=ids.length?L("pplHead",ids.length):L("pplNone");
+  ids.forEach(id=>{
+    const arr=(byVoter.get(id)||[]).slice().sort((a,b)=>a-b),me=id===myId;
+    const same=arr.filter(n=>picks.has(n)).length;
+    const card=document.createElement("article");card.className="person"+(me?" me":"");
+    const head=document.createElement("div");head.className="p-head";
+    const nm=document.createElement("b");nm.textContent=who(id)+(me?L("you"):"");
+    const info=document.createElement("span");info.textContent=L("nc",arr.length)+(!me&&picks.size?" · "+L("same")+" "+same:"");
+    const g=document.createElement("button");g.className="ghost";g.type="button";g.textContent=L("onGrid");g.addEventListener("click",()=>go("p:"+id));
+    head.append(nm,info,g);
+    const strip=document.createElement("div");strip.className="strip";
+    arr.forEach(n=>{
+      const o=O[n-1],t=document.createElement("button");t.type="button";t.className="th"+(!me&&picks.has(n)?" same":"");
+      t.title=pad(n)+" "+o.name;t.setAttribute("aria-label",L("view")+" "+pad(n)+" "+o.name);
+      const im=document.createElement("img");im.loading="lazy";im.alt="";im.src="img/"+o.file+".jpg";
+      const l=document.createElement("span");l.textContent=pad(n);
+      t.append(im,l);t.addEventListener("click",()=>openLb(n));strip.appendChild(t);
+    });
+    card.append(head,strip);box.appendChild(card);
+  });
+}
+async function saveShared(){
+  if(!canSave()||writing||!dirty())return;
+  writing=true;render();
+  const arr=[...picks].sort((a,b)=>a-b);
+  try{
+    if(arr.length)await myRef.set({picks:arr});else await myRef.delete();
+    saved=new Set(arr);writing=false;
+    if(arr.length){toast(L("savedToast",arr.length));go("people")}
+    else{toast(L("clearedToast"));render()}
+  }catch(e){
+    writing=false;
+    if(e&&e.code==="invalid_argument"){canWrite=false;statusKind="readonly"}
+    toast(L("saveFail"));render();
+  }
+}
+$("save").addEventListener("click",saveShared);
+function onVotes(snap){
+  const t=new Map(),ids=[],bv=new Map();let mine=null;
+  snap.docs.forEach(d=>{
+    const raw=d.data()&&d.data().picks;if(!Array.isArray(raw))return;
+    const ok=[...new Set(raw.filter(n=>Number.isInteger(n)&&n>=1&&n<=O.length))];
+    if(!ok.length)return;
+    ids.push(d.id);bv.set(d.id,ok);ok.forEach(n=>{if(!t.has(n))t.set(n,[]);t.get(n).push(d.id)});
+    if(d.id===myId)mine=ok;
+  });
+  tally=t;voterIds=ids;byVoter=bv;
+  if(!snap.metadata.fromCache){
+    confirmed=true;if(statusKind!=="readonly")statusKind="ok";
+    if(!writing)saved=new Set(mine||[]);
+    /* first answer from the server: an empty draft takes your saved picks; a draft you did not save stays and is flagged */
+    if(!synced){synced=true;if(mine&&!picks.size){picks=new Set(mine);save()}}
+  }
+  refreshNames();
+  render();
+}
+(async()=>{
+  if(!window.claude||typeof window.claude.use!=="function"){statusKind="local";setTimeout(render,0);return}
+  let db=null;
+  try{[db,userApi]=await Promise.all([window.claude.use("db"),window.claude.use("user")])}catch(e){}
+  if(!db){statusKind="local";setTimeout(render,0);return}
+  try{myId=userApi?await userApi.id():null}catch(e){}
+  shared=true;statusKind="loading";
+  if(myId){try{myRef=db.doc("votes/"+myId)}catch(e){myRef=null}}
+  if(!myRef){canWrite=false}
+  render();
+  const timer=setTimeout(()=>{if(!confirmed){statusKind="slow";render()}},10000);
+  db.collection("votes").onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);onVotes(snap);if(!myRef&&confirmed){statusKind="readonly";render()}},
+    err=>{clearTimeout(timer);statusKind=confirmed?"slow":"local";if(!confirmed)shared=false;if(!shared&&(LIST_VIEWS.includes(filter)||filter.startsWith("p:")))filter="all";render()});
+  if(FEEDBACK){
+    if(myId){try{notesRef=db.doc("notes/"+myId)}catch(e){notesRef=null}}
+    if(!notesRef)notesCanWrite=false;
+    db.collection("notes").onSnapshot(onNotes,err=>{notesErr=true;render()});
+  }
+})();
+
+/* names for everyone on screen: voters and note writers */
+function refreshNames(){
+  const ids=[...new Set([...voterIds,...notesBy.keys()])].sort(),key=ids.join(",");
+  if(userApi&&key!==namesKey){namesKey=key;if(ids.length)userApi.profiles(ids).then(ps=>{names=ps||{};render()})}
+}
+/* feedback: one note per person per concept; all of a person's notes live in notes/<their id> = {notes:{"<number>":"text"}} */
+function onNotes(snap){
+  const m=new Map();
+  snap.docs.forEach(d=>{
+    const raw=d.data()&&d.data().notes;if(!raw||typeof raw!=="object")return;
+    const ok={};
+    Object.keys(raw).forEach(k=>{const n=+k,t=raw[k];if(Number.isInteger(n)&&n>=1&&n<=O.length&&typeof t==="string"&&t.trim())ok[n]=t.trim().slice(0,1000)});
+    if(Object.keys(ok).length)m.set(d.id,ok);
+  });
+  notesBy=m;
+  if(!snap.metadata.fromCache){notesReady=true;notesErr=false;if(!fbWriting)myNotes={...(m.get(myId)||{})}}
+  refreshNames();render();
+}
+function noteEl({id,t}){
+  const d=document.createElement("div");d.className="fb-item"+(id===myId?" mine":"");
+  const b=document.createElement("b");b.textContent=who(id)+(id===myId?L("you"):"");
+  const p=document.createElement("p");p.textContent=t;d.append(b,p);return d;
+}
+function fbButtons(){
+  const mine=myNotes[cur]||"",v=$("fbText").value.trim();
+  const sb=$("fbSend");sb.textContent=fbWriting?L("fbSending"):mine?L("fbUpdate"):L("fbSend");
+  sb.disabled=fbWriting||!v||v===mine;
+  const db2=$("fbDel");db2.hidden=!mine;db2.disabled=fbWriting;
+}
+function syncFb(){
+  const show=FEEDBACK&&shared;
+  $("fb").hidden=!show;$("lbBody").classList.toggle("has-fb",show);
+  if(!show||!cur)return;
+  const list=notesOf(cur);
+  $("fbCount").textContent=list.length?"· "+list.length:"";
+  const box=$("fbList");box.textContent="";
+  if(!list.length){const p=document.createElement("p");p.className="fb-empty";p.textContent=notesErr?L("fbLoadErr"):notesReady?L("fbNone"):L("fbLoading");box.append(p)}
+  list.forEach(x=>box.append(noteEl(x)));
+  const ta=$("fbText");
+  if(fbFor!==cur){if(fbFor)drafts.set(fbFor,ta.value);fbFor=cur;ta.value=drafts.has(cur)?drafts.get(cur):(myNotes[cur]||"")}
+  const can=canNote();
+  $("fbForm").hidden=!can;
+  const nt=$("fbNote");nt.hidden=can||!notesReady||notesErr;
+  nt.textContent=L("fbReadonly");
+  fbButtons();
+}
+let fbMsgT;
+function fbMsg(t){const e=$("fbMsg");e.textContent=t;clearTimeout(fbMsgT);fbMsgT=setTimeout(()=>{e.textContent=""},4000)}
+async function sendNote(remove){
+  if(!canNote()||fbWriting||!cur)return;
+  const n=cur,t=remove?"":$("fbText").value.trim().slice(0,1000);
+  const next={...myNotes};if(t)next[n]=t;else delete next[n];
+  fbWriting=true;fbButtons();
+  try{
+    if(Object.keys(next).length)await notesRef.set({notes:next});else await notesRef.delete();
+    myNotes=next;drafts.delete(n);
+    fbMsg(t?L("fbSent"):L("fbDeleted"));
+  }catch(e){
+    if(e&&e.code==="invalid_argument")notesCanWrite=false;
+    fbMsg(L("fbFail"));
+  }
+  fbWriting=false;render();
+}
+$("fbText").addEventListener("input",()=>{if(cur)drafts.set(cur,$("fbText").value);fbButtons()});
+$("fbText").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendNote(false)}});
+$("fbSend").addEventListener("click",()=>sendNote(false));
+$("fbDel").addEventListener("click",()=>sendNote(true));
+function drawNotes(){
+  const box=$("ntList");box.textContent="";
+  const items=O.filter(o=>noteCount(o.n)>0),total=totalNotes();
+  $("ntHead").textContent=total?L("ntHead",total,items.length,notesBy.size):L("ntNone");
+  $("copyNotes").hidden=!total;
+  items.forEach(o=>{
+    const a=document.createElement("article");a.className="nt";
+    const t=document.createElement("button");t.type="button";t.className="th";t.setAttribute("aria-label",L("view")+" "+pad(o.n)+" "+o.name);
+    const im=document.createElement("img");im.loading="lazy";im.alt="";im.src="img/"+o.file+".jpg";
+    const l=document.createElement("span");l.textContent=pad(o.n);t.append(im,l);t.addEventListener("click",()=>openLb(o.n));
+    const body=document.createElement("div"),h=document.createElement("h3");h.textContent=pad(o.n)+" "+o.name;
+    const list=document.createElement("div");list.className="fb-list";notesOf(o.n).forEach(x=>list.append(noteEl(x)));
+    body.append(h,list);a.append(t,body);box.append(a);
+  });
+}
+$("copyNotes").addEventListener("click",async()=>{
+  const items=O.filter(o=>noteCount(o.n)>0);
+  const text=document.title+", "+L("fbLower")+" ("+totalNotes()+"):\n"+items.map(o=>pad(o.n)+" "+o.name+"\n"+notesOf(o.n).map(x=>"  - "+who(x.id)+": "+x.t.replace(/\s*\n\s*/g," / ")).join("\n")).join("\n");
+  try{await navigator.clipboard.writeText(text);toast(L("fbCopied"))}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+
+/* lightbox */
+const lb=$("lb");let cur=0;
+function syncLb(){
+  const o=O[cur-1],on=picks.has(cur);
+  $("lbNum").textContent=pad(o.n);$("lbName").textContent=o.name;$("lbSet").textContent=(o.file==="V2_customization_tam_icon_nut"?L("finalLb"):o.set===FEATURE?L("featLb"):L("round")+" "+o.set)+" · "+SETS[o.set-1].title[LANG]+(dirty()?" · "+L("unsaved"):"");
+  $("lbDesc").textContent=o.desc[LANG];
+  const vs=tally.get(cur)||[];$("lbVotes").textContent=shared&&vs.length?L("nv",vs.length)+": "+vs.map(who).join(", "):"";
+  const im=$("lbImg");if(!im.src.endsWith(o.file+".jpg")){im.src="img/"+o.file+".jpg";im.alt="Option "+pad(o.n)+": "+o.name}
+  const p=$("lbPick");p.setAttribute("aria-pressed",String(on));p.textContent=on?L("picked"):L("pick");
+  if(FEEDBACK)syncFb();
+}
+function openLb(n){cur=n;syncLb();if(!lb.open)lb.showModal()}
+function step(d){const list=visible().map(o=>o.n);if(!list.length)return;let i=list.indexOf(cur);if(i<0)i=0;cur=list[(i+d+list.length)%list.length];syncLb()}
+$("lbPrev").addEventListener("click",()=>step(-1));
+$("lbNext").addEventListener("click",()=>step(1));
+$("lbClose").addEventListener("click",()=>lb.close());
+$("lbPick").addEventListener("click",()=>toggle(cur));
+lb.addEventListener("close",()=>{if(FEEDBACK&&fbFor)drafts.set(fbFor,$("fbText").value);fbFor=0;cur=0});
+lb.addEventListener("click",e=>{if(e.target===lb||e.target.classList.contains("lb-stage"))lb.close()});
+document.addEventListener("keydown",e=>{
+  if(!lb.open)return;
+  const tg=document.activeElement&&document.activeElement.tagName;if(tg==="TEXTAREA"||tg==="INPUT")return;
+  if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}
+  else if(e.key==="ArrowRight"){e.preventDefault();step(1)}
+  else if(e.key===" "&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();toggle(cur)}
+});
+
+/* copy */
+function listText(){
+  const rows=[...picks].sort((a,b)=>a-b).map(n=>`${pad(n)} ${O[n-1].name} (${L("round").toLowerCase()} ${O[n-1].set})`);
+  return `${L("myList")} (${rows.length}):\n`+rows.join("\n");
+}
+let tt;function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+$("copy").addEventListener("click",async()=>{
+  const text=listText();
+  try{await navigator.clipboard.writeText(text);toast(L("copied",picks.size))}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+$("copyRes").addEventListener("click",async()=>{
+  const text=L("resTitle",voterIds.length)+":\n"+ranked().map((o,i)=>(i+1)+". "+pad(o.n)+" "+o.name+": "+L("nv",count(o.n))+" ("+tally.get(o.n).map(who).join(", ")+")").join("\n");
+  try{await navigator.clipboard.writeText(text);toast(L("resCopied"))}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+$("copyClose").addEventListener("click",()=>$("copyDlg").close());
+$("clear").addEventListener("click",()=>{if(!picks.size)return;const old=[...picks];picks.clear();save();render();
+  const t=$("toast");t.textContent=L("clearedAll")+" ";const u=document.createElement("button");u.className="ghost";u.type="button";u.textContent=L("undo");u.style.cssText="color:#1b1d21;border-color:#1b1d21;padding:2px 8px";
+  u.addEventListener("click",()=>{picks=new Set(old);save();render();t.hidden=true});t.appendChild(u);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)});
+
+function setLang(l){
+  LANG=l;try{localStorage.setItem(LANG_KEY,l)}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll("[data-en]").forEach(e=>{if(!e.hasAttribute("data-vi"))e.setAttribute("data-vi",e.innerHTML);e.innerHTML=e.getAttribute("data-"+l)});
+  ["aria-label","placeholder"].forEach(a=>document.querySelectorAll("[data-en-"+a+"]").forEach(e=>{if(!e.hasAttribute("data-vi-"+a))e.setAttribute("data-vi-"+a,e.getAttribute(a));e.setAttribute(a,e.getAttribute("data-"+l+"-"+a))}));
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===l)));
+  build();render();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+setLang(LANG);
+</script>
+</body>
+</html>

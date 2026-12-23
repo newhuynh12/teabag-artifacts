@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Lobby Computer: prop sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@900&family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one left-aligned column, 1240px wide; sheets hang on a 12-col grid and keep their own grey paper */
+  --bg:#1c1d1e;
+  --panel:#272829;
+  --line:#3b3d3d;
+  --ink:#e8e2d3;
+  --muted:#a09d94;
+  --orange:#e88136;
+  --cyan:#86d0d9;
+  --paper:#90908b;
+  --display:"Alumni Sans","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;margin:0;text-wrap:balance}
+
+/* header */
+header{padding:clamp(28px,5vw,56px) 0 clamp(20px,3vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:15px;color:var(--muted)}
+.meta .tag{color:var(--bg);background:var(--orange);padding:2px 10px}
+h1{font-size:clamp(64px,11.5vw,168px);letter-spacing:-.01em;margin-top:14px}
+.sub{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin-top:6px}
+.sub b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(28px,4vw,48px);line-height:1;color:var(--orange)}
+.sub span{color:var(--muted);max-width:56ch}
+
+.lang{margin-left:auto;display:inline-flex;border:1px solid var(--line)}
+.lang button{font:600 15px var(--body);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:4px 12px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.lang button:hover:not([aria-pressed="true"]){color:var(--orange)}
+.lang button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* sheets */
+figure{margin:0}
+.sheet{display:block;width:100%;padding:0;border:0;background:var(--paper);cursor:zoom-in;position:relative;overflow:hidden}
+.sheet img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.sheet:hover img{transform:scale(1.015)}
+.sheet:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sheet.white{background:#fff}
+figcaption{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding:14px 0 0}
+figcaption .no{font-family:var(--display);font-weight:900;font-size:44px;line-height:.8;color:var(--orange);font-variant-numeric:tabular-nums}
+figcaption h3{font-size:34px;letter-spacing:.01em}
+figcaption p{grid-column:2;margin:0;color:var(--muted);max-width:62ch}
+
+/* spec strip */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:clamp(20px,3vw,32px) 0 0}
+.spec div{padding:18px 20px 18px 0;min-width:0}
+.spec div+div{border-left:1px solid var(--line);padding-left:20px}
+.spec dt{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--muted)}
+.spec dd{margin:4px 0 0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(30px,3.6vw,46px);line-height:.95}
+.spec small{display:block;font-family:var(--body);font-weight:400;text-transform:none;font-size:16px;line-height:1.35;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(134,208,217,.6);vertical-align:.18em;margin-left:.18em;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(134,208,217,.55)}70%,100%{box-shadow:0 0 0 .5em rgba(134,208,217,0)}}
+
+/* palette */
+.pal{margin-top:clamp(20px,3vw,32px)}
+.bar{display:flex;height:56px;outline:1px solid var(--line)}
+.bar i{display:block;height:100%}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 20px;margin:12px 0 0;padding:0;list-style:none}
+.keys li{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center;min-width:0}
+.keys s{width:14px;height:14px;display:block;border:1px solid rgba(255,255,255,.25)}
+.keys b{font-weight:600}
+.keys code{grid-column:2;font-family:var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* sections */
+section{padding-top:clamp(48px,7vw,96px)}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:clamp(18px,2.5vw,28px)}
+.head h2{font-size:clamp(48px,7vw,96px)}
+.head p{margin:0;color:var(--muted);max-width:48ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(28px,4vw,48px) clamp(16px,2.5vw,32px)}
+.grid>*{min-width:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}
+
+footer{margin-top:clamp(56px,8vw,104px);border-top:1px solid var(--line);padding:20px 0 48px;color:var(--muted);font-size:16px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(12,12,13,.96);display:none;grid-template-rows:auto 1fr;z-index:10}
+#lb.on{display:grid}
+#lb .top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px clamp(12px,3vw,28px)}
+#lb .top strong{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;overflow-wrap:anywhere}
+#lb .top strong em{font-style:normal;color:var(--orange);margin-right:.4em}
+#lb .btns{display:flex;gap:8px;flex:none}
+#lb button{font:600 16px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;cursor:pointer}
+#lb button:hover{border-color:var(--orange);color:var(--orange)}
+#lb button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#lb .stage{min-height:0;display:grid;place-items:center;padding:0 clamp(12px,3vw,28px) clamp(12px,3vw,28px);cursor:zoom-out}
+#lb .stage img{max-width:100%;max-height:100%;object-fit:contain;min-height:0;cursor:default}
+
+@media (max-width:820px){
+  .c7,.c6,.c5{grid-column:span 12}
+  .spec{grid-template-columns:repeat(2,1fr)}
+  .spec div:nth-child(3){border-left:0;padding-left:0}
+  .spec div:nth-child(n+3){border-top:1px solid var(--line)}
+  .keys{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:420px){
+  .spec{grid-template-columns:1fr}
+  .spec div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  .sheet img{transition:none}
+  .sheet:hover img{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="meta"><span class="tag">TBG-1481</span><span>[2D] Prop sheet</span><span>Teabag</span><span data-en="Prop · lobby computer">Prop · máy tính lobby</span><span class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi" aria-pressed="true">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></span></div>
+  <h1>Social Lobby Computer</h1>
+  <div class="sub"><b data-en="Option A · Quarter Pipe · Twin Blades">Phương án A · Quarter Pipe · Twin Blades</b><span data-en="One continuous touch screen that folds at a sharp crease from the flat keyboard deck up into the upright display, between two white armoured cheeks with short thick fins. No legs, no base.">Một màn hình cảm ứng liền, gập góc sắc từ mặt phím nằm ngang lên phần hiển thị đứng, giữa hai má giáp trắng có cánh ngắn và dày. Không chân, không đế.</span></div>
+</header>
+
+<figure>
+  <button class="sheet" data-no="00" data-title="Concept 3/4 trước" data-en-title="Concept · 3/4 front"><img src="img/00.jpg" width="2200" height="1642" alt="Concept 3/4 trước của máy tính Social Lobby: màn hình cảm ứng gập góc đang bật với bàn phím cyan, hai má giáp trắng có ray cam và cánh ngắn trên đỉnh, cản trước màu cam ba khúc" data-en-alt="3/4 front concept of the Social Lobby computer: a folded touch screen switched on with a cyan keyboard, two white armoured cheeks with orange rails and short fins on top, an orange three-segment front bumper"></button>
+  <figcaption><span class="no">00</span><h3 data-en="Concept · 3/4 front">Concept 3/4 trước</h3><p data-en="The locked design with the screen on: the menu column, the SYSTEM ONLINE READY line and the on-screen keyboard with the same keys as in the game.">Thiết kế đã chốt, màn hình đang bật: cột menu, dòng SYSTEM ONLINE READY và bàn phím trên màn hình có đúng các phím như trong game.</p></figcaption>
+</figure>
+
+<dl class="spec">
+  <div><dt data-en="States">Trạng thái</dt><dd data-en="On / Standby">Bật / Chờ<span class="dot" aria-hidden="true"></span></dd><small data-en="Menu and keyboard lit, or a dark screen with only TOUCH TO START.">Menu và bàn phím sáng, hoặc màn hình tối chỉ còn dòng TOUCH TO START.</small></div>
+  <div><dt data-en="Height">Chiều cao</dt><dd data-en="1.41×">1,41×</dd><small data-en="Relative to Clanker, standing on the ground: the same ratio as the old in-game computer.">So với Clanker, đứng trên mặt đất: đúng tỷ lệ của máy tính cũ trong game.</small></div>
+  <div><dt data-en="Screen">Màn hình</dt><dd data-en="1 folded sheet">1 tấm gập</dd><small data-en="One continuous touch screen with a sharp crease of about 110° between the keyboard and the display.">Một màn hình cảm ứng liền, nếp gập sắc khoảng 110° giữa phần phím và phần hiển thị.</small></div>
+  <div><dt data-en="Keys">Phím</dt><dd data-en="42 keys">42 phím</dd><small data-en="1–0 BACK / Q–P / A–L ENTER / Z–M / 4 arrows, no space bar, as in the game.">1–0 BACK / Q–P / A–L ENTER / Z–M / 4 mũi tên, không có phím cách, như trong game.</small></div>
+</dl>
+
+<div class="pal" aria-label="Tỉ lệ năm màu chính" data-en-aria-label="Proportion of the five main colors">
+  <div class="bar"><i style="width:45%;background:#0a0b0b"></i><i style="width:24%;background:#2a2b2e"></i><i style="width:14%;background:#e9f3f5"></i><i style="width:11%;background:#d07032"></i><i style="width:6%;background:#83ccce"></i></div>
+  <ul class="keys">
+    <li><s style="background:#0a0b0b"></s><b data-en="Black screen glass · 45%">Kính đen màn hình · 45%</b><code>#0A0B0B</code></li>
+    <li><s style="background:#2a2b2e"></s><b data-en="Charcoal frame · 25%">Xám than khung · 25%</b><code>#2A2B2E</code></li>
+    <li><s style="background:#e9f3f5"></s><b data-en="White armour · 14%">Trắng giáp · 14%</b><code>#E9F3F5</code></li>
+    <li><s style="background:#d07032"></s><b data-en="Orange body · 11%">Cam thân · 11%</b><code>#D07032</code></li>
+    <li><s style="background:#83ccce"></s><b data-en="Cyan lights and keys · 6%">Cyan đèn và phím · 6%</b><code>#83CCCE</code></li>
+  </ul>
+</div>
+
+<section>
+  <div class="head"><h2 data-en="Views">Các góc nhìn</h2><p data-en="The screen side is the front. Click a sheet to view it large.">Mặt có màn hình là mặt trước. Bấm vào một sheet để xem lớn.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="01" data-title="Turnaround · Bật" data-en-title="Turnaround · On"><img loading="lazy" src="img/01.jpg" width="2200" height="1238" alt="Turnaround lúc màn hình bật: mặt trước, mặt bên, mặt sau và mặt trên" data-en-alt="Turnaround with the screen on: front, side, back and top"></button>
+      <figcaption><span class="no">01</span><h3 data-en="Turnaround · On">Turnaround · Bật</h3><p data-en="Front, side, back and top with the screen on. The side view shows the L profile and the sharp crease.">Front, side, back và top khi màn hình bật. Mặt bên cho thấy dáng chữ L và nếp gập sắc.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="02" data-title="Turnaround · Chờ" data-en-title="Turnaround · Standby"><img loading="lazy" src="img/02.jpg" width="2200" height="1238" alt="Turnaround lúc chờ: màn hình tối chỉ còn dòng TOUCH TO START, dải đèn dịu lại" data-en-alt="Turnaround in standby: a dark screen with only the TOUCH TO START line, the light strips dimmed"></button>
+      <figcaption><span class="no">02</span><h3 data-en="Turnaround · Standby">Turnaround · Chờ</h3><p data-en="The same four views in standby: the screen is dark except for TOUCH TO START and the cyan strips are dimmed.">Cùng bốn góc ở trạng thái chờ: màn hình tối, chỉ còn dòng TOUCH TO START, các dải đèn cyan dịu lại.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="03" data-title="3/4 sau" data-en-title="3/4 back"><img loading="lazy" src="img/03.jpg" width="2200" height="1650" alt="Góc 3/4 sau: bên trái lúc bật, bên phải lúc chờ" data-en-alt="3/4 back views: screen on at the left, standby at the right"></button>
+      <figcaption><span class="no">03</span><h3 data-en="3/4 back">3/4 sau</h3><p data-en="Behind-left with the screen on, behind-right in standby. The back is a closed charcoal shell with white armour plates.">Sau bên trái lúc bật, sau bên phải lúc chờ. Mặt sau là vỏ than kín có tấm giáp trắng.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="05" data-title="Giả lập 3D" data-en-title="3D simulation"><img loading="lazy" src="img/05.jpg" width="2200" height="1650" alt="Hình giả lập 3D của hai trạng thái bật và chờ với ánh sáng studio và chất liệu" data-en-alt="3D simulation of the on and standby states with studio lighting and materials"></button>
+      <figcaption><span class="no">05</span><h3 data-en="3D simulation">Giả lập 3D</h3><p data-en="A painting that simulates materials and lighting in 3D for both states; not an actual model yet.">Hình vẽ mô phỏng chất liệu và ánh sáng khi lên 3D cho cả hai trạng thái, chưa phải model thật.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="04" data-title="Góc thấp và góc cao" data-en-title="Low and high angle"><img loading="lazy" src="img/04.jpg" width="2200" height="1238" alt="Máy tính lúc bật nhìn từ góc thấp và từ góc cao" data-en-alt="The computer with the screen on, seen from a low angle and from a high angle"></button>
+      <figcaption><span class="no">04</span><h3 data-en="Low and high angle">Góc thấp và góc cao</h3><p data-en="The on state from a low angle and from above, to check the shape at the player&#x27;s eye level and when looking down to type.">Trạng thái bật nhìn từ thấp và từ trên cao xuống, để kiểm tra dáng ở tầm mắt người chơi và lúc cúi xuống gõ phím.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Construction">Cấu tạo</h2><p data-en="Dimensions in four orthographic views and the separated parts.">Kích thước theo bốn mặt chiếu và các bộ phận tách rời.</p></div>
+  <div class="grid">
+    <figure class="c6">
+      <button class="sheet white" data-no="06" data-title="Bản vẽ kỹ thuật" data-en-title="Technical drawing"><img loading="lazy" src="img/06.jpg" width="2048" height="2048" alt="Bản vẽ kỹ thuật nét đen trên nền trắng: mặt trước, mặt bên, mặt trên và mặt sau" data-en-alt="Technical drawing in black line on white: front, side, top and back"></button>
+      <figcaption><span class="no">06</span><h3 data-en="Technical drawing">Bản vẽ kỹ thuật</h3><p data-en="Front, side, top and back drawn fully flat, with dimension lines (no numbers yet).">Front, side, top và back vẽ phẳng hoàn toàn, có đường gióng kích thước (chưa ghi số).</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="07" data-title="Tách bộ phận" data-en-title="Exploded parts"><img loading="lazy" src="img/07.jpg" width="2048" height="2048" alt="Hình tách bộ phận: khung lõi, tấm màn hình gập, hai má có cánh, thanh trên, cản trước và vỏ sau" data-en-alt="Exploded parts: core frame, folded screen panel, two cheeks with fins, top bar, front bumper and back shell"></button>
+      <figcaption><span class="no">07</span><h3 data-en="Exploded parts">Tách bộ phận</h3><p data-en="The charcoal L-shaped core, the folded screen panel, the two armoured cheeks with their fins, the top bar, the three-segment bumper with its corner blocks, and the back shell.">Khung lõi chữ L màu than, tấm màn hình gập, hai má giáp liền cánh, thanh trên, cản trước ba khúc với hai khối góc, và vỏ sau.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Activation pad">Tấm kích hoạt</h2><p data-en="A metal pad on the floor in front of the computer: stand on it and the computer turns on, no touch needed.">Tấm kim loại trên sàn trước máy: đứng lên là máy bật, không cần chạm.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="08" data-title="Tấm kích hoạt" data-en-title="Activation pad"><img loading="lazy" src="img/08.jpg" data-en-src="img/08_en.jpg" width="2200" height="1450" alt="Tấm kích hoạt: bên trái máy đang chờ, màn hình tối ghi STEP ON PAD, tấm kim loại hai con ốc phía trước tắt đèn; bên phải người chơi đứng lên tấm, tấm sáng cyan và máy bật menu với bàn phím" data-en-alt="Activation pad: on the left the computer in standby, a dark screen saying STEP ON PAD, the two-nut metal pad in front unlit; on the right a player stands on the pad, it glows cyan and the computer shows the menu and keyboard"></button>
+      <figcaption><span class="no">08</span><h3 data-en="Activation pad">Tấm kích hoạt</h3><p data-en="The two-nut pad from the Drip Customizer sits centred in front of the bumper. A player standing on it switches the computer from standby to active, replacing the touch step. The glow, the STEP ON PAD line and the 5 s return to standby are proposals.">Tấm hai con ốc lấy từ Drip Customizer, đặt giữa ngay trước cản cam. Người chơi đứng lên tấm là máy chuyển từ chờ sang hoạt động, thay cho bước chạm. Đèn trên tấm, dòng STEP ON PAD và việc về chờ sau 5 giây là đề xuất.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Color, material and scale">Màu, chất liệu và scale</h2><p data-en="The five main colors, surface materials and size against the character.">Năm màu chính, chất liệu bề mặt và kích thước so với nhân vật.</p></div>
+  <div class="grid">
+    <figure class="c6">
+      <button class="sheet" data-no="10" data-title="Bảng màu" data-en-title="Color palette"><img loading="lazy" src="img/10.jpg" data-en-src="img/10_en.jpg" width="2200" height="1375" alt="Bảng màu: trắng giáp, cam thân, xám than khung, kính đen màn hình, cyan đèn và phím, và thanh tỉ lệ màu" data-en-alt="Color palette: white armour, orange body, charcoal frame, black screen glass, cyan lights and keys, and the proportion bar"></button>
+      <figcaption><span class="no">10</span><h3 data-en="Color palette">Bảng màu</h3><p data-en="Color codes measured from the concept. Proportions are an estimate with the screen on.">Mã màu đo từ concept. Tỉ lệ là ước lượng khi màn hình bật.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="11" data-title="Scale"><img loading="lazy" src="img/11.jpg" data-en-src="img/11_en.jpg" width="2200" height="948" alt="Bảng scale: silhouette mặt trước và mặt bên đứng trên mặt đất cạnh Clanker, cao 1,41 lần nhân vật, máy tính cũ in xám nhạt phía sau" data-en-alt="Scale sheet: front and side silhouettes standing on the ground beside Clanker, 1.41 times the character height, the old computer in light grey behind"></button>
+      <figcaption><span class="no">11</span><h3>Scale</h3><p data-en="Front and side silhouettes on the ground next to Clanker. The height uses the ratio of the old in-game computer to Clanker; the design is unchanged.">Silhouette mặt trước và mặt bên đứng trên mặt đất cạnh Clanker. Chiều cao lấy đúng tỷ lệ máy tính cũ trong game so với Clanker, thiết kế giữ nguyên.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="12" data-title="Bảng chất liệu" data-en-title="Material board"><img loading="lazy" src="img/12.jpg" data-en-src="img/12_en.jpg" width="2200" height="1416" alt="Bảng chất liệu: năm hình mẫu cho trắng giáp, cam thân, xám than khung, kính màn hình và đèn cyan, đánh số theo vị trí trên máy" data-en-alt="Material board: five samples for white armour, orange body, charcoal frame, screen glass and cyan lights, numbered by position on the device"></button>
+      <figcaption><span class="no">12</span><h3 data-en="Material board">Bảng chất liệu</h3><p data-en="The Beam Cannon material family: clean metal, no scratches, a supercar finish, plus the touch screen glass. Five samples, numbered by where they sit on the device.">Cùng họ chất liệu với Beam Cannon: kim loại sạch, không trầy xước, hoàn thiện như siêu xe, thêm kính màn hình cảm ứng. Năm hình mẫu đánh số theo vị trí trên máy.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Animation</h2><p data-en="From standby to typing and confirming, simulated from the concept.">Từ lúc chờ tới khi gõ phím và xác nhận, giả lập từ concept.</p></div>
+  <div class="grid">
+    <figure class="c7">
+      <button class="sheet" data-no="13" data-title="Hướng dẫn animation" data-en-title="Animation guide"><img loading="lazy" src="img/13.jpg" data-en-src="img/13_en.jpg" width="2200" height="1202" alt="Bảng hướng dẫn animation: chờ, đứng lên tấm, khởi động, sẵn sàng, gõ phím, ENTER, về chờ, kèm khởi động từng bước, ghi chú và thanh timeline" data-en-alt="Animation guide: standby, step on pad, boot, ready, typing, ENTER, back to standby, with the boot step by step, notes and a timeline"></button>
+      <figcaption><span class="no">13</span><h3 data-en="Animation guide">Hướng dẫn animation</h3><p data-en="Standby, step on the pad in front (no screen touch), boot (strips first, then a scan line down the screen), ready, typing, ENTER, then back to standby 5 s after the player steps off. The body never moves. Durations are a proposal.">Chờ, đứng lên tấm trước máy (không cần chạm màn hình), khởi động (dải đèn trước, rồi vạch quét chạy xuống màn hình), sẵn sàng, gõ phím, ENTER, rồi về chờ 5 giây sau khi người chơi rời tấm. Vỏ máy không chuyển động. Thời lượng là đề xuất.</p></figcaption>
+    </figure>
+    <figure class="c5">
+      <button class="sheet" data-no="13" data-title="Animation chạy động" data-en-title="Animation playback"><img loading="lazy" src="img/13.gif" data-en-src="img/13_en.gif" width="640" height="558" alt="Ảnh động: người chơi đứng lên tấm, máy khởi động, gõ phím, rời tấm rồi máy về chờ, lặp lại sau khoảng 8 giây" data-en-alt="Animated loop: a player steps on the pad, the computer boots, keys are typed, the player steps off and the computer goes back to standby, repeating about every 8 seconds"></button>
+      <figcaption><span class="no">13</span><h3 data-en="Animation playback">Animation chạy động</h3><p data-en="The whole sequence as a loop, with the step name at the bottom of each frame.">Cả chuỗi chạy lặp, tên bước ghi ở dưới mỗi khung hình.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer><span data-en="Social Lobby Computer · Option A Quarter Pipe Twin Blades · TBG-1481 (concept TBG-1480)">Social Lobby Computer · Phương án A Quarter Pipe Twin Blades · TBG-1481 (concept TBG-1480)</span><span data-en="Each sheet number is its file number in the Concept sheet sources folder.">Số của mỗi sheet là số file trong thư mục Concept sheet sources.</span></footer>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Xem sheet ở kích thước lớn" data-en-aria-label="View the sheet at large size">
+  <div class="top">
+    <strong id="lbt"></strong>
+    <div class="btns"><button id="lbp" type="button" aria-label="Sheet trước" data-en-aria-label="Previous sheet" data-en="← Prev">← Trước</button><button id="lbn" type="button" aria-label="Sheet sau" data-en-aria-label="Next sheet" data-en="Next →">Sau →</button><button id="lbx" type="button" data-en="Close">Đóng</button></div>
+  </div>
+  <div class="stage" id="lbs"><img id="lbi" alt=""></div>
+</div>
+
+<script>
+(function(){
+  var sheets=[].slice.call(document.querySelectorAll('.sheet'));
+  var lb=document.getElementById('lb'),img=document.getElementById('lbi'),ttl=document.getElementById('lbt');
+  var cur=-1,last=null;
+  function show(i){
+    cur=(i+sheets.length)%sheets.length;
+    var s=sheets[cur],im=s.querySelector('img');
+    img.src=im.getAttribute('src');img.alt=im.alt;
+    ttl.innerHTML='';var e=document.createElement('em');e.textContent=s.dataset.no;ttl.appendChild(e);ttl.appendChild(document.createTextNode(s.dataset.title));
+  }
+  function open(i){last=document.activeElement;show(i);lb.classList.add('on');document.body.style.overflow='hidden';document.getElementById('lbx').focus();}
+  function close(){lb.classList.remove('on');document.body.style.overflow='';if(last)last.focus();}
+  sheets.forEach(function(s,i){s.addEventListener('click',function(){open(i);});});
+  document.getElementById('lbx').addEventListener('click',close);
+  document.getElementById('lbp').addEventListener('click',function(){show(cur-1);});
+  document.getElementById('lbn').addEventListener('click',function(){show(cur+1);});
+  document.getElementById('lbs').addEventListener('click',function(e){if(e.target!==img)close();});
+
+  var AT=['title','alt','aria-label','src'];
+  function real(a){return a==='title'?'data-title':a;}
+  [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.setAttribute('data-vi',e.textContent);});
+  AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute('data-vi-'+a,e.getAttribute(real(a)));});});
+  function setLang(l){
+    [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.textContent=e.getAttribute('data-'+l);});
+    AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute(real(a),e.getAttribute('data-'+l+'-'+a));});});
+    document.documentElement.lang=l;
+    [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false');});
+    try{localStorage.setItem('slc-sheet-lang',l);}catch(e){}
+    if(lb.classList.contains('on'))show(cur);
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.addEventListener('click',function(){setLang(b.dataset.l);});});
+  var saved=null;try{saved=localStorage.getItem('slc-sheet-lang');}catch(e){}
+  if(saved==='en')setLang('en');
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(cur-1);
+    else if(e.key==='ArrowRight')show(cur+1);
+  });
+})();
+</script>
+</body>
+</html>

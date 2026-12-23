@@ -1,0 +1,400 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Curly Keepers OST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the tower's elevator directory. Each track is a lit round call button plus a waveform strip that shows intro, loop, loop again. */
+:root {
+  --bg: #eef3f9; --panel: #ffffff; --ink: #18203a; --muted: #57617f; --line: #d8e1ee; --well: #f5f8fc;
+  --display-bg: #141a2e; --display-ink: #e9eefb;
+  --c-hub: #c98d00; --c-garden: #23914a; --c-canyon: #cc6418; --c-ice: #1787c4; --c-neon: #b82a95;
+  --c-battle: #d1343b; --c-boss: #6340d8; --c-puzzle: #0b8a7e; --c-fanfare: #b77700;
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1220; --panel: #141c2f; --ink: #ecf0fa; --muted: #9aa5c2; --line: #263049; --well: #10172a;
+    --display-bg: #070b15; --display-ink: #e9eefb;
+    --c-hub: #ffc83d; --c-garden: #5cd68a; --c-canyon: #ffa257; --c-ice: #66c6ff; --c-neon: #ff6ad5;
+    --c-battle: #ff6b70; --c-boss: #a98cff; --c-puzzle: #43d3c2; --c-fanfare: #ffcf5a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1220; --panel: #141c2f; --ink: #ecf0fa; --muted: #9aa5c2; --line: #263049; --well: #10172a;
+  --display-bg: #070b15; --display-ink: #e9eefb;
+  --c-hub: #ffc83d; --c-garden: #5cd68a; --c-canyon: #ffa257; --c-ice: #66c6ff; --c-neon: #ff6ad5;
+  --c-battle: #ff6b70; --c-boss: #a98cff; --c-puzzle: #43d3c2; --c-fanfare: #ffcf5a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1060px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { padding-block: 40px 8px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(36px, 7vw, 60px); line-height: 1; margin: 0 0 14px; letter-spacing: -.01em; text-wrap: balance; }
+.lede { max-width: 66ch; margin: 0 0 18px; color: var(--ink); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; font-size: 13px; color: var(--muted); }
+.facts div { display: flex; gap: 6px; align-items: baseline; }
+.facts dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.facts dd { margin: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 2px; height: 14px; background: var(--ink); display: inline-block; opacity: .55; }
+main { padding-block: 8px 120px; display: grid; gap: 34px; }
+.ghead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+.ghead h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; margin: 0; line-height: 1.1; }
+.ghead p { margin: 0; color: var(--muted); font-size: 14px; }
+.list { display: grid; gap: 12px; }
+.track { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "btn meta" "wave wave"; gap: 12px 16px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+@media (min-width: 880px) { .track { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "btn meta wave"; align-items: center; } }
+.btn { grid-area: btn; position: relative; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--cat); background: var(--well); color: var(--cat); cursor: pointer; display: grid; place-items: center; align-self: start; transition: background .15s, color .15s, box-shadow .2s; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+.btn svg { width: 24px; height: 24px; fill: currentColor; }
+.btn .i-pause { display: none; }
+.btn[aria-pressed="true"] { background: var(--cat); color: var(--panel); box-shadow: 0 0 0 6px color-mix(in srgb, var(--cat) 24%, transparent), 0 0 22px color-mix(in srgb, var(--cat) 55%, transparent); }
+.btn[aria-pressed="true"] .i-play { display: none; }
+.btn[aria-pressed="true"] .i-pause { display: inline; }
+.btn:focus-visible, canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.meta { grid-area: meta; min-width: 0; }
+.meta h3 { font-family: var(--f-display); font-weight: 800; font-size: 21px; line-height: 1.15; margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.meta h3 code { font-family: var(--f-mono); font-size: 12px; font-weight: 400; color: var(--muted); }
+.where { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--cat); }
+.desc { margin: 0 0 8px; font-size: 14px; max-width: 62ch; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.chips li { font-family: var(--f-mono); font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); color: var(--ink); font-variant-numeric: tabular-nums; }
+.wave { grid-area: wave; min-width: 0; }
+.wave canvas { display: block; width: 100%; height: 74px; cursor: pointer; border-radius: 10px; background: var(--well); }
+.time { font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-top: 4px; text-align: right; font-variant-numeric: tabular-nums; }
+.now { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--display-bg); color: var(--display-ink); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.now .wrap { display: flex; align-items: center; gap: 14px; padding-block: 10px; }
+.now button { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--now-cat, var(--display-ink)); background: transparent; color: var(--now-cat, var(--display-ink)); cursor: pointer; display: grid; place-items: center; }
+.now button svg { width: 18px; height: 18px; fill: currentColor; }
+.now button .i-pause { display: none; }
+.now.playing button .i-play { display: none; }
+.now.playing button .i-pause { display: inline; }
+.now .led { min-width: 0; flex: 1; font-family: var(--f-mono); font-size: 13px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now .led b { color: var(--now-cat, var(--display-ink)); font-weight: 500; }
+.now .t { flex: none; font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.now .bar { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: var(--now-cat, var(--display-ink)); }
+footer { color: var(--muted); font-size: 13px; padding-block: 0 24px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Curly Keepers · Tower of Touch · soundtrack gốc</p>
+    <h1>Curly Keepers OST</h1>
+    <p class="lede">Toàn bộ nhạc trong game, viết mới theo phong cách nhạc game bắt quái vật: nhạc thị trấn ấm áp, route hành khúc, trận đấu dồn dập, fanfare chiến thắng. Mọi giai điệu đều sáng tác mới và tổng hợp hoàn toàn bằng code, không dùng sample. Bản nghe thử gồm intro, hai vòng lặp và đoạn fade; trong game vòng lặp chạy liền mạch không dứt.</p>
+    <dl class="facts">
+      <div><dt>Số bài</dt><dd>14</dd></div>
+      <div><dt>Nhạc không lặp</dt><dd>13 phút 34 giây</dd></div>
+      <div><dt>Định dạng</dt><dd>48 kHz stereo, Vorbis trong APK</dd></div>
+    </dl>
+    <p class="legend"><span><i></i>vào vòng lặp: hết intro</span><span><i></i>lặp lại: điểm nối liền mạch</span><span><i></i>fade: chỉ có ở bản nghe thử</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+    <section class="group">
+      <header class="ghead"><h2>Sảnh và giải đố</h2><p>Những nơi bạn quay về giữa các tầng.</p></header>
+      <div class="list">
+      <article class="track" id="hub" data-id="hub" style="--cat: var(--c-hub)">
+        <button class="btn" type="button" aria-label="Phát Curly Hometown" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Curly Hometown <code>hub</code></h3>
+          <p class="where">Sảnh chính: Professor Curly, Curly Crib, Jman Mart, Style Booth</p>
+          <p class="desc">Sáo hát giai điệu ấm áp kiểu thị trấn quê nhà, harp rải hợp âm, shuffle nhẹ. Đoạn B chuyển cho dàn dây, celesta đáp lời.</p>
+          <ul class="chips"><li>Rê trưởng</li><li>104 bpm</li><li>intro 4,6 s</li><li>vòng lặp 1:14</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Curly Hometown; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:38</div></div>
+      </article>
+      <article class="track" id="puzzle" data-id="puzzle" style="--cat: var(--c-puzzle)">
+        <button class="btn" type="button" aria-label="Phát Curious Contraptions" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Curious Contraptions <code>puzzle</code></h3>
+          <p class="where">Cả 7 bảng giải đố: Slide Swap, Bongo Memory, Pipe Twist, Lights Out, Stack Tower, Memory Match, Whack-a-Spirit</p>
+          <p class="desc">Clarinet staccato tinh nghịch trên bass pizzicato đi bộ. Đoạn B marimba dẫn sang Si giáng trưởng, vibes đệm, claves 3-3-2.</p>
+          <ul class="chips"><li>Sol Dorian</li><li>112 bpm</li><li>vòng lặp 1:09</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Curious Contraptions; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:23</div></div>
+      </article>
+      </div>
+    </section>
+    <section class="group">
+      <header class="ghead"><h2>Các tầng tháp</h2><p>Mỗi phong cách tầng có bản nhạc riêng; nhạc bắt đầu lại sau mỗi trận đấu.</p></header>
+      <div class="list">
+      <article class="track" id="explore" data-id="explore" style="--cat: var(--c-garden)">
+        <button class="btn" type="button" aria-label="Phát Meadow Climb" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Meadow Climb <code>explore</code></h3>
+          <p class="where">Tầng 1 Jman&#x27;s Backyard · Tầng 3 Candy Grove · Tầng 6 Funky Bog</p>
+          <p class="desc">Hành khúc phiêu lưu: kèn đồng dẫn câu chính, dây staccato, trống snare hành khúc. Đoạn B sáo trữ tình, đoạn C xylophone.</p>
+          <ul class="chips"><li>Sol trưởng</li><li>128 bpm</li><li>intro 1,9 s</li><li>vòng lặp 1:15</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Meadow Climb; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:38</div></div>
+      </article>
+      <article class="track" id="explore_canyon" data-id="explore_canyon" style="--cat: var(--c-canyon)">
+        <button class="btn" type="button" aria-label="Phát Mesa Gallop" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Mesa Gallop <code>explore_canyon</code></h3>
+          <p class="where">Tầng 2 Golden Mesa · Tầng 8 Volt Canyon · Tầng 9 Autumn Clock Ridge</p>
+          <p class="desc">Phi ngựa kiểu viễn Tây nhịp 12/8: huýt sáo trượt nốt, guitar gõ nhịp vó ngựa, banjo, castanet, trumpet đáp lời.</p>
+          <ul class="chips"><li>La mixolydian</li><li>126 bpm</li><li>intro 3,8 s</li><li>vòng lặp 1:16</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Mesa Gallop; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:42</div></div>
+      </article>
+      <article class="track" id="explore_ice" data-id="explore_ice" style="--cat: var(--c-ice)">
+        <button class="btn" type="button" aria-label="Phát Crystal Drift" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Crystal Drift <code>explore_ice</code></h3>
+          <p class="where">Tầng 4 Sparkle Lagoon · Tầng 7 Windy Sky Cliffs</p>
+          <p class="desc">Hộp nhạc, celesta và harp lấp lánh như pha lê; sáo rồi ocarina dẫn. Đoạn C dâng lên bằng cadence bVI–bVII.</p>
+          <ul class="chips"><li>Mi trưởng (Lydian)</li><li>100 bpm</li><li>intro 4,8 s</li><li>vòng lặp 1:36</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Crystal Drift; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 3:23</div></div>
+      </article>
+      <article class="track" id="explore_neon" data-id="explore_neon" style="--cat: var(--c-neon)">
+        <button class="btn" type="button" aria-label="Phát Jackpot Boulevard" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Jackpot Boulevard <code>explore_neon</code></h3>
+          <p class="where">Tầng 5 Neon Night Boulevard · Tầng 10 Serpent&#x27;s Aurora Peak</p>
+          <p class="desc">Funk-disco sòng bạc: synth lead trượt nốt, bass slap, kèn đồng đánh nhát, pluck qua delay và một đoạn break 8-bit.</p>
+          <ul class="chips"><li>Rê Dorian</li><li>118 bpm</li><li>intro 4,1 s</li><li>vòng lặp 1:21</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Jackpot Boulevard; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:53</div></div>
+      </article>
+      </div>
+    </section>
+    <section class="group">
+      <header class="ghead"><h2>Trận đấu</h2><p>Các bản trận đấu có intro riêng, Unity phát intro rồi chuyển vào vòng lặp đúng từng sample.</p></header>
+      <div class="list">
+      <article class="track" id="battle" data-id="battle" style="--cat: var(--c-battle)">
+        <button class="btn" type="button" aria-label="Phát Wild Encounter" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Wild Encounter <code>battle</code></h3>
+          <p class="where">Trận đấu với spirit hoang ở mọi tầng</p>
+          <p class="desc">Intro chromatic dồn dập rồi hook kèn đảo phách trên bass nhảy quãng tám. Đoạn B anh hùng, đoạn C Phrygian, nửa sau nâng một cung.</p>
+          <ul class="chips"><li>Mi thứ → Fa# thứ</li><li>172 bpm</li><li>intro 2,8 s</li><li>vòng lặp 1:07</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Wild Encounter; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:23</div></div>
+      </article>
+      <article class="track" id="trainer" data-id="trainer" style="--cat: var(--c-battle)">
+        <button class="btn" type="button" aria-label="Phát Arena Swagger" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Arena Swagger <code>trainer</code></h3>
+          <p class="where">PvP Arena ở sảnh: đấu trainer NPC và trận biểu diễn</p>
+          <p class="desc">Funk-rock nghênh ngang: riff guitar cùng bass slap, hook kèn, organ đánh phách 2–4, đoạn breakdown có guitar distortion solo.</p>
+          <ul class="chips"><li>Sol Dorian</li><li>160 bpm</li><li>intro 3,0 s</li><li>vòng lặp 1:00</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Arena Swagger; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:09</div></div>
+      </article>
+      <article class="track" id="boss" data-id="boss" style="--cat: var(--c-boss)">
+        <button class="btn" type="button" aria-label="Phát Boss Breakout" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Boss Breakout <code>boss</code></h3>
+          <p class="where">Boss tầng 3 và tầng 6 nhảy ra từ đồ vật: Gonzales, Radcliffe, Bloodjman, Voltitan</p>
+          <p class="desc">Riff kèn trầm trượt chromatic xuống, choir đánh nhát và timpani; hook trumpet phản công, rồi nâng một cung sang Mi thứ và breakdown có gong.</p>
+          <ul class="chips"><li>Rê thứ → Mi thứ</li><li>180 bpm</li><li>intro 5,3 s</li><li>vòng lặp 1:04</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Boss Breakout; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 2:19</div></div>
+      </article>
+      <article class="track" id="boss_final" data-id="boss_final" style="--cat: var(--c-boss)">
+        <button class="btn" type="button" aria-label="Phát Serpent of the Tower" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Serpent of the Tower <code>boss_final</code></h3>
+          <p class="where">Trùm cuối tầng 10 Jormungandr và spirit bí mật TimeCreep</p>
+          <p class="desc">Motif con rắn cuộn dần lên trên kèn trầm, piano chạy hai quãng tám, choir; đoạn đồng hồ chậm lại 112 bpm cho TimeCreep, rồi chủ đề Lab trưởng hào hùng.</p>
+          <ul class="chips"><li>Đô thứ / Lab trưởng</li><li>168 bpm</li><li>intro 5,7 s</li><li>vòng lặp 1:37</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Serpent of the Tower; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 3:26</div></div>
+      </article>
+      </div>
+    </section>
+    <section class="group">
+      <header class="ghead"><h2>Fanfare</h2><p>Jingle ngắn; nhạc nền tự hạ âm lượng trong lúc jingle phát.</p></header>
+      <div class="list">
+      <article class="track" id="jingle_victory" data-id="jingle_victory" style="--cat: var(--c-fanfare)">
+        <button class="btn" type="button" aria-label="Phát Victory!" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Victory! <code>jingle_victory</code></h3>
+          <p class="where">Khi hạ gục spirit hoang hoặc thắng trận PvP</p>
+          <p class="desc">Fanfare kèn đồng nhịp chấm dôi, cadence bVI–bVII–I, timpani và cymbal; nhạc nền hạ xuống rồi trở lại.</p>
+          <ul class="chips"><li>Đô trưởng</li><li>140 bpm</li><li>5,2 s</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Victory!; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 0:08</div></div>
+      </article>
+      <article class="track" id="jingle_caught" data-id="jingle_caught" style="--cat: var(--c-fanfare)">
+        <button class="btn" type="button" aria-label="Phát Gotcha!" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Gotcha! <code>jingle_caught</code></h3>
+          <p class="where">Khi bắt được spirit, bằng bình hoặc sau khi giải đố</p>
+          <p class="desc">Harp lướt lên, kèn đồng và glockenspiel, kết IV–V–I.</p>
+          <ul class="chips"><li>Sol trưởng</li><li>150 bpm</li><li>3,4 s</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Gotcha!; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 0:06</div></div>
+      </article>
+      <article class="track" id="jingle_heal" data-id="jingle_heal" style="--cat: var(--c-fanfare)">
+        <button class="btn" type="button" aria-label="Phát High Five Heal" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>High Five Heal <code>jingle_heal</code></h3>
+          <p class="where">Khi high-five Professor Curly để hồi máu cả đội</p>
+          <p class="desc">Celesta và harp nhẹ nhàng, cùng giọng với nhạc sảnh nên nối liền mạch.</p>
+          <ul class="chips"><li>Rê trưởng</li><li>100 bpm</li><li>3,9 s</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của High Five Heal; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 0:07</div></div>
+      </article>
+      <article class="track" id="jingle_clear" data-id="jingle_clear" style="--cat: var(--c-fanfare)">
+        <button class="btn" type="button" aria-label="Phát Floor Clear!" aria-pressed="false"><span class="ring"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="meta">
+          <h3>Floor Clear! <code>jingle_clear</code></h3>
+          <p class="where">Khi thẻ FLOOR CLEAR hiện ra</p>
+          <p class="desc">Fanfare lớn nhất: kèn đồng, choir, cuộn snare và ba nhát chốt.</p>
+          <ul class="chips"><li>Si giáng trưởng</li><li>140 bpm</li><li>6,8 s</li></ul>
+        </div>
+        <div class="wave"><canvas aria-label="Dạng sóng của Floor Clear!; bấm để tua"></canvas><div class="time"><span class="cur">0:00</span> / 0:10</div></div>
+      </article>
+      </div>
+    </section>
+</main>
+
+<footer class="wrap">Bấm vào dạng sóng để tua. Âm lượng trong game theo thanh Music ở bảng SETTINGS của sảnh.</footer>
+
+<div class="now" id="now" hidden>
+  <div class="bar" id="nowbar"></div>
+  <div class="wrap">
+    <button type="button" id="nowbtn" aria-label="Phát hoặc tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <div class="led" id="nowled"></div>
+    <div class="t" id="nowt">0:00</div>
+  </div>
+</div>
+
+<script>
+const DATA = {"hub": {"kind": "loop", "intro": 4.615, "loop": 73.846, "musical": 0, "dur": 158.308, "env": [0.238, 0.217, 0.192, 0.253, 0.226, 0.216, 0.223, 0.3, 0.236, 0.244, 0.238, 0.262, 0.224, 0.245, 0.234, 0.238, 0.222, 0.315, 0.287, 0.266, 0.267, 0.242, 0.239, 0.228, 0.255, 0.217, 0.264, 0.227, 0.249, 0.222, 0.242, 0.249, 0.282, 0.22, 0.268, 0.268, 0.331, 0.258, 0.287, 0.318, 0.263, 0.31, 0.297, 0.328, 0.285, 0.306, 0.253, 0.293, 0.287, 0.327, 0.284, 0.322, 0.266, 0.275, 0.361, 0.31, 0.307, 0.293, 0.311, 0.291, 0.297, 0.24, 0.295, 0.282, 0.286, 0.252, 0.3, 0.273, 0.261, 0.352, 0.273, 0.388, 0.333, 0.272, 0.366, 0.349, 0.299, 0.284, 0.312, 0.288, 0.27, 0.271, 0.333, 0.34, 0.273, 0.282, 0.362, 0.3, 0.267, 0.257, 0.364, 0.317, 0.297, 0.354, 0.283, 0.316, 0.247, 0.366, 0.355, 0.294, 0.3, 0.372, 0.355, 0.328, 0.349, 0.289, 0.322, 0.312, 0.363, 0.311, 0.328, 0.365, 0.324, 0.35, 0.314, 0.324, 0.311, 0.338, 0.355, 0.304, 0.297, 0.338, 0.299, 0.326, 0.381, 0.345, 0.271, 0.345, 0.292, 0.169, 0.243, 0.222, 0.265, 0.223, 0.245, 0.204, 0.238, 0.222, 0.315, 0.206, 0.287, 0.239, 0.267, 0.211, 0.239, 0.255, 0.234, 0.264, 0.227, 0.249, 0.244, 0.242, 0.249, 0.282, 0.22, 0.268, 0.268, 0.331, 0.168, 0.26, 0.287, 0.318, 0.278, 0.31, 0.297, 0.328, 0.306, 0.287, 0.293, 0.287, 0.315, 0.327, 0.322, 0.285, 0.275, 0.264, 0.361, 0.26, 0.307, 0.286, 0.311, 0.291, 0.297, 0.295, 0.284, 0.286, 0.241, 0.3, 0.273, 0.261, 0.352, 0.273, 0.388, 0.293, 0.333, 0.261, 0.366, 0.3, 0.271, 0.312, 0.288, 0.27, 0.271, 0.332, 0.34, 0.292, 0.251, 0.362, 0.3, 0.267, 0.257, 0.364, 0.339, 0.249, 0.297, 0.354, 0.316, 0.289, 0.366, 0.333, 0.355, 0.3, 0.294, 0.372, 0.296, 0.35, 0.305, 0.322, 0.312, 0.363, 0.285, 0.325, 0.365, 0.324, 0.301, 0.35, 0.324, 0.308, 0.338, 0.355, 0.295, 0.304, 0.338, 0.335, 0.326, 0.381, 0.345, 0.303, 0.345, 0.292, 0.209, 0.135, 0.158, 0.109, 0.097, 0.053, 0.038, 0.018, 0.007, 0.002], "name": "Curly Hometown"}, "explore": {"kind": "loop", "intro": 1.875, "loop": 75.0, "musical": 0, "dur": 157.875, "env": [0.3, 0.281, 0.334, 0.431, 0.314, 0.612, 0.456, 0.294, 0.582, 0.305, 0.472, 0.61, 0.321, 0.504, 0.478, 0.369, 0.379, 0.448, 0.364, 0.489, 0.523, 0.311, 0.415, 0.582, 0.334, 0.437, 0.36, 0.569, 0.512, 0.372, 0.553, 0.389, 0.355, 0.503, 0.501, 0.295, 0.615, 0.556, 0.295, 0.475, 0.532, 0.362, 0.493, 0.343, 0.544, 0.544, 0.347, 0.386, 0.443, 0.294, 0.501, 0.415, 0.398, 0.358, 0.288, 0.374, 0.329, 0.327, 0.316, 0.336, 0.33, 0.306, 0.339, 0.369, 0.334, 0.307, 0.405, 0.334, 0.342, 0.346, 0.287, 0.392, 0.342, 0.281, 0.405, 0.31, 0.329, 0.58, 0.664, 0.495, 0.425, 0.595, 0.52, 0.431, 0.47, 0.532, 0.418, 0.43, 0.591, 0.389, 0.589, 0.529, 0.336, 0.604, 0.539, 0.551, 0.58, 0.333, 0.508, 0.627, 0.415, 0.552, 0.517, 0.421, 0.461, 0.5, 0.384, 0.432, 0.59, 0.426, 0.461, 0.531, 0.493, 0.376, 0.462, 0.538, 0.455, 0.555, 0.52, 0.473, 0.479, 0.493, 0.537, 0.404, 0.496, 0.455, 0.443, 0.423, 0.611, 0.434, 0.456, 0.266, 0.582, 0.473, 0.263, 0.611, 0.504, 0.261, 0.478, 0.379, 0.286, 0.448, 0.489, 0.372, 0.523, 0.415, 0.332, 0.582, 0.359, 0.437, 0.569, 0.386, 0.512, 0.553, 0.347, 0.389, 0.503, 0.317, 0.501, 0.615, 0.357, 0.556, 0.476, 0.446, 0.532, 0.493, 0.409, 0.544, 0.366, 0.544, 0.386, 0.312, 0.443, 0.501, 0.278, 0.415, 0.398, 0.288, 0.266, 0.374, 0.329, 0.315, 0.336, 0.309, 0.33, 0.339, 0.369, 0.331, 0.334, 0.405, 0.334, 0.308, 0.342, 0.346, 0.392, 0.286, 0.342, 0.391, 0.405, 0.316, 0.382, 0.664, 0.333, 0.495, 0.595, 0.413, 0.52, 0.47, 0.346, 0.532, 0.43, 0.342, 0.591, 0.589, 0.348, 0.529, 0.604, 0.373, 0.551, 0.315, 0.58, 0.508, 0.357, 0.627, 0.424, 0.552, 0.517, 0.461, 0.45, 0.5, 0.432, 0.4, 0.59, 0.461, 0.501, 0.531, 0.493, 0.462, 0.538, 0.362, 0.555, 0.52, 0.493, 0.479, 0.442, 0.493, 0.537, 0.496, 0.37, 0.455, 0.427, 0.297, 0.356, 0.203, 0.15, 0.118, 0.042, 0.041, 0.012, 0.002], "name": "Meadow Climb"}, "explore_canyon": {"kind": "loop", "intro": 3.81, "loop": 76.19, "musical": 0, "dur": 162.19, "env": [0.195, 0.208, 0.204, 0.357, 0.334, 0.249, 0.345, 0.313, 0.301, 0.321, 0.346, 0.278, 0.274, 0.37, 0.265, 0.335, 0.308, 0.249, 0.316, 0.357, 0.301, 0.299, 0.308, 0.294, 0.394, 0.343, 0.338, 0.345, 0.305, 0.342, 0.403, 0.307, 0.383, 0.344, 0.334, 0.46, 0.332, 0.3, 0.405, 0.4, 0.354, 0.392, 0.352, 0.309, 0.373, 0.328, 0.366, 0.34, 0.36, 0.312, 0.415, 0.341, 0.389, 0.39, 0.404, 0.439, 0.4, 0.306, 0.407, 0.43, 0.32, 0.378, 0.377, 0.346, 0.392, 0.387, 0.312, 0.35, 0.374, 0.366, 0.44, 0.395, 0.361, 0.362, 0.467, 0.32, 0.406, 0.384, 0.347, 0.418, 0.393, 0.353, 0.443, 0.342, 0.405, 0.443, 0.351, 0.383, 0.432, 0.353, 0.468, 0.391, 0.309, 0.413, 0.429, 0.379, 0.418, 0.389, 0.334, 0.423, 0.384, 0.342, 0.458, 0.412, 0.329, 0.29, 0.329, 0.312, 0.335, 0.34, 0.298, 0.286, 0.308, 0.368, 0.388, 0.306, 0.406, 0.454, 0.373, 0.505, 0.39, 0.365, 0.432, 0.377, 0.381, 0.486, 0.526, 0.507, 0.446, 0.319, 0.301, 0.32, 0.346, 0.279, 0.274, 0.37, 0.288, 0.335, 0.308, 0.292, 0.316, 0.263, 0.357, 0.299, 0.252, 0.308, 0.394, 0.324, 0.343, 0.345, 0.305, 0.342, 0.403, 0.307, 0.383, 0.344, 0.334, 0.46, 0.332, 0.3, 0.405, 0.4, 0.354, 0.392, 0.352, 0.309, 0.373, 0.328, 0.365, 0.34, 0.305, 0.36, 0.416, 0.341, 0.389, 0.39, 0.32, 0.439, 0.4, 0.306, 0.407, 0.43, 0.32, 0.378, 0.377, 0.346, 0.392, 0.387, 0.302, 0.35, 0.374, 0.366, 0.44, 0.395, 0.361, 0.362, 0.467, 0.399, 0.406, 0.339, 0.384, 0.418, 0.347, 0.393, 0.443, 0.342, 0.405, 0.443, 0.351, 0.383, 0.432, 0.353, 0.468, 0.391, 0.32, 0.413, 0.429, 0.379, 0.418, 0.389, 0.386, 0.423, 0.367, 0.384, 0.458, 0.412, 0.341, 0.29, 0.246, 0.329, 0.292, 0.335, 0.34, 0.286, 0.308, 0.368, 0.388, 0.306, 0.406, 0.454, 0.373, 0.378, 0.505, 0.369, 0.432, 0.395, 0.381, 0.486, 0.526, 0.507, 0.449, 0.225, 0.191, 0.143, 0.109, 0.083, 0.034, 0.026, 0.016, 0.001], "name": "Mesa Gallop"}, "explore_ice": {"kind": "loop", "intro": 4.8, "loop": 96.0, "musical": 0, "dur": 202.8, "env": [0.221, 0.219, 0.194, 0.219, 0.198, 0.19, 0.381, 0.329, 0.272, 0.299, 0.272, 0.258, 0.253, 0.279, 0.249, 0.29, 0.323, 0.269, 0.305, 0.287, 0.337, 0.3, 0.269, 0.281, 0.289, 0.272, 0.271, 0.382, 0.275, 0.336, 0.302, 0.338, 0.371, 0.373, 0.299, 0.335, 0.308, 0.286, 0.391, 0.288, 0.331, 0.329, 0.304, 0.318, 0.345, 0.309, 0.32, 0.321, 0.349, 0.286, 0.349, 0.348, 0.306, 0.377, 0.303, 0.329, 0.281, 0.346, 0.368, 0.318, 0.389, 0.3, 0.286, 0.321, 0.328, 0.337, 0.333, 0.325, 0.301, 0.334, 0.308, 0.333, 0.318, 0.358, 0.337, 0.352, 0.338, 0.353, 0.404, 0.375, 0.351, 0.357, 0.369, 0.406, 0.35, 0.379, 0.324, 0.371, 0.334, 0.307, 0.336, 0.34, 0.365, 0.349, 0.346, 0.315, 0.359, 0.342, 0.358, 0.388, 0.375, 0.305, 0.301, 0.332, 0.331, 0.382, 0.371, 0.348, 0.376, 0.364, 0.316, 0.358, 0.345, 0.383, 0.33, 0.37, 0.32, 0.368, 0.37, 0.315, 0.406, 0.409, 0.379, 0.364, 0.333, 0.337, 0.412, 0.326, 0.344, 0.225, 0.307, 0.226, 0.275, 0.267, 0.26, 0.252, 0.279, 0.268, 0.29, 0.251, 0.323, 0.305, 0.287, 0.337, 0.3, 0.269, 0.281, 0.289, 0.272, 0.271, 0.382, 0.275, 0.336, 0.302, 0.338, 0.371, 0.373, 0.299, 0.335, 0.308, 0.286, 0.391, 0.288, 0.331, 0.329, 0.304, 0.318, 0.345, 0.31, 0.293, 0.321, 0.349, 0.286, 0.349, 0.302, 0.348, 0.377, 0.303, 0.329, 0.281, 0.346, 0.368, 0.318, 0.389, 0.297, 0.3, 0.321, 0.328, 0.337, 0.333, 0.325, 0.301, 0.334, 0.308, 0.324, 0.333, 0.358, 0.337, 0.352, 0.325, 0.353, 0.404, 0.375, 0.351, 0.357, 0.369, 0.407, 0.35, 0.379, 0.324, 0.371, 0.334, 0.307, 0.336, 0.34, 0.365, 0.35, 0.346, 0.315, 0.342, 0.359, 0.358, 0.388, 0.375, 0.305, 0.301, 0.332, 0.331, 0.382, 0.372, 0.348, 0.376, 0.364, 0.316, 0.358, 0.345, 0.383, 0.33, 0.37, 0.32, 0.368, 0.37, 0.315, 0.406, 0.409, 0.38, 0.365, 0.333, 0.337, 0.375, 0.412, 0.344, 0.225, 0.196, 0.133, 0.097, 0.058, 0.041, 0.012, 0.004], "name": "Crystal Drift"}, "explore_neon": {"kind": "loop", "intro": 4.068, "loop": 81.356, "musical": 0, "dur": 172.78, "env": [0.236, 0.234, 0.227, 0.41, 0.424, 0.329, 0.304, 0.442, 0.325, 0.273, 0.352, 0.51, 0.289, 0.474, 0.402, 0.324, 0.516, 0.393, 0.279, 0.334, 0.439, 0.282, 0.355, 0.391, 0.272, 0.356, 0.417, 0.278, 0.354, 0.392, 0.429, 0.501, 0.472, 0.4, 0.508, 0.465, 0.373, 0.393, 0.411, 0.416, 0.524, 0.448, 0.42, 0.342, 0.522, 0.394, 0.44, 0.471, 0.395, 0.456, 0.568, 0.419, 0.421, 0.521, 0.456, 0.38, 0.384, 0.418, 0.347, 0.355, 0.354, 0.394, 0.44, 0.333, 0.396, 0.357, 0.341, 0.331, 0.4, 0.405, 0.358, 0.378, 0.339, 0.386, 0.359, 0.376, 0.399, 0.366, 0.342, 0.39, 0.324, 0.356, 0.388, 0.322, 0.335, 0.344, 0.357, 0.353, 0.397, 0.345, 0.411, 0.335, 0.351, 0.317, 0.38, 0.307, 0.336, 0.354, 0.327, 0.399, 0.319, 0.31, 0.381, 0.483, 0.388, 0.46, 0.459, 0.435, 0.413, 0.591, 0.488, 0.431, 0.439, 0.402, 0.534, 0.483, 0.49, 0.432, 0.661, 0.445, 0.406, 0.359, 0.401, 0.418, 0.527, 0.423, 0.491, 0.418, 0.475, 0.442, 0.33, 0.286, 0.355, 0.507, 0.391, 0.474, 0.388, 0.403, 0.516, 0.402, 0.393, 0.334, 0.331, 0.439, 0.26, 0.355, 0.391, 0.234, 0.356, 0.417, 0.273, 0.354, 0.392, 0.433, 0.501, 0.435, 0.508, 0.432, 0.465, 0.38, 0.393, 0.416, 0.354, 0.524, 0.448, 0.381, 0.522, 0.409, 0.44, 0.471, 0.395, 0.456, 0.568, 0.419, 0.421, 0.521, 0.432, 0.456, 0.384, 0.391, 0.418, 0.355, 0.354, 0.303, 0.44, 0.333, 0.337, 0.396, 0.31, 0.341, 0.357, 0.4, 0.405, 0.378, 0.339, 0.386, 0.371, 0.362, 0.399, 0.366, 0.357, 0.39, 0.35, 0.356, 0.328, 0.388, 0.321, 0.335, 0.357, 0.353, 0.349, 0.397, 0.411, 0.33, 0.335, 0.351, 0.323, 0.38, 0.336, 0.323, 0.354, 0.399, 0.319, 0.302, 0.381, 0.483, 0.386, 0.46, 0.459, 0.436, 0.413, 0.591, 0.359, 0.488, 0.438, 0.439, 0.534, 0.483, 0.43, 0.49, 0.661, 0.426, 0.445, 0.38, 0.401, 0.348, 0.527, 0.383, 0.423, 0.491, 0.475, 0.241, 0.335, 0.182, 0.124, 0.1, 0.083, 0.024, 0.017, 0.003], "name": "Jackpot Boulevard"}, "battle": {"kind": "loop", "intro": 2.791, "loop": 66.977, "musical": 0, "dur": 142.744, "env": [0.428, 0.241, 0.358, 0.602, 0.424, 0.427, 0.363, 0.384, 0.341, 0.485, 0.367, 0.319, 0.345, 0.358, 0.327, 0.388, 0.323, 0.439, 0.411, 0.41, 0.384, 0.378, 0.368, 0.344, 0.421, 0.335, 0.378, 0.41, 0.443, 0.393, 0.366, 0.437, 0.39, 0.4, 0.403, 0.398, 0.341, 0.425, 0.372, 0.347, 0.402, 0.429, 0.338, 0.349, 0.351, 0.446, 0.383, 0.352, 0.439, 0.379, 0.407, 0.37, 0.411, 0.344, 0.323, 0.381, 0.352, 0.345, 0.394, 0.387, 0.317, 0.414, 0.418, 0.427, 0.445, 0.44, 0.545, 0.398, 0.445, 0.51, 0.413, 0.506, 0.447, 0.535, 0.497, 0.526, 0.555, 0.424, 0.517, 0.396, 0.432, 0.503, 0.416, 0.516, 0.389, 0.449, 0.423, 0.496, 0.425, 0.386, 0.451, 0.427, 0.444, 0.36, 0.378, 0.451, 0.335, 0.477, 0.413, 0.424, 0.338, 0.415, 0.518, 0.429, 0.39, 0.44, 0.367, 0.392, 0.45, 0.351, 0.434, 0.437, 0.39, 0.4, 0.353, 0.406, 0.408, 0.352, 0.413, 0.389, 0.358, 0.357, 0.38, 0.373, 0.488, 0.435, 0.355, 0.287, 0.365, 0.394, 0.337, 0.496, 0.37, 0.32, 0.341, 0.358, 0.325, 0.387, 0.323, 0.439, 0.411, 0.41, 0.384, 0.378, 0.368, 0.344, 0.421, 0.335, 0.378, 0.41, 0.443, 0.393, 0.366, 0.437, 0.39, 0.4, 0.403, 0.397, 0.341, 0.425, 0.372, 0.347, 0.402, 0.429, 0.338, 0.349, 0.351, 0.446, 0.383, 0.352, 0.439, 0.379, 0.407, 0.37, 0.411, 0.344, 0.323, 0.381, 0.352, 0.345, 0.394, 0.387, 0.317, 0.414, 0.418, 0.427, 0.445, 0.44, 0.545, 0.398, 0.445, 0.51, 0.413, 0.506, 0.447, 0.535, 0.506, 0.526, 0.555, 0.424, 0.517, 0.396, 0.432, 0.503, 0.416, 0.516, 0.389, 0.449, 0.423, 0.496, 0.425, 0.386, 0.451, 0.427, 0.444, 0.36, 0.378, 0.451, 0.335, 0.477, 0.413, 0.424, 0.338, 0.415, 0.518, 0.429, 0.39, 0.44, 0.367, 0.392, 0.45, 0.351, 0.434, 0.437, 0.39, 0.4, 0.353, 0.406, 0.408, 0.352, 0.413, 0.389, 0.358, 0.357, 0.38, 0.373, 0.488, 0.435, 0.355, 0.254, 0.294, 0.24, 0.169, 0.174, 0.084, 0.056, 0.037, 0.02, 0.009, 0.002], "name": "Wild Encounter"}, "trainer": {"kind": "loop", "intro": 3.0, "loop": 60.0, "musical": 0, "dur": 129.0, "env": [0.175, 0.204, 0.193, 0.578, 0.843, 0.461, 0.39, 0.33, 0.378, 0.338, 0.351, 0.46, 0.318, 0.34, 0.434, 0.354, 0.298, 0.532, 0.365, 0.317, 0.308, 0.339, 0.379, 0.319, 0.341, 0.303, 0.36, 0.345, 0.263, 0.34, 0.344, 0.423, 0.373, 0.432, 0.373, 0.576, 0.348, 0.34, 0.422, 0.424, 0.353, 0.485, 0.326, 0.364, 0.303, 0.358, 0.424, 0.411, 0.317, 0.356, 0.4, 0.342, 0.361, 0.35, 0.417, 0.402, 0.362, 0.361, 0.396, 0.39, 0.372, 0.35, 0.417, 0.395, 0.44, 0.437, 0.356, 0.364, 0.374, 0.372, 0.374, 0.428, 0.367, 0.375, 0.384, 0.35, 0.436, 0.389, 0.313, 0.286, 0.276, 0.301, 0.283, 0.406, 0.32, 0.25, 0.329, 0.316, 0.269, 0.568, 0.393, 0.297, 0.274, 0.324, 0.296, 0.425, 0.356, 0.273, 0.28, 0.414, 0.297, 0.411, 0.504, 0.434, 0.363, 0.41, 0.385, 0.354, 0.507, 0.319, 0.37, 0.418, 0.403, 0.314, 0.522, 0.337, 0.403, 0.348, 0.39, 0.319, 0.362, 0.383, 0.366, 0.456, 0.386, 0.457, 0.434, 0.391, 0.328, 0.378, 0.338, 0.351, 0.46, 0.318, 0.34, 0.434, 0.354, 0.298, 0.532, 0.365, 0.317, 0.308, 0.339, 0.379, 0.319, 0.341, 0.303, 0.36, 0.286, 0.263, 0.34, 0.344, 0.423, 0.373, 0.432, 0.373, 0.576, 0.348, 0.34, 0.422, 0.424, 0.353, 0.485, 0.326, 0.364, 0.303, 0.358, 0.424, 0.411, 0.317, 0.367, 0.4, 0.342, 0.362, 0.35, 0.417, 0.402, 0.307, 0.362, 0.396, 0.384, 0.372, 0.35, 0.417, 0.395, 0.44, 0.437, 0.356, 0.364, 0.374, 0.372, 0.374, 0.428, 0.367, 0.375, 0.384, 0.35, 0.436, 0.389, 0.313, 0.286, 0.277, 0.301, 0.283, 0.406, 0.32, 0.25, 0.329, 0.316, 0.269, 0.568, 0.332, 0.297, 0.274, 0.324, 0.296, 0.425, 0.273, 0.28, 0.274, 0.414, 0.297, 0.504, 0.363, 0.434, 0.363, 0.41, 0.385, 0.354, 0.507, 0.319, 0.37, 0.418, 0.403, 0.314, 0.522, 0.403, 0.394, 0.348, 0.39, 0.319, 0.383, 0.336, 0.367, 0.456, 0.386, 0.457, 0.348, 0.352, 0.249, 0.229, 0.172, 0.149, 0.144, 0.063, 0.048, 0.041, 0.021, 0.007, 0.002], "name": "Arena Swagger"}, "boss": {"kind": "loop", "intro": 5.333, "loop": 64.0, "musical": 0, "dur": 139.333, "env": [0.23, 0.324, 0.511, 0.294, 0.336, 0.383, 0.469, 0.67, 0.725, 0.891, 0.389, 0.457, 0.383, 0.317, 0.249, 0.263, 0.338, 0.265, 0.362, 0.333, 0.353, 0.44, 0.323, 0.431, 0.373, 0.326, 0.381, 0.371, 0.32, 0.399, 0.36, 0.4, 0.384, 0.34, 0.476, 0.442, 0.484, 0.516, 0.475, 0.482, 0.436, 0.43, 0.372, 0.383, 0.361, 0.347, 0.402, 0.38, 0.499, 0.447, 0.373, 0.491, 0.505, 0.43, 0.4, 0.392, 0.491, 0.448, 0.455, 0.444, 0.399, 0.467, 0.404, 0.477, 0.425, 0.435, 0.398, 0.418, 0.437, 0.471, 0.458, 0.401, 0.485, 0.395, 0.452, 0.53, 0.469, 0.476, 0.447, 0.577, 0.432, 0.429, 0.437, 0.443, 0.512, 0.463, 0.401, 0.441, 0.414, 0.418, 0.325, 0.282, 0.405, 0.431, 0.262, 0.244, 0.273, 0.37, 0.309, 0.375, 0.369, 0.446, 0.466, 0.38, 0.408, 0.468, 0.437, 0.446, 0.457, 0.551, 0.528, 0.483, 0.432, 0.529, 0.523, 0.545, 0.506, 0.444, 0.503, 0.54, 0.522, 0.525, 0.571, 0.548, 0.549, 0.511, 0.437, 0.45, 0.415, 0.39, 0.264, 0.437, 0.322, 0.249, 0.247, 0.238, 0.328, 0.364, 0.305, 0.341, 0.356, 0.44, 0.431, 0.267, 0.373, 0.381, 0.31, 0.371, 0.32, 0.399, 0.4, 0.396, 0.384, 0.34, 0.476, 0.484, 0.517, 0.449, 0.482, 0.48, 0.43, 0.372, 0.383, 0.361, 0.356, 0.402, 0.401, 0.499, 0.404, 0.447, 0.367, 0.491, 0.505, 0.4, 0.392, 0.472, 0.491, 0.455, 0.444, 0.399, 0.403, 0.467, 0.432, 0.477, 0.435, 0.407, 0.418, 0.437, 0.471, 0.459, 0.458, 0.485, 0.395, 0.412, 0.452, 0.53, 0.476, 0.47, 0.371, 0.577, 0.429, 0.437, 0.443, 0.393, 0.512, 0.404, 0.441, 0.414, 0.418, 0.363, 0.282, 0.405, 0.431, 0.262, 0.262, 0.273, 0.283, 0.37, 0.305, 0.375, 0.446, 0.433, 0.466, 0.408, 0.468, 0.403, 0.446, 0.455, 0.551, 0.483, 0.528, 0.432, 0.43, 0.529, 0.41, 0.545, 0.444, 0.477, 0.54, 0.523, 0.525, 0.426, 0.571, 0.548, 0.549, 0.433, 0.45, 0.415, 0.394, 0.219, 0.3, 0.238, 0.144, 0.092, 0.067, 0.049, 0.029, 0.019, 0.008, 0.002], "name": "Boss Breakout"}, "boss_final": {"kind": "loop", "intro": 5.714, "loop": 97.143, "musical": 0, "dur": 206.0, "env": [0.248, 0.369, 0.335, 0.359, 0.336, 0.459, 0.633, 0.639, 0.334, 0.353, 0.377, 0.431, 0.441, 0.384, 0.424, 0.408, 0.351, 0.346, 0.37, 0.348, 0.341, 0.539, 0.618, 0.609, 0.608, 0.586, 0.501, 0.531, 0.476, 0.517, 0.582, 0.505, 0.595, 0.555, 0.519, 0.573, 0.564, 0.47, 0.509, 0.489, 0.391, 0.529, 0.374, 0.552, 0.395, 0.578, 0.454, 0.545, 0.405, 0.402, 0.548, 0.369, 0.34, 0.468, 0.513, 0.373, 0.358, 0.397, 0.478, 0.417, 0.415, 0.383, 0.497, 0.402, 0.414, 0.339, 0.44, 0.415, 0.394, 0.398, 0.48, 0.38, 0.458, 0.405, 0.465, 0.403, 0.48, 0.385, 0.545, 0.496, 0.542, 0.489, 0.421, 0.504, 0.439, 0.502, 0.554, 0.45, 0.463, 0.491, 0.509, 0.595, 0.48, 0.505, 0.455, 0.475, 0.478, 0.425, 0.457, 0.443, 0.438, 0.52, 0.465, 0.479, 0.496, 0.552, 0.454, 0.419, 0.464, 0.441, 0.602, 0.446, 0.556, 0.612, 0.561, 0.515, 0.575, 0.471, 0.574, 0.576, 0.532, 0.495, 0.539, 0.557, 0.522, 0.472, 0.483, 0.549, 0.576, 0.562, 0.369, 0.344, 0.35, 0.432, 0.419, 0.441, 0.424, 0.308, 0.408, 0.306, 0.37, 0.329, 0.348, 0.341, 0.539, 0.618, 0.609, 0.608, 0.462, 0.531, 0.409, 0.517, 0.478, 0.582, 0.505, 0.595, 0.555, 0.573, 0.564, 0.406, 0.509, 0.367, 0.489, 0.418, 0.529, 0.552, 0.515, 0.578, 0.39, 0.545, 0.395, 0.405, 0.399, 0.548, 0.369, 0.34, 0.468, 0.513, 0.373, 0.358, 0.397, 0.478, 0.417, 0.415, 0.383, 0.497, 0.402, 0.414, 0.339, 0.44, 0.415, 0.394, 0.398, 0.48, 0.458, 0.436, 0.465, 0.435, 0.409, 0.48, 0.399, 0.545, 0.479, 0.542, 0.489, 0.504, 0.498, 0.462, 0.554, 0.528, 0.445, 0.474, 0.509, 0.595, 0.476, 0.48, 0.505, 0.44, 0.475, 0.478, 0.457, 0.443, 0.438, 0.463, 0.52, 0.465, 0.496, 0.436, 0.552, 0.454, 0.464, 0.441, 0.601, 0.471, 0.556, 0.44, 0.612, 0.561, 0.527, 0.575, 0.466, 0.576, 0.527, 0.532, 0.495, 0.539, 0.557, 0.522, 0.483, 0.549, 0.576, 0.528, 0.562, 0.306, 0.196, 0.138, 0.097, 0.049, 0.02, 0.004], "name": "Serpent of the Tower"}, "puzzle": {"kind": "loop", "intro": 0.0, "loop": 68.571, "musical": 0, "dur": 143.143, "env": [0.383, 0.332, 0.34, 0.442, 0.365, 0.435, 0.412, 0.399, 0.346, 0.39, 0.312, 0.341, 0.382, 0.352, 0.358, 0.375, 0.309, 0.355, 0.352, 0.412, 0.334, 0.32, 0.377, 0.332, 0.293, 0.391, 0.333, 0.38, 0.339, 0.386, 0.412, 0.328, 0.337, 0.316, 0.325, 0.381, 0.42, 0.348, 0.458, 0.345, 0.384, 0.381, 0.38, 0.374, 0.42, 0.356, 0.362, 0.297, 0.419, 0.383, 0.435, 0.371, 0.39, 0.34, 0.376, 0.35, 0.389, 0.364, 0.4, 0.333, 0.417, 0.238, 0.49, 0.618, 0.456, 0.462, 0.479, 0.492, 0.443, 0.402, 0.504, 0.474, 0.637, 0.439, 0.376, 0.482, 0.312, 0.43, 0.52, 0.484, 0.364, 0.49, 0.544, 0.462, 0.468, 0.529, 0.434, 0.535, 0.459, 0.508, 0.503, 0.474, 0.479, 0.48, 0.382, 0.387, 0.337, 0.393, 0.306, 0.333, 0.431, 0.43, 0.353, 0.447, 0.346, 0.355, 0.439, 0.392, 0.386, 0.412, 0.383, 0.385, 0.391, 0.383, 0.329, 0.397, 0.348, 0.329, 0.428, 0.384, 0.403, 0.348, 0.403, 0.388, 0.383, 0.347, 0.332, 0.34, 0.442, 0.365, 0.435, 0.412, 0.399, 0.346, 0.39, 0.311, 0.341, 0.382, 0.352, 0.358, 0.375, 0.309, 0.355, 0.352, 0.412, 0.334, 0.377, 0.332, 0.293, 0.391, 0.333, 0.38, 0.339, 0.386, 0.412, 0.328, 0.337, 0.316, 0.325, 0.381, 0.368, 0.42, 0.348, 0.458, 0.345, 0.384, 0.381, 0.38, 0.374, 0.42, 0.356, 0.362, 0.297, 0.418, 0.383, 0.435, 0.371, 0.39, 0.34, 0.376, 0.374, 0.389, 0.4, 0.333, 0.417, 0.238, 0.49, 0.618, 0.456, 0.462, 0.479, 0.492, 0.443, 0.402, 0.504, 0.474, 0.637, 0.439, 0.418, 0.376, 0.482, 0.312, 0.43, 0.52, 0.484, 0.364, 0.49, 0.544, 0.462, 0.468, 0.529, 0.434, 0.535, 0.459, 0.508, 0.503, 0.474, 0.48, 0.382, 0.387, 0.337, 0.393, 0.306, 0.333, 0.431, 0.43, 0.353, 0.447, 0.346, 0.355, 0.439, 0.392, 0.291, 0.386, 0.412, 0.383, 0.385, 0.391, 0.383, 0.329, 0.397, 0.348, 0.33, 0.428, 0.384, 0.403, 0.348, 0.403, 0.388, 0.382, 0.288, 0.224, 0.182, 0.147, 0.093, 0.058, 0.032, 0.015, 0.005, 0.001], "name": "Curious Contraptions"}, "jingle_victory": {"kind": "oneshot", "intro": 0, "loop": 0, "musical": 5.239, "dur": 8.239, "env": [0.352, 0.368, 0.338, 0.303, 0.216, 0.226, 0.236, 0.406, 0.364, 0.339, 0.349, 0.341, 0.319, 0.488, 0.39, 0.285, 0.307, 0.365, 0.321, 0.283, 0.325, 0.321, 0.305, 0.25, 0.368, 0.29, 0.231, 0.464, 0.425, 0.399, 0.324, 0.295, 0.311, 0.304, 0.296, 0.254, 0.312, 0.248, 0.261, 0.192, 0.279, 0.395, 0.369, 0.268, 0.24, 0.252, 0.28, 0.226, 0.193, 0.24, 0.278, 0.303, 0.326, 0.291, 0.353, 0.337, 0.305, 0.396, 0.391, 0.395, 0.381, 0.351, 0.242, 0.269, 0.341, 0.385, 0.315, 0.256, 0.379, 0.288, 0.272, 0.29, 0.332, 0.351, 0.403, 0.35, 0.273, 0.239, 0.236, 0.181, 0.169, 0.417, 0.31, 0.324, 0.4, 0.447, 0.442, 0.397, 0.325, 0.246, 0.254, 0.296, 0.4, 0.356, 0.352, 0.376, 0.307, 0.287, 0.358, 0.23, 0.301, 0.446, 0.402, 0.425, 0.278, 0.291, 0.269, 0.202, 0.367, 0.517, 0.533, 0.364, 0.355, 0.382, 0.315, 0.368, 0.424, 0.414, 0.293, 0.264, 0.33, 0.312, 0.287, 0.33, 0.302, 0.23, 0.221, 0.278, 0.211, 0.22, 0.299, 0.287, 0.273, 0.233, 0.297, 0.222, 0.249, 0.325, 0.298, 0.214, 0.218, 0.244, 0.206, 0.242, 0.283, 0.281, 0.204, 0.208, 0.223, 0.212, 0.272, 0.347, 0.329, 0.214, 0.189, 0.163, 0.118, 0.111, 0.074, 0.071, 0.06, 0.053, 0.059, 0.057, 0.039, 0.052, 0.044, 0.05, 0.033, 0.037, 0.032, 0.029, 0.033, 0.029, 0.033, 0.02, 0.028, 0.026, 0.032, 0.027, 0.029, 0.024, 0.025, 0.03, 0.023, 0.03, 0.016, 0.024, 0.023, 0.022, 0.025, 0.02, 0.02, 0.021, 0.022, 0.018, 0.019, 0.014, 0.02, 0.018, 0.02, 0.014, 0.015, 0.018, 0.014, 0.021, 0.01, 0.017, 0.011, 0.015, 0.018, 0.013, 0.017, 0.012, 0.013, 0.015, 0.013, 0.012, 0.012, 0.01, 0.015, 0.01, 0.013, 0.011, 0.011, 0.012, 0.008, 0.015, 0.007, 0.011, 0.009, 0.01, 0.012, 0.009, 0.01, 0.009, 0.008, 0.01, 0.011, 0.008, 0.009, 0.005, 0.011, 0.008, 0.008, 0.009, 0.006, 0.008, 0.006, 0.009, 0.006, 0.007, 0.006, 0.006, 0.008, 0.005, 0.006, 0.006, 0.006, 0.006], "name": "Victory!"}, "jingle_caught": {"kind": "oneshot", "intro": 0, "loop": 0, "musical": 3.4, "dur": 6.4, "env": [0.368, 0.387, 0.415, 0.426, 0.397, 0.346, 0.52, 0.367, 0.347, 0.304, 0.311, 0.34, 0.381, 0.318, 0.303, 0.327, 0.267, 0.365, 0.362, 0.33, 0.339, 0.383, 0.362, 0.292, 0.279, 0.3, 0.359, 0.35, 0.295, 0.234, 0.231, 0.246, 0.291, 0.407, 0.4, 0.33, 0.273, 0.235, 0.247, 0.305, 0.354, 0.363, 0.33, 0.29, 0.253, 0.299, 0.342, 0.361, 0.302, 0.329, 0.298, 0.254, 0.281, 0.263, 0.254, 0.245, 0.258, 0.321, 0.26, 0.278, 0.249, 0.238, 0.211, 0.207, 0.141, 0.292, 0.363, 0.344, 0.338, 0.328, 0.275, 0.297, 0.334, 0.285, 0.266, 0.328, 0.318, 0.332, 0.321, 0.171, 0.181, 0.207, 0.409, 0.36, 0.418, 0.351, 0.318, 0.284, 0.332, 0.32, 0.328, 0.329, 0.362, 0.338, 0.291, 0.281, 0.29, 0.256, 0.403, 0.429, 0.349, 0.342, 0.357, 0.297, 0.298, 0.361, 0.322, 0.27, 0.282, 0.321, 0.369, 0.299, 0.299, 0.281, 0.255, 0.283, 0.283, 0.279, 0.271, 0.247, 0.263, 0.316, 0.242, 0.257, 0.228, 0.249, 0.273, 0.244, 0.169, 0.15, 0.142, 0.109, 0.108, 0.099, 0.111, 0.093, 0.09, 0.093, 0.073, 0.082, 0.065, 0.074, 0.079, 0.059, 0.074, 0.06, 0.069, 0.066, 0.056, 0.062, 0.055, 0.062, 0.059, 0.052, 0.06, 0.05, 0.053, 0.051, 0.05, 0.049, 0.047, 0.05, 0.046, 0.046, 0.044, 0.045, 0.044, 0.039, 0.041, 0.039, 0.039, 0.037, 0.038, 0.038, 0.032, 0.036, 0.034, 0.03, 0.032, 0.028, 0.032, 0.029, 0.025, 0.03, 0.025, 0.028, 0.026, 0.025, 0.026, 0.024, 0.023, 0.024, 0.024, 0.024, 0.023, 0.022, 0.023, 0.023, 0.02, 0.024, 0.021, 0.023, 0.022, 0.022, 0.022, 0.02, 0.021, 0.021, 0.021, 0.021, 0.02, 0.021, 0.02, 0.021, 0.019, 0.02, 0.02, 0.019, 0.02, 0.018, 0.019, 0.02, 0.019, 0.019, 0.017, 0.018, 0.018, 0.016, 0.018, 0.015, 0.017, 0.017, 0.014, 0.016, 0.014, 0.016, 0.015, 0.013, 0.015, 0.013, 0.014, 0.014, 0.012, 0.013, 0.012, 0.013, 0.012, 0.011, 0.012, 0.011, 0.011, 0.011, 0.01, 0.01, 0.01, 0.01, 0.009, 0.01, 0.009, 0.009], "name": "Gotcha!"}, "jingle_heal": {"kind": "oneshot", "intro": 0, "loop": 0, "musical": 3.9, "dur": 6.9, "env": [0.237, 0.167, 0.207, 0.209, 0.216, 0.317, 0.3, 0.277, 0.26, 0.239, 0.261, 0.369, 0.273, 0.248, 0.275, 0.257, 0.238, 0.391, 0.248, 0.259, 0.252, 0.214, 0.368, 0.317, 0.317, 0.246, 0.254, 0.262, 0.346, 0.258, 0.207, 0.214, 0.231, 0.345, 0.323, 0.263, 0.26, 0.227, 0.195, 0.302, 0.264, 0.218, 0.191, 0.197, 0.197, 0.366, 0.316, 0.342, 0.269, 0.309, 0.503, 0.389, 0.364, 0.288, 0.351, 0.314, 0.376, 0.299, 0.3, 0.265, 0.278, 0.279, 0.398, 0.312, 0.347, 0.303, 0.296, 0.396, 0.362, 0.396, 0.349, 0.282, 0.305, 0.441, 0.379, 0.387, 0.312, 0.303, 0.348, 0.392, 0.39, 0.357, 0.284, 0.278, 0.357, 0.26, 0.211, 0.234, 0.205, 0.184, 0.528, 0.395, 0.341, 0.305, 0.295, 0.268, 0.27, 0.285, 0.287, 0.241, 0.263, 0.223, 0.235, 0.234, 0.225, 0.214, 0.217, 0.17, 0.197, 0.178, 0.195, 0.155, 0.185, 0.194, 0.177, 0.186, 0.173, 0.214, 0.216, 0.188, 0.181, 0.158, 0.184, 0.212, 0.224, 0.148, 0.188, 0.165, 0.154, 0.136, 0.15, 0.132, 0.146, 0.118, 0.127, 0.124, 0.118, 0.11, 0.104, 0.097, 0.089, 0.088, 0.099, 0.092, 0.091, 0.083, 0.068, 0.058, 0.046, 0.061, 0.058, 0.041, 0.046, 0.043, 0.039, 0.039, 0.038, 0.044, 0.043, 0.037, 0.038, 0.036, 0.031, 0.03, 0.031, 0.028, 0.028, 0.025, 0.023, 0.022, 0.022, 0.022, 0.021, 0.02, 0.019, 0.017, 0.016, 0.018, 0.017, 0.014, 0.016, 0.017, 0.013, 0.013, 0.013, 0.013, 0.013, 0.013, 0.012, 0.011, 0.011, 0.011, 0.01, 0.011, 0.009, 0.01, 0.01, 0.009, 0.01, 0.009, 0.009, 0.009, 0.008, 0.007, 0.008, 0.007, 0.008, 0.008, 0.008, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.005, 0.005, 0.006, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003], "name": "High Five Heal"}, "jingle_clear": {"kind": "oneshot", "intro": 0, "loop": 0, "musical": 6.836, "dur": 9.836, "env": [0.368, 0.349, 0.316, 0.339, 0.344, 0.313, 0.383, 0.421, 0.442, 0.374, 0.325, 0.288, 0.334, 0.395, 0.317, 0.33, 0.358, 0.316, 0.34, 0.318, 0.314, 0.268, 0.273, 0.381, 0.327, 0.381, 0.36, 0.3, 0.291, 0.278, 0.232, 0.274, 0.294, 0.298, 0.267, 0.256, 0.245, 0.246, 0.206, 0.223, 0.275, 0.302, 0.382, 0.36, 0.291, 0.426, 0.444, 0.413, 0.339, 0.301, 0.321, 0.381, 0.42, 0.393, 0.378, 0.353, 0.285, 0.378, 0.299, 0.275, 0.288, 0.304, 0.32, 0.344, 0.337, 0.384, 0.314, 0.269, 0.544, 0.432, 0.372, 0.389, 0.304, 0.284, 0.35, 0.288, 0.304, 0.245, 0.272, 0.346, 0.475, 0.495, 0.418, 0.335, 0.295, 0.378, 0.435, 0.41, 0.394, 0.4, 0.314, 0.417, 0.389, 0.334, 0.445, 0.363, 0.419, 0.415, 0.315, 0.245, 0.265, 0.316, 0.352, 0.4, 0.297, 0.345, 0.291, 0.272, 0.286, 0.362, 0.323, 0.356, 0.223, 0.376, 0.42, 0.338, 0.336, 0.304, 0.259, 0.318, 0.399, 0.354, 0.298, 0.302, 0.327, 0.35, 0.243, 0.256, 0.382, 0.341, 0.245, 0.254, 0.248, 0.29, 0.23, 0.137, 0.29, 0.32, 0.379, 0.378, 0.273, 0.177, 0.303, 0.377, 0.339, 0.329, 0.239, 0.202, 0.2, 0.181, 0.187, 0.168, 0.18, 0.156, 0.174, 0.153, 0.192, 0.168, 0.108, 0.135, 0.157, 0.391, 0.52, 0.505, 0.599, 0.398, 0.535, 0.542, 0.47, 0.247, 0.188, 0.199, 0.232, 0.171, 0.193, 0.189, 0.123, 0.108, 0.091, 0.108, 0.088, 0.066, 0.079, 0.065, 0.083, 0.056, 0.074, 0.054, 0.059, 0.059, 0.051, 0.052, 0.045, 0.045, 0.047, 0.047, 0.045, 0.045, 0.038, 0.038, 0.042, 0.039, 0.035, 0.04, 0.034, 0.036, 0.036, 0.03, 0.03, 0.029, 0.027, 0.031, 0.027, 0.027, 0.027, 0.025, 0.026, 0.026, 0.022, 0.024, 0.025, 0.021, 0.022, 0.022, 0.02, 0.022, 0.019, 0.018, 0.019, 0.017, 0.019, 0.018, 0.016, 0.017, 0.019, 0.014, 0.017, 0.017, 0.015, 0.016, 0.014, 0.014, 0.014, 0.013, 0.013, 0.013, 0.012, 0.012, 0.012, 0.011, 0.012, 0.012, 0.011, 0.011, 0.012, 0.01, 0.011, 0.009, 0.01, 0.011], "name": "Floor Clear!"}};
+const audio = new Audio();
+audio.preload = "none";
+let cur = null, raf = 0;
+const rows = {};
+document.querySelectorAll(".track").forEach(el => { rows[el.dataset.id] = el; });
+const now = document.getElementById("now"), nowbar = document.getElementById("nowbar"), nowled = document.getElementById("nowled"), nowt = document.getElementById("nowt");
+
+function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+function markers(d) {
+  if (d.kind === "loop") {
+    const m = [];
+    if (d.intro > 0) m.push([d.intro, "vào vòng lặp"]);
+    m.push([d.intro + d.loop, "lặp lại"]);
+    m.push([d.intro + 2 * d.loop, "fade"]);
+    return m;
+  }
+  return d.musical > 0 ? [[d.musical, "nhạc nền trở lại"]] : [];
+}
+
+function draw(id) {
+  const el = rows[id], d = DATA[id];
+  if (!el || !d) return;
+  const cv = el.querySelector("canvas");
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(el), cat = cs.getPropertyValue("--cat").trim(), ink = cs.getPropertyValue("--ink").trim(), muted = cs.getPropertyValue("--muted").trim();
+  const top = 16, mid = top + (h - top - 4) / 2, amp = (h - top - 6) / 2;
+  const env = d.env, n = env.length, bw = w / n;
+  const prog = cur === id && isFinite(audio.duration) && audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+  ctx.fillStyle = cat;
+  for (let i = 0; i < n; i++) {
+    const bh = Math.max(1, env[i] * amp * 1.6);
+    ctx.globalAlpha = (i + 0.5) / n <= prog ? 1 : 0.3;
+    ctx.fillRect(i * bw + bw * 0.15, mid - Math.min(bh, amp), Math.max(1, bw * 0.7), Math.min(bh, amp) * 2);
+  }
+  ctx.globalAlpha = 1;
+  ctx.font = "500 10.5px " + getComputedStyle(document.body).getPropertyValue("--f-mono");
+  ctx.textBaseline = "top";
+  for (const [t, label] of markers(d)) {
+    const x = Math.round(t / d.dur * w) + 0.5;
+    if (x <= 1 || x >= w - 1) continue;
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x, top - 2); ctx.lineTo(x, h - 2); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = muted;
+    ctx.fillText(label, x + 4 + tw > w ? x - 4 - tw : x + 4, 2);
+  }
+  if (prog > 0) {
+    const x = prog * w;
+    ctx.fillStyle = ink; ctx.globalAlpha = 0.9; ctx.fillRect(x - 1, top - 2, 2, h - top);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawAll() { for (const id in rows) draw(id); }
+
+function setPressed(id, on) {
+  const el = rows[id];
+  if (el) el.querySelector(".btn").setAttribute("aria-pressed", on ? "true" : "false");
+}
+
+function tick() {
+  if (!cur) return;
+  draw(cur);
+  const el = rows[cur];
+  el.querySelector(".cur").textContent = fmt(audio.currentTime);
+  nowt.textContent = fmt(audio.currentTime) + " / " + fmt(DATA[cur].dur);
+  nowbar.style.width = (isFinite(audio.duration) && audio.duration ? audio.currentTime / audio.duration * 100 : 0) + "%";
+  if (!audio.paused) raf = requestAnimationFrame(tick);
+}
+
+function play(id, frac) {
+  if (cur !== id) {
+    if (cur) { setPressed(cur, false); const old = cur; cur = null; draw(old); }
+    cur = id;
+    audio.src = "audio/" + id + ".mp4";
+    const el = rows[id];
+    now.hidden = false;
+    now.style.setProperty("--now-cat", getComputedStyle(el).getPropertyValue("--cat").trim());
+    nowled.innerHTML = "<b>" + id + "</b>  " + DATA[id].name;
+    el.querySelector(".cur").textContent = "đang tải…";
+  }
+  if (frac != null) {
+    const seek = () => { audio.currentTime = frac * (isFinite(audio.duration) ? audio.duration : DATA[id].dur); tick(); };
+    if (audio.readyState >= 1) seek(); else audio.addEventListener("loadedmetadata", seek, { once: true });
+  }
+  audio.play().catch(() => {});
+}
+
+audio.addEventListener("play", () => { if (cur) { setPressed(cur, true); now.classList.add("playing"); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } });
+audio.addEventListener("pause", () => { if (cur) { setPressed(cur, false); now.classList.remove("playing"); tick(); } });
+audio.addEventListener("ended", () => { if (cur) { setPressed(cur, false); now.classList.remove("playing"); tick(); } });
+audio.addEventListener("error", () => { if (cur) rows[cur].querySelector(".cur").textContent = "không tải được file"; });
+
+for (const id in rows) {
+  const el = rows[id];
+  el.querySelector(".btn").addEventListener("click", () => {
+    if (cur === id && !audio.paused) audio.pause(); else play(id);
+  });
+  const cv = el.querySelector("canvas");
+  cv.tabIndex = 0;
+  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); play(id, Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width))); });
+  cv.addEventListener("keydown", e => {
+    if (cur !== id || !isFinite(audio.duration)) return;
+    if (e.key === "ArrowRight") { audio.currentTime = Math.min(audio.duration - 0.1, audio.currentTime + 5); tick(); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { audio.currentTime = Math.max(0, audio.currentTime - 5); tick(); e.preventDefault(); }
+  });
+}
+document.getElementById("nowbtn").addEventListener("click", () => { if (!cur) return; if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+
+new ResizeObserver(drawAll).observe(document.body);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+drawAll();
+</script>
+
+</body></html>

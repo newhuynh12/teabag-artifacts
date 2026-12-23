@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beam Cannon concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@900&family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one left-aligned column, 1240px wide; sheets hang on a 12-col grid and keep their own grey paper */
+  --bg:#1c1d1e;
+  --panel:#272829;
+  --line:#3b3d3d;
+  --ink:#e8e2d3;
+  --muted:#a09d94;
+  --orange:#e88136;
+  --cyan:#86d0d9;
+  --paper:#90908b;
+  --display:"Alumni Sans","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;margin:0;text-wrap:balance}
+
+/* header */
+header{padding:clamp(28px,5vw,56px) 0 clamp(20px,3vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:15px;color:var(--muted)}
+.meta .tag{color:var(--bg);background:var(--orange);padding:2px 10px}
+h1{font-size:clamp(72px,15vw,208px);letter-spacing:-.01em;margin-top:14px}
+.sub{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin-top:6px}
+.sub b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(28px,4vw,48px);line-height:1;color:var(--orange)}
+.sub span{color:var(--muted);max-width:56ch}
+
+.lang{margin-left:auto;display:inline-flex;border:1px solid var(--line)}
+.lang button{font:600 15px var(--body);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:4px 12px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.lang button:hover:not([aria-pressed="true"]){color:var(--orange)}
+.lang button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* sheets */
+figure{margin:0}
+.sheet{display:block;width:100%;padding:0;border:0;background:var(--paper);cursor:zoom-in;position:relative;overflow:hidden}
+.sheet img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.sheet:hover img{transform:scale(1.015)}
+.sheet:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sheet.white{background:#fff}
+figcaption{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding:14px 0 0}
+figcaption .no{font-family:var(--display);font-weight:900;font-size:44px;line-height:.8;color:var(--orange);font-variant-numeric:tabular-nums}
+figcaption h3{font-size:34px;letter-spacing:.01em}
+figcaption p{grid-column:2;margin:0;color:var(--muted);max-width:62ch}
+
+/* spec strip */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:clamp(20px,3vw,32px) 0 0}
+.spec div{padding:18px 20px 18px 0;min-width:0}
+.spec div+div{border-left:1px solid var(--line);padding-left:20px}
+.spec dt{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--muted)}
+.spec dd{margin:4px 0 0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(30px,3.6vw,46px);line-height:.95}
+.spec small{display:block;font-family:var(--body);font-weight:400;text-transform:none;font-size:16px;line-height:1.35;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(134,208,217,.6);vertical-align:.18em;margin-left:.18em;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(134,208,217,.55)}70%,100%{box-shadow:0 0 0 .5em rgba(134,208,217,0)}}
+
+/* palette */
+.pal{margin-top:clamp(20px,3vw,32px)}
+.bar{display:flex;height:56px}
+.bar i{display:block;height:100%}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 20px;margin:12px 0 0;padding:0;list-style:none}
+.keys li{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center;min-width:0}
+.keys s{width:14px;height:14px;display:block;border:1px solid rgba(255,255,255,.25)}
+.keys b{font-weight:600}
+.keys code{grid-column:2;font-family:var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* sections */
+section{padding-top:clamp(48px,7vw,96px)}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:clamp(18px,2.5vw,28px)}
+.head h2{font-size:clamp(48px,7vw,96px)}
+.head p{margin:0;color:var(--muted);max-width:48ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(28px,4vw,48px) clamp(16px,2.5vw,32px)}
+.grid>*{min-width:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}
+
+footer{margin-top:clamp(56px,8vw,104px);border-top:1px solid var(--line);padding:20px 0 48px;color:var(--muted);font-size:16px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(12,12,13,.96);display:none;grid-template-rows:auto 1fr;z-index:10}
+#lb.on{display:grid}
+#lb .top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px clamp(12px,3vw,28px)}
+#lb .top strong{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;overflow-wrap:anywhere}
+#lb .top strong em{font-style:normal;color:var(--orange);margin-right:.4em}
+#lb .btns{display:flex;gap:8px;flex:none}
+#lb button{font:600 16px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;cursor:pointer}
+#lb button:hover{border-color:var(--orange);color:var(--orange)}
+#lb button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#lb .stage{min-height:0;display:grid;place-items:center;padding:0 clamp(12px,3vw,28px) clamp(12px,3vw,28px);cursor:zoom-out}
+#lb .stage img{max-width:100%;max-height:100%;object-fit:contain;min-height:0;cursor:default}
+
+@media (max-width:820px){
+  .c7,.c6,.c5{grid-column:span 12}
+  .spec{grid-template-columns:repeat(2,1fr)}
+  .spec div:nth-child(3){border-left:0;padding-left:0}
+  .spec div:nth-child(n+3){border-top:1px solid var(--line)}
+  .keys{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:420px){
+  .spec{grid-template-columns:1fr}
+  .spec div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  .sheet img{transition:none}
+  .sheet:hover img{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="meta"><span class="tag">TBG-1256</span><span>[2D] Concept</span><span>Teabag</span><span data-en="Prop · large structure">Prop · công trình lớn</span><span class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi" aria-pressed="true">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></span></div>
+  <h1>Beam Cannon</h1>
+  <div class="sub"><b>Option 52 · Cartridge Riser</b><span data-en="A cannon standing on a plinth. When activated, a three-segment barrel slides straight up from between four energy tubes.">Khẩu pháo đứng trên bệ. Khi kích hoạt, nòng ba đốt trượt thẳng lên từ giữa bốn ống năng lượng.</span></div>
+</header>
+
+<figure>
+  <button class="sheet" data-no="00" data-title="Concept 3/4 trước" data-en-title="Concept · 3/4 front"><img src="img/00.jpg" width="2200" height="1650" alt="Concept 3/4 trước của Beam Cannon: bên trái là trạng thái stowed, bên phải là trạng thái active với nòng nâng lên và chùm sáng cyan" data-en-alt="3/4 front concept of the Beam Cannon: stowed state on the left, active state on the right with the barrel raised and a cyan beam"></button>
+  <figcaption><span class="no">00</span><h3 data-en="Concept · 3/4 front">Concept 3/4 trước</h3><p data-en="Stowed on the left, active on the right. Both states share every detail; only the barrel and the lights differ.">Bên trái là stowed, bên phải là active. Hai trạng thái dùng chung toàn bộ chi tiết, chỉ khác phần nòng và ánh sáng.</p></figcaption>
+</figure>
+
+<dl class="spec">
+  <div><dt data-en="States">Trạng thái</dt><dd>Stowed / Active<span class="dot" aria-hidden="true"></span></dd><small data-en="Barrel retracted inside the body, or raised and glowing.">Nòng thu gọn trong thân, hoặc nâng lên và phát sáng.</small></div>
+  <div><dt data-en="Height">Chiều cao</dt><dd data-en="4× / 6.5×">4× / 6,5×</dd><small data-en="Relative to character height, stowed then active.">So với chiều cao nhân vật, stowed rồi active.</small></div>
+  <div><dt data-en="Barrel">Nòng</dt><dd data-en="3 segments">3 đốt</dd><small data-en="Telescoping, rising straight up, with light lines on the front and back.">Lồng vào nhau, nâng thẳng đứng, có line đèn ở mặt trước và sau.</small></div>
+  <div><dt data-en="Energy">Năng lượng</dt><dd data-en="4 tubes">4 ống</dd><small data-en="Glass tubes on the four sides, four armor bars covering the four corners.">Ống kính đặt ở bốn cạnh, bốn thanh giáp che ở bốn góc.</small></div>
+</dl>
+
+<div class="pal" aria-label="Tỉ lệ bốn màu chính" data-en-aria-label="Proportion of the four main colors">
+  <div class="bar"><i style="width:40%;background:#393b3a"></i><i style="width:25%;background:#d8d2c1"></i><i style="width:27%;background:#86d0d9"></i><i style="width:8%;background:#ae5a1c"></i></div>
+  <ul class="keys">
+    <li><s style="background:#393b3a"></s><b data-en="Dark metal · 40%">Kim loại tối · 40%</b><code>#393B3A</code></li>
+    <li><s style="background:#d8d2c1"></s><b data-en="Ivory armor · 25%">Giáp trắng ngà · 25%</b><code>#D8D2C1</code></li>
+    <li><s style="background:#86d0d9"></s><b data-en="Cyan energy · 27%">Năng lượng cyan · 27%</b><code>#86D0D9</code></li>
+    <li><s style="background:#ae5a1c"></s><b data-en="Orange accent · 8%">Cam nhấn · 8%</b><code>#AE5A1C</code></li>
+  </ul>
+</div>
+
+<section>
+  <div class="head"><h2 data-en="Views">Các góc nhìn</h2><p data-en="The side with the metal plate is the front. Click a sheet to view it large.">Mặt có bảng kim loại là mặt trước. Bấm vào một sheet để xem lớn.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="01" data-title="Turnaround · Active"><img loading="lazy" src="img/01.jpg" width="2200" height="1238" alt="Turnaround trạng thái active: mặt trước, mặt bên, mặt sau và mặt trên" data-en-alt="Turnaround of the active state: front, side, back and top"></button>
+      <figcaption><span class="no">01</span><h3>Turnaround · Active</h3><p data-en="Front, side, back and top. The front and back of the barrel both carry a Y-shaped light line; the two sides have horizontal light bars.">Front, side, back và top. Mặt trước và mặt sau của nòng đều có line đèn chữ Y, hai mặt bên có các vạch đèn ngang.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="02" data-title="Turnaround · Stowed"><img loading="lazy" src="img/02.jpg" width="2200" height="1238" alt="Turnaround trạng thái stowed: mặt trước, mặt bên, mặt sau và mặt trên" data-en-alt="Turnaround of the stowed state: front, side, back and top"></button>
+      <figcaption><span class="no">02</span><h3>Turnaround · Stowed</h3><p data-en="The same four views with the barrel retracted. The energy tubes are off, leaving clear glass.">Cùng bốn góc khi nòng đã thu xuống. Các ống năng lượng tắt, chỉ còn kính trong.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="03" data-title="3/4 sau" data-en-title="3/4 back"><img loading="lazy" src="img/03.jpg" width="2200" height="1650" alt="Góc 3/4 sau của hai trạng thái stowed và active" data-en-alt="3/4 back view of the stowed and active states"></button>
+      <figcaption><span class="no">03</span><h3 data-en="3/4 back">3/4 sau</h3><p data-en="Both states seen from behind. The back has no metal plate.">Hai trạng thái nhìn từ phía sau. Mặt sau không có bảng kim loại.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="05" data-title="Giả lập 3D" data-en-title="3D simulation"><img loading="lazy" src="img/05.jpg" width="2200" height="1650" alt="Hình giả lập 3D của hai trạng thái với ánh sáng và chất liệu" data-en-alt="3D simulation of both states with lighting and materials"></button>
+      <figcaption><span class="no">05</span><h3 data-en="3D simulation">Giả lập 3D</h3><p data-en="A painting that simulates materials and lighting in 3D; not an actual model yet.">Hình vẽ mô phỏng chất liệu và ánh sáng khi lên 3D, chưa phải model thật.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="04" data-title="Góc thấp và góc cao" data-en-title="Low and high angle"><img loading="lazy" src="img/04.jpg" width="2200" height="1238" alt="Trạng thái active nhìn từ góc thấp sát mặt đất và từ góc cao" data-en-alt="The active state from a low angle near the ground and from a high angle"></button>
+      <figcaption><span class="no">04</span><h3 data-en="Low and high angle">Góc thấp và góc cao</h3><p data-en="The active state seen from ground level and from above, to check the shape at the player&#x27;s eye level.">Trạng thái active nhìn từ sát mặt đất và từ trên cao xuống, để kiểm tra dáng ở tầm mắt người chơi.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Construction">Cấu tạo</h2><p data-en="Dimensions in three orthographic views and the separated parts.">Kích thước theo ba mặt chiếu và các bộ phận tách rời.</p></div>
+  <div class="grid">
+    <figure class="c6">
+      <button class="sheet white" data-no="06" data-title="Bản vẽ kỹ thuật" data-en-title="Technical drawing"><img loading="lazy" src="img/06.jpg" width="2048" height="2048" alt="Bản vẽ kỹ thuật nét đen trên nền trắng: mặt trước, mặt bên và mặt trên của active và stowed" data-en-alt="Technical drawing in black line on white: front, side and top of active and stowed"></button>
+      <figcaption><span class="no">06</span><h3 data-en="Technical drawing">Bản vẽ kỹ thuật</h3><p data-en="Front, side and top of both states, drawn fully flat, with dimension lines.">Front, side và top của cả hai trạng thái, vẽ phẳng hoàn toàn, có đường gióng kích thước.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="07" data-title="Tách bộ phận" data-en-title="Exploded parts"><img loading="lazy" src="img/07.jpg" width="2048" height="2048" alt="Hình tách bộ phận: ba đốt nòng, vòng kẹp, ống năng lượng, thanh giáp và bệ" data-en-alt="Exploded parts: three barrel segments, clamp ring, energy tube, armor bars and plinth"></button>
+      <figcaption><span class="no">07</span><h3 data-en="Exploded parts">Tách bộ phận</h3><p data-en="Three barrel segments along the axis, the tube clamp ring, one energy tube, two armor bars and the plinth, each pulled out.">Ba đốt nòng xếp dọc trục, vòng kẹp ống, một ống năng lượng, hai thanh giáp và bệ lấy riêng ra.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Color, material and scale">Màu, chất liệu và scale</h2><p data-en="The four main colors, surface materials and size against the character.">Bốn màu chính, chất liệu bề mặt và kích thước so với nhân vật.</p></div>
+  <div class="grid">
+    <figure class="c6">
+      <button class="sheet" data-no="10" data-title="Bảng màu" data-en-title="Color palette"><img loading="lazy" src="img/10.jpg" data-en-src="img/10_en.jpg" width="2200" height="1375" alt="Bảng màu: giáp trắng ngà, kim loại tối, cam nhấn, năng lượng cyan và thanh tỉ lệ màu" data-en-alt="Color palette: ivory armor, dark metal, orange accent, cyan energy and the proportion bar"></button>
+      <figcaption><span class="no">10</span><h3 data-en="Color palette">Bảng màu</h3><p data-en="Color codes measured from the concept. Proportions are an estimate across both states.">Mã màu đo từ concept. Tỉ lệ là ước lượng, tính gộp cả hai trạng thái.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="11" data-title="Scale"><img loading="lazy" src="img/11.jpg" data-en-src="img/11_en.jpg" width="2200" height="1577" alt="Bảng scale: silhouette stowed cao khoảng 4 lần và active khoảng 6,5 lần nhân vật" data-en-alt="Scale sheet: the stowed silhouette is about 4 times and the active about 6.5 times the character height"></button>
+      <figcaption><span class="no">11</span><h3>Scale</h3><p data-en="Front silhouettes of both states next to the character on one ground line.">Silhouette mặt trước của hai trạng thái đặt cạnh nhân vật trên cùng một đường nền.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="12" data-title="Bảng chất liệu" data-en-title="Material board"><img loading="lazy" src="img/12.jpg" data-en-src="img/12_en.jpg" width="2200" height="1499" alt="Bảng chất liệu: năm hình mẫu cho giáp trắng ngà, kim loại tối, cam nhấn, tấm kim loại và đèn năng lượng, đánh số theo vị trí trên cannon" data-en-alt="Material board: five samples for ivory armor, dark metal, orange accent, metal plate and energy lights, numbered by position on the cannon"></button>
+      <figcaption><span class="no">12</span><h3 data-en="Material board">Bảng chất liệu</h3><p data-en="Clean metal, no scratches, finished like a supercar. Five samples from the ref folder, numbered by where they sit on the cannon.">Kim loại sạch, không trầy xước, hoàn thiện như siêu xe. Năm hình mẫu lấy từ folder ref, đánh số theo vị trí trên cannon.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Animation</h2><p data-en="The firing sequence in four steps, simulated from the concept.">Chuỗi bắn gồm bốn bước, giả lập từ concept.</p></div>
+  <div class="grid">
+    <figure class="c7">
+      <button class="sheet" data-no="13" data-title="Hướng dẫn animation" data-en-title="Animation guide"><img loading="lazy" src="img/13.jpg" data-en-src="img/13_en.jpg" width="2200" height="1431" alt="Bảng hướng dẫn animation: nghỉ, nòng kéo dài lên và ống glow nhẹ, ống sạc mạnh, đèn chạy dọc nòng, tụ năng lượng, bắn, kèm thanh timeline 4,8 giây" data-en-alt="Animation guide: idle, barrel extends while the tubes glow softly, tubes charge fully, lights run up the barrel, energy gathers, fire, with a 4.8-second timeline"></button>
+      <figcaption><span class="no">13</span><h3 data-en="Animation guide">Hướng dẫn animation</h3><p data-en="The barrel extends while the tubes glow softly and brighten; once it is fully up the tubes charge to full, the lights run up the barrel, energy gathers at the muzzle, then it fires. Durations are a proposal.">Nòng kéo dài lên, trong lúc đó ống glow nhẹ và sáng dần; nòng lên hết thì ống sạc mạnh, đèn chạy dọc nòng từ dưới lên, tụ năng lượng ở miệng nòng rồi bắn. Thời lượng là đề xuất.</p></figcaption>
+    </figure>
+    <figure class="c5">
+      <button class="sheet" data-no="13" data-title="Animation chạy động" data-en-title="Animation playback"><img loading="lazy" src="img/13.gif" data-en-src="img/13_en.gif" width="372" height="800" style="max-height:640px;width:auto;margin:0 auto" alt="Ảnh động chuỗi bắn của Beam Cannon, lặp lại sau mỗi 6,3 giây" data-en-alt="Animated loop of the Beam Cannon firing sequence, repeating every 6.3 seconds"></button>
+      <figcaption><span class="no">13</span><h3 data-en="Animation playback">Animation chạy động</h3><p data-en="The whole sequence as a loop, with the step name at the bottom of each frame.">Cả chuỗi chạy lặp, tên bước ghi ở dưới mỗi khung hình.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer><span>Beam Cannon · Option 52 Cartridge Riser · TBG-1256</span><span data-en="Each sheet number is its file number in the Rework folder; sheets 12 and 13 are in the Concept sheet sources folder.">Số của mỗi sheet là số file trong thư mục Rework; sheet 12 và 13 nằm ở thư mục Concept sheet sources.</span></footer>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Xem sheet ở kích thước lớn" data-en-aria-label="View the sheet at large size">
+  <div class="top">
+    <strong id="lbt"></strong>
+    <div class="btns"><button id="lbp" type="button" aria-label="Sheet trước" data-en-aria-label="Previous sheet" data-en="← Prev">← Trước</button><button id="lbn" type="button" aria-label="Sheet sau" data-en-aria-label="Next sheet" data-en="Next →">Sau →</button><button id="lbx" type="button" data-en="Close">Đóng</button></div>
+  </div>
+  <div class="stage" id="lbs"><img id="lbi" alt=""></div>
+</div>
+
+<script>
+(function(){
+  var sheets=[].slice.call(document.querySelectorAll('.sheet'));
+  var lb=document.getElementById('lb'),img=document.getElementById('lbi'),ttl=document.getElementById('lbt');
+  var cur=-1,last=null;
+  function show(i){
+    cur=(i+sheets.length)%sheets.length;
+    var s=sheets[cur],im=s.querySelector('img');
+    img.src=im.getAttribute('src');img.alt=im.alt;
+    ttl.innerHTML='';var e=document.createElement('em');e.textContent=s.dataset.no;ttl.appendChild(e);ttl.appendChild(document.createTextNode(s.dataset.title));
+  }
+  function open(i){last=document.activeElement;show(i);lb.classList.add('on');document.body.style.overflow='hidden';document.getElementById('lbx').focus();}
+  function close(){lb.classList.remove('on');document.body.style.overflow='';if(last)last.focus();}
+  sheets.forEach(function(s,i){s.addEventListener('click',function(){open(i);});});
+  document.getElementById('lbx').addEventListener('click',close);
+  document.getElementById('lbp').addEventListener('click',function(){show(cur-1);});
+  document.getElementById('lbn').addEventListener('click',function(){show(cur+1);});
+  document.getElementById('lbs').addEventListener('click',function(e){if(e.target!==img)close();});
+
+  var AT=['title','alt','aria-label','src'];
+  function real(a){return a==='title'?'data-title':a;}
+  [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.setAttribute('data-vi',e.textContent);});
+  AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute('data-vi-'+a,e.getAttribute(real(a)));});});
+  function setLang(l){
+    [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.textContent=e.getAttribute('data-'+l);});
+    AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute(real(a),e.getAttribute('data-'+l+'-'+a));});});
+    document.documentElement.lang=l;
+    [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false');});
+    try{localStorage.setItem('bc-lang',l);}catch(e){}
+    if(lb.classList.contains('on'))show(cur);
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.addEventListener('click',function(){setLang(b.dataset.l);});});
+  var saved=null;try{saved=localStorage.getItem('bc-lang');}catch(e){}
+  if(saved==='en')setLang('en');
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(cur-1);
+    else if(e.key==='ArrowRight')show(cur+1);
+  });
+})();
+</script>
+</body>
+</html>

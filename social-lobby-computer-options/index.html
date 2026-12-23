@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<!-- Showcase gallery template (Teabag concept pages). Texts are the Turret Town page's: a build script replaces them
+     and the SETS / O data. Mode added 2026-12-21: picks are a draft until "Lưu lựa chọn", then tab "Mọi người" shows each person's saved picks. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Lobby Computer: chốt A, Quarter Pipe Twin Blades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* One visual world, chosen to sit behind the art: charcoal core, off-white shell, orange accent, cyan glow.
+     Layout: sticky filter + pick bar on top, three sections of a dense image grid, lightbox for close reading. */
+  color-scheme: dark;
+  --core:#1b1d21;      /* page */
+  --plate:#25282e;     /* cards, bar */
+  --seam:#3a3e46;      /* borders */
+  --shell:#ecebe6;     /* main text */
+  --dust:#a3a7ae;      /* secondary text */
+  --accent:#ff8a2a;    /* picks, active */
+  --glow:#6fe3f2;      /* focus, state hints */
+  --display:"Chakra Petch","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--core);color:var(--shell);font-family:var(--body);font-size:15px;line-height:1.55}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+
+header.top{padding:36px 0 20px}
+.eyebrow{font-family:var(--display);font-weight:600;letter-spacing:.12em;font-size:12px;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+.lede{max-width:65ch;color:var(--dust);margin:0}
+.how{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;padding:0;list-style:none;color:var(--dust);font-size:13.5px}
+.how b{color:var(--shell);font-weight:600}
+
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--core) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--seam)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{background:transparent;border:1px solid var(--seam);border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--dust)}
+.tab:hover{color:var(--shell);border-color:var(--dust)}
+.tab[aria-pressed="true"]{background:var(--shell);color:var(--core);border-color:var(--shell)}
+.tab .n{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+.spacer{flex:1 1 20px}
+.picked{font-size:13.5px;color:var(--dust);font-variant-numeric:tabular-nums}
+.picked b{color:var(--accent);font-family:var(--display);font-size:17px}
+.act{background:var(--accent);color:#1b1d21;border:0;border-radius:4px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--seam);border-radius:4px;padding:6px 12px;font-size:13.5px;color:var(--dust)}
+.ghost:hover{color:var(--shell);border-color:var(--dust)}
+.chips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.chip{font-family:var(--display);font-size:12.5px;font-weight:600;background:var(--plate);border:1px solid var(--accent);color:var(--shell);border-radius:3px;padding:2px 8px}
+.chip:hover{background:var(--accent);color:var(--core)}
+
+section.set{padding:34px 0 8px}
+.set-head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:baseline;margin-bottom:16px}
+.set-no{font-family:var(--display);font-weight:700;font-size:15px;color:var(--core);background:var(--shell);padding:2px 10px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.set h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
+.set p{grid-column:2;margin:0;color:var(--dust);max-width:70ch;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.empty{color:var(--dust);padding:40px 0;text-align:center;display:none}
+
+.card{background:var(--plate);border:1px solid var(--seam);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.shot{position:relative;padding:0;border:0;background:#8a8a8a;aspect-ratio:4/3;width:100%;display:block}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot:hover img{filter:brightness(1.06)}
+.num{position:absolute;left:0;top:0;font-family:var(--display);font-weight:700;font-size:15px;background:var(--core);color:var(--shell);padding:3px 10px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);font-variant-numeric:tabular-nums}
+.card.on .num{background:var(--accent);color:var(--core)}
+.meta{display:flex;flex-direction:column;gap:10px;justify-content:space-between;flex:1;padding:10px 12px 12px}
+.meta h3{font-family:var(--display);font-weight:600;font-size:15.5px;margin:0;line-height:1.25}
+.meta p{margin:3px 0 0;color:var(--dust);font-size:12.8px;line-height:1.4}
+.vt{position:absolute;right:8px;bottom:8px;font-family:var(--display);font-weight:700;font-size:13px;background:var(--core);color:var(--glow);border:1px solid var(--glow);border-radius:3px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.status{flex-basis:100%;font-size:12.8px;color:var(--dust);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status:empty{display:none}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--dust);flex:none}
+.status.ok .dot{background:var(--glow)}
+.status.warn .dot{background:var(--accent)}
+#results{padding:34px 0 8px}
+#results h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#results .sub{color:var(--dust);font-size:14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:34px 96px minmax(0,1.2fr) minmax(60px,1fr) 70px;gap:12px;align-items:center;text-align:left;background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:8px 12px 8px 8px;min-width:0}
+.row:hover{border-color:var(--dust)}
+.row .rk{font-family:var(--display);font-weight:700;color:var(--dust);text-align:center;font-variant-numeric:tabular-nums}
+.row img{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:#8a8a8a}
+.row .rn{min-width:0}
+.row .rn b{font-family:var(--display);font-weight:600;font-size:15.5px;display:block}
+.row .rn i{font-style:normal;color:var(--dust);font-size:12.8px;display:block;overflow-wrap:anywhere}
+.row .rb{height:10px;background:var(--core);border-radius:2px;overflow:hidden}
+.row .rb span{display:block;height:100%;background:var(--glow)}
+.row .rc{font-family:var(--display);font-weight:700;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.mine{border-color:var(--accent)}
+@media (max-width:620px){.row{grid-template-columns:28px 72px minmax(0,1fr) 56px}.row .rb{display:none}.row img{width:72px}}
+.pick{flex:none;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:5px;padding:9px 14px;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);white-space:nowrap;transition:background .12s,color .12s,transform .08s}
+.pick::before{content:"+ ";font-weight:700}
+.pick:hover{background:var(--accent);color:var(--core)}
+.pick:active{transform:scale(.98)}
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--core);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.pick[aria-pressed="true"]::before{content:"✓ "}
+.card .pick{width:100%}
+@media (prefers-reduced-motion:reduce){.pick{transition:none}}
+/* this page: locked set first and large, earlier sets small in an archive with small tabs (2026-12-22) */
+section.set.featured{padding-top:28px}
+.featured .set-no{background:var(--accent)}
+.featured h2{font-size:clamp(24px,3vw,32px)}
+.featured .set-head p{font-size:15px}
+.featured .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.featured .card{border-color:color-mix(in srgb,var(--accent) 45%,var(--seam))}
+.featured .meta{padding:14px 16px 16px}
+.featured .meta h3{font-size:21px}
+.featured .meta p{font-size:14.5px}
+.featured .num{font-size:20px;padding:5px 14px 5px 10px}
+@media (max-width:760px){.featured .grid{grid-template-columns:1fr}}
+.archive{margin-top:48px;padding-top:18px;border-top:1px solid var(--seam)}
+.arch-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.arch-head h2{font-family:var(--display);font-weight:600;font-size:15px;margin:0;color:var(--dust);letter-spacing:.06em;text-transform:uppercase}
+.arch-head p{margin:0;color:var(--dust);font-size:13px;flex:1 1 240px}
+.subtabs{display:flex;gap:6px}
+.tab.sm{padding:3px 10px;font-size:12.5px}
+section.set.old{padding:14px 0 4px}
+.old .set-head{margin-bottom:10px;gap:2px 12px}
+.old .set-no{font-size:12px;padding:1px 8px;background:var(--seam);color:var(--dust)}
+.old h2{font-size:15px;color:var(--dust)}
+.old .set-head p{font-size:12.8px}
+.old .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.old .meta{padding:8px 9px 9px;gap:7px}
+.old .meta h3{font-size:13.5px}
+.old .meta p{display:none}
+.old .num{font-size:12px;padding:2px 8px 2px 6px}
+.old .pick{padding:5px 8px;font-size:12px}
+.old .vt{font-size:11px}
+/* final pick (2026-12-22, the user: "phương án chọn cuối cùng là phương án A"): A large, H smaller beside it */
+.featured .grid{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);align-items:start}
+.card.final{border:2px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.card.final .meta{padding:16px 20px 20px}
+.card.final .meta h3{font-size:clamp(22px,2.4vw,30px)}
+.card.final .meta p{font-size:15px;color:var(--shell);opacity:.88;max-width:75ch}
+.final-tag{position:absolute;right:0;top:0;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;background:var(--accent);color:var(--core);padding:6px 14px 6px 22px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}
+.featured .card:not(.final){opacity:.92}
+.featured .card:not(.final) .meta h3{font-size:16px}
+.featured .card:not(.final) .meta p{font-size:13px}
+.featured .card:not(.final) .num{font-size:15px;padding:3px 10px 3px 8px}
+.featured .card:not(.final) .pick{padding:7px 10px;font-size:13px}
+@media (max-width:760px){.featured .grid{grid-template-columns:1fr}.final-tag{font-size:12.5px;padding:4px 10px 4px 18px}}
+
+/* feedback per concept (added 2026-12-21; shown only when the page sets FEEDBACK=true) */
+.lb-body{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+.lb-body.has-fb{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}
+.fb{background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.fb h4{font-family:var(--display);font-weight:600;font-size:16px;margin:0}
+.fb h4 span{color:var(--dust);font-weight:500}
+.fb-list{display:flex;flex-direction:column;gap:10px}
+.fb-item{border-left:3px solid var(--seam);padding:1px 0 1px 10px}
+.fb-item.mine{border-left-color:var(--accent)}
+.fb-item b{font-family:var(--display);font-weight:600;font-size:14px;display:block}
+.fb-item p{margin:2px 0 0;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-empty{color:var(--dust);font-size:13.5px;margin:0}
+.fb-form{display:flex;flex-direction:column;gap:6px;margin-top:auto;border-top:1px solid var(--seam)}
+.fb-form label{font-size:13px;color:var(--dust);padding-top:8px}
+.fb textarea{width:100%;background:var(--core);color:var(--shell);border:1px solid var(--seam);border-radius:4px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.45;resize:vertical;min-height:76px}
+.fb textarea:focus{border-color:var(--glow);outline:none}
+.fb-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb-act .msg{font-size:12.8px;color:var(--glow)}
+.fb-note{color:var(--dust);font-size:13px;margin:0}
+.fb-link{align-self:flex-start;background:none;border:0;padding:0;color:var(--glow);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.fb-link:hover{color:var(--shell)}
+.fb-link .n{margin-left:4px;font-variant-numeric:tabular-nums}
+#notesView{padding:34px 0 8px}
+#notesView h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#notesView .sub{color:var(--dust);font-size:14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nt{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:12px;margin-bottom:10px}
+.nt h3{font-family:var(--display);font-weight:600;font-size:16px;margin:0 0 8px}
+.nt .fb-list{gap:8px}
+@media (max-width:900px){.lb-body.has-fb{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content;overflow:auto;align-content:start}.lb-body.has-fb .lb-stage img{max-height:62vh}.lb-body.has-fb .fb{overflow:visible}}
+@media (max-width:520px){.nt{grid-template-columns:1fr}.nt .th{max-width:220px}}
+
+/* save + everyone's picks (added 2026-12-21) */
+.save{background:var(--accent);color:var(--core);border:0;border-radius:4px;padding:7px 16px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.save:disabled{opacity:.45;cursor:not-allowed}
+.save.dirty{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ghost:disabled{opacity:.4;cursor:not-allowed}
+#people{padding:34px 0 8px}
+#people h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#people .sub{color:var(--dust);font-size:14px;margin:0 0 16px;max-width:75ch}
+.person{background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:12px;margin-bottom:10px}
+.person.me{border-color:var(--accent)}
+.p-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.p-head b{font-family:var(--display);font-weight:600;font-size:17px}
+.p-head span{color:var(--dust);font-size:13px;font-variant-numeric:tabular-nums}
+.p-head .ghost{margin-left:auto}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.th{position:relative;padding:0;border:2px solid transparent;border-radius:4px;background:#8a8a8a;aspect-ratio:4/3;overflow:hidden;display:block;width:100%}
+.th img{width:100%;height:100%;object-fit:cover}
+.th span{position:absolute;left:0;top:0;font-family:var(--display);font-weight:700;font-size:12px;background:var(--core);color:var(--shell);padding:1px 6px;font-variant-numeric:tabular-nums}
+.th.same{border-color:var(--accent)}
+.th.same span{background:var(--accent);color:var(--core)}
+.th:hover img{filter:brightness(1.06)}
+@media (max-width:520px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.p-head .ghost{margin-left:0}}
+
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.toprow .eyebrow{flex:1 1 auto}
+.lang{display:inline-flex;border:1px solid var(--seam);border-radius:4px;overflow:hidden}
+.lang button{background:transparent;border:0;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:13.5px;letter-spacing:.08em;color:var(--dust)}
+.lang button+button{border-left:1px solid var(--seam)}
+.lang button:hover{color:var(--shell)}
+.lang button[aria-pressed="true"]{background:var(--shell);color:var(--core)}
+footer{padding:36px 0 60px;color:var(--dust);font-size:13px}
+footer p{max-width:70ch;margin:0}
+
+dialog{border:0;padding:0;background:transparent;color:var(--shell);max-width:none;max-height:none;width:100%;height:100%}
+dialog::backdrop{background:rgba(12,13,15,.92)}
+.lb{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:14px 16px 16px}
+.lb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lb-top .num2{font-family:var(--display);font-weight:700;font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.lb-top h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
+.lb-top small{color:var(--dust);font-size:13px}
+.lb-stage{min-height:0;display:flex;align-items:center;justify-content:center}
+.lb-stage img{max-height:100%;max-width:100%;object-fit:contain;border-radius:4px}
+.lb-bot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.lb-bot p{flex-basis:100%;text-align:center;margin:0 auto;color:var(--dust);font-size:13.5px;max-width:80ch}
+.nav{border:1px solid var(--seam);background:var(--plate);border-radius:4px;padding:8px 16px;font-weight:600}
+.nav:hover{border-color:var(--dust)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--shell);color:var(--core);padding:9px 16px;border-radius:4px;font-weight:600;font-size:13.5px;z-index:20;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.copybox{width:min(720px,100%);margin:0 auto}
+.copybox textarea{width:100%;min-height:140px;background:var(--plate);color:var(--shell);border:1px solid var(--seam);border-radius:4px;padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .set-head{grid-template-columns:1fr}.set p{grid-column:1}
+  .set-no{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="toprow"><div class="eyebrow">Teabag · TBG-1480 · Concept 2D</div><div class="lang" role="group" aria-label="Ngôn ngữ" data-en-aria-label="Language"><button type="button" data-l="vi" aria-pressed="true" title="Tiếng Việt">VI</button><button type="button" data-l="en" aria-pressed="false" title="English">EN</button></div></div>
+  <h1 data-en="Social Lobby computer: the final pick is A, Quarter Pipe Twin Blades">Máy tính Social Lobby: phương án cuối cùng là A, Quarter Pipe Twin Blades</h1>
+  <p class="lede" data-en="The computer in the Social Lobby, where players walk up to set their name, switch rooms and change a few settings. Current direction: the whole machine is just one touchscreen, with no separate keyboard and no legs or base. The screen shows a tab list on the left, text at the top and a virtual keyboard below with exactly the keys of the current machine (numbers, letters, BACK, ENTER, four arrow keys, no space bar). The versions with a physical keyboard are no longer used and are left out. The picked direction is 02 Quarter Pipe; the final pick is version A (Twin Blades, one thick fin on each cheek), at the top of the page; version H (Wing Stack) is the other locked version, shown smaller beside it. The 22 directions of the two earlier rounds are gathered at the bottom, in the small tabs Round 1 and Round 2.">Máy tính đặt trong Social Lobby, nơi người chơi đi tới để đặt tên, đổi phòng và chỉnh vài cài đặt. Hướng hiện tại: cả máy chỉ là một màn hình cảm ứng, không bàn phím rời, không chân hay đế. Màn hình hiện danh sách tab bên trái, chữ ở trên và bàn phím ảo bên dưới với đúng bộ phím của máy hiện tại (số, chữ, BACK, ENTER, bốn phím mũi tên, không phím cách). Các bản có bàn phím vật lý không còn dùng và không đưa vào đây. Hướng được chọn là 02 Quarter Pipe; phương án cuối cùng là bản A (Twin Blades, mỗi má một cánh dày), ở ngay đầu trang; bản H (Wing Stack) là bản chốt còn lại, đặt nhỏ bên cạnh. 22 hướng của hai đợt trước gom ở cuối trang, trong các tab nhỏ Đợt 1 và Đợt 2.</p>
+  <ul class="how">
+    <li data-en="&lt;b&gt;Click a picture&lt;/b&gt; to enlarge it, use the ← → keys to move"><b>Bấm vào hình</b> để phóng to, dùng phím ← → để chuyển</li>
+    <li data-en="&lt;b&gt;Click “Pick”&lt;/b&gt; to mark the options you like; they are kept in this browser"><b>Bấm “Chọn”</b> để đánh dấu option bạn thích; lựa chọn được lưu trên trình duyệt này</li>
+    <li id="howFb" hidden data-en="&lt;b&gt;Open a picture&lt;/b&gt; to read and write feedback on that option; &lt;b&gt;the “Feedback” tab&lt;/b&gt; gathers everyone's feedback"><b>Mở một hình</b> để đọc và viết nhận xét cho option đó; <b>tab “Nhận xét”</b> gom nhận xét của mọi người</li>
+  </ul>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="tabs" role="group" aria-label="Lọc theo đợt" data-en-aria-label="Filter by round" id="tabs"></div>
+  <span class="spacer"></span>
+  <span class="picked"><span data-en="Picked">Đã chọn</span> <b id="count">0</b></span>
+  <button class="save" id="save" type="button" disabled hidden>Lưu lựa chọn</button>
+  <button class="ghost" id="copy" type="button" disabled data-en="Copy list">Sao chép danh sách</button>
+  <button class="ghost" id="clear" type="button" data-en="Clear all">Bỏ chọn hết</button>
+  <div class="chips" id="chips" aria-label="Các option đã chọn" data-en-aria-label="Picked options"></div>
+  <div class="status" id="status" role="status"></div>
+</div></div>
+
+<section class="wrap" id="results" hidden>
+  <h2 data-en="Shared vote results">Kết quả bình chọn chung</h2>
+  <p class="sub"><span id="resHead"></span><button class="ghost" id="copyRes" type="button" data-en="Copy results">Sao chép kết quả</button></p>
+  <div class="rows" id="resList"></div>
+</section>
+<section class="wrap" id="people" hidden>
+  <h2 data-en="What everyone picked">Mọi người chọn gì</h2>
+  <p class="sub" id="pplHead"></p>
+  <div id="pplList"></div>
+</section>
+<section class="wrap" id="notesView" hidden>
+  <h2 data-en="Feedback on each option">Nhận xét cho từng option</h2>
+  <p class="sub"><span id="ntHead"></span><button class="ghost" id="copyNotes" type="button" data-en="Copy all feedback">Sao chép tất cả nhận xét</button></p>
+  <div id="ntList"></div>
+</section>
+<main class="wrap" id="main"></main>
+<p class="empty wrap" id="empty" data-en="You have not picked any option yet. Click “Pick” under a picture to add it to the list.">Bạn chưa chọn option nào. Bấm “Chọn” dưới hình để thêm vào danh sách.</p>
+
+<footer><div class="wrap">
+  <p data-en="Pictures made with generative AI to explore shapes; they are not final designs. Names, shapes, colours and screen layouts are proposals. Direction 02 Quarter Pipe was picked; the final pick is A (Quarter Pipe · Twin Blades), and H is the other locked version. The text on the virtual keys of the 22 pictures in rounds 1 and 2 has not been checked, so treat it as a placeholder; all the keys on the 2 locked versions have been checked. There is no character silhouette for scale yet. The ticket still describes the machine as a screen and a keyboard, so the touchscreen direction needs to be confirmed by the producer and the dev team. While shared voting is on, the options you pick and the feedback you send are stored with your name, and everyone who opens this page can see them. If you can only view the page, your picks stay in this browser.">Hình được tạo bằng AI tạo sinh để khám phá hình khối, chưa phải thiết kế cuối. Tên, hình khối, màu và cách chia màn hình là đề xuất. Hướng 02 Quarter Pipe đã được chọn; phương án cuối cùng là A (Quarter Pipe · Twin Blades), H là bản chốt còn lại. Chữ trên phím ảo của 22 hình đợt 1 và 2 chưa được soát, coi đó là minh hoạ; 2 bản chốt đã soát đủ phím. Chưa có bóng nhân vật để so tỉ lệ. Ticket hiện ghi máy gồm màn hình và bàn phím, nên hướng cảm ứng cần được producer và bên dev xác nhận. Khi bình chọn chung đang bật, các option bạn chọn và các nhận xét bạn gửi được lưu kèm tên bạn và mọi người mở trang này đều thấy. Nếu bạn chỉ có quyền xem, lựa chọn chỉ lưu trên trình duyệt này.</p>
+</div></footer>
+
+<dialog id="lb" aria-label="Xem hình lớn" data-en-aria-label="Large view">
+  <div class="lb">
+    <div class="lb-top">
+      <span class="num2" id="lbNum"></span><h3 id="lbName"></h3><small id="lbSet"></small>
+      <span class="spacer"></span>
+      <button class="pick" id="lbPick" type="button" aria-pressed="false">Chọn</button>
+      <button class="ghost" id="lbClose" type="button" data-en="Close">Đóng</button>
+    </div>
+    <div class="lb-body" id="lbBody">
+      <div class="lb-stage"><img id="lbImg" alt=""></div>
+      <aside class="fb" id="fb" hidden aria-label="Nhận xét cho option này" data-en-aria-label="Feedback on this option">
+        <h4><span data-en="Feedback">Nhận xét</span> <span id="fbCount"></span></h4>
+        <div class="fb-list" id="fbList"></div>
+        <div class="fb-form" id="fbForm" hidden>
+          <label for="fbText" data-en="Your feedback on this option. One note per person; you can edit it.">Nhận xét của bạn về option này. Mỗi người một nhận xét, sửa lại được.</label>
+          <textarea id="fbText" maxlength="1000" rows="3" placeholder="Ví dụ: dáng ngầu, nhưng chi tiết hơi rối" data-en-placeholder="For example: cool shape, but the details are a bit busy"></textarea>
+          <div class="fb-act"><button class="save" id="fbSend" type="button" disabled>Gửi nhận xét</button><button class="ghost" id="fbDel" type="button" hidden data-en="Delete feedback">Xoá nhận xét</button><span class="msg" id="fbMsg" role="status"></span></div>
+        </div>
+        <p class="fb-note" id="fbNote" hidden></p>
+      </aside>
+    </div>
+    <div class="lb-bot">
+      <button class="nav" id="lbPrev" type="button" data-en="← Previous">← Trước</button>
+      <button class="nav" id="lbNext" type="button" data-en="Next →">Sau →</button>
+      <p id="lbDesc"></p>
+      <p id="lbVotes" style="color:var(--glow)"></p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="copyDlg" aria-label="Danh sách đã chọn" data-en-aria-label="Picked list">
+  <div class="lb" style="grid-template-rows:1fr">
+    <div class="copybox" style="align-self:center">
+      <p data-en="Could not copy automatically. Select all the text below and copy it by hand.">Không sao chép tự động được. Hãy chọn toàn bộ nội dung dưới đây và sao chép bằng tay.</p>
+      <textarea id="copyText" readonly></textarea>
+      <p><button class="ghost" id="copyClose" type="button" data-en="Close">Đóng</button></p>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const I18N={
+vi:{ROUND:"ĐỢT",round:"Đợt",imgs:"hình",zoom:"Phóng to option",pick:"Chọn",picked:"Đã chọn",all:"Tất cả",results:"Kết quả",people:"Mọi người",of:"Của ",
+votes:"phiếu",nv:a=>a+" phiếu",nc:a=>a+" lựa chọn",saving:"Đang lưu…",saved:"Đã lưu",save:"Lưu lựa chọn",seeThis:"Xem hình này",someone:"Ai đó",
+loading:"Đang tải bảng bình chọn chung…",slow:"Chưa kết nối được bảng bình chọn chung. Số phiếu có thể chưa cập nhật.",
+local:"Lựa chọn của bạn chỉ lưu trên trình duyệt này.",
+readonly:"Bạn xem được lựa chọn của mọi người nhưng chưa có quyền lưu (cần quyền Contributor trở lên). Lựa chọn của bạn chỉ lưu trên máy này.",
+dirtySaved:"Bạn đã đổi lựa chọn nhưng chưa lưu. Bấm “Lưu lựa chọn” để cập nhật bảng chung.",
+dirtyNew:"Lựa chọn của bạn mới nằm trên máy này. Bấm “Lưu lựa chọn” để gửi lên bảng chung và xem người khác chọn gì.",
+revert:"Quay về bản đã lưu",okSaved:(a,b)=>"Đã lưu "+a+" lựa chọn của bạn, kèm tên bạn. "+b+" người đã lưu.",seePeople:"Xem mọi người chọn gì",
+okEmpty:a=>"Bình chọn chung đang bật. "+a+" người đã lưu lựa chọn. Chọn các option bạn thích rồi bấm “Lưu lựa chọn”.",
+resHead:(a,b)=>a+" người đã lưu, "+b+" option có phiếu.",resNone:"Chưa ai lưu lựa chọn. Hãy là người đầu tiên: quay lại tab Tất cả, bấm “Chọn” rồi “Lưu lựa chọn”.",
+pplHead:a=>a+" người đã lưu lựa chọn. Viền cam là option trùng với lựa chọn của bạn. Bấm vào hình để xem lớn, hoặc “Xem trên lưới” để lọc các hình của một người.",
+pplNone:"Chưa ai lưu lựa chọn. Chọn các option bạn thích rồi bấm “Lưu lựa chọn”.",you:" (bạn)",choices:"lựa chọn",same:"trùng với bạn",onGrid:"Xem trên lưới",view:"Xem option",
+savedToast:a=>"Đã lưu "+a+" lựa chọn. Đây là lựa chọn của mọi người.",clearedToast:"Đã xoá lựa chọn của bạn khỏi bảng chung.",saveFail:"Chưa lưu được lên bảng chung. Lựa chọn vẫn nằm trên máy này.",
+unsaved:"chưa lưu",myList:"Máy tính Social Lobby, các option tôi chọn",resTitle:a=>"Máy tính Social Lobby, kết quả bình chọn ("+a+" người)",
+copied:a=>"Đã sao chép "+a+" option. Dán vào tin nhắn để gửi.",resCopied:"Đã sao chép bảng kết quả.",clearedAll:"Đã bỏ chọn hết.",undo:"Hoàn tác",
+fb:"Nhận xét",fbLower:"nhận xét",fbSending:"Đang gửi…",fbUpdate:"Cập nhật nhận xét",fbSend:"Gửi nhận xét",fbLoadErr:"Chưa tải được nhận xét.",fbNone:"Chưa có nhận xét cho option này.",fbLoading:"Đang tải nhận xét…",
+fbReadonly:"Bạn đọc được nhận xét nhưng chưa có quyền viết (cần quyền Contributor trở lên).",fbSent:"Đã gửi. Mọi người mở trang đều thấy nhận xét này.",fbDeleted:"Đã xoá nhận xét của bạn. Chữ vẫn còn trong ô nếu muốn gửi lại.",fbFail:"Chưa gửi được nhận xét. Nội dung vẫn còn trong ô.",
+ntHead:(a,b,c)=>a+" nhận xét cho "+b+" option, của "+c+" người. Bấm vào hình để xem lớn và viết thêm nhận xét.",ntNone:"Chưa có nhận xét nào. Mở một hình và viết nhận xét trong khung bên cạnh hình.",fbCopied:"Đã sao chép tất cả nhận xét.",
+featTag:"ĐÃ CHỐT",featLb:"Đã chốt",finalTag:"PHƯƠNG ÁN CUỐI CÙNG",finalLb:"Phương án cuối cùng",archTitle:"Các hướng trước",archNote:"22 hướng của hai đợt đầu, giữ lại để tham khảo.",subAria:"Chọn đợt cũ"},
+en:{ROUND:"ROUND",round:"Round",imgs:"pictures",zoom:"Enlarge option",pick:"Pick",picked:"Picked",all:"All",results:"Results",people:"People",of:"By ",
+votes:"votes",nv:a=>a+(a===1?" vote":" votes"),nc:a=>a+(a===1?" pick":" picks"),saving:"Saving…",saved:"Saved",save:"Save picks",seeThis:"See this picture",someone:"Someone",
+loading:"Loading the shared vote board…",slow:"Could not reach the shared vote board yet. Vote counts may be out of date.",
+local:"Your picks are kept in this browser only.",
+readonly:"You can see everyone's picks but cannot save yours (Contributor access or higher is needed). Your picks stay on this device.",
+dirtySaved:"You changed your picks but have not saved them. Click “Save picks” to update the shared board.",
+dirtyNew:"Your picks are only on this device so far. Click “Save picks” to send them to the shared board and see what others picked.",
+revert:"Back to my saved picks",okSaved:(a,b)=>"Saved your "+a+(a===1?" pick":" picks")+" with your name. "+b+(b===1?" person has":" people have")+" saved.",seePeople:"See what everyone picked",
+okEmpty:a=>"Shared voting is on. "+a+(a===1?" person has":" people have")+" saved picks. Pick the options you like, then click “Save picks”.",
+resHead:(a,b)=>a+(a===1?" person":" people")+" saved, "+b+(b===1?" option has":" options have")+" votes.",resNone:"Nobody has saved picks yet. Be the first: go back to the All tab, click “Pick”, then “Save picks”.",
+pplHead:a=>a+(a===1?" person has":" people have")+" saved picks. An orange outline marks an option you also picked. Click a picture to see it large, or “Show on grid” to filter the grid to one person's picks.",
+pplNone:"Nobody has saved picks yet. Pick the options you like, then click “Save picks”.",you:" (you)",choices:"picks",same:"in common with you",onGrid:"Show on grid",view:"View option",
+savedToast:a=>"Saved "+a+(a===1?" pick":" picks")+". Here is what everyone picked.",clearedToast:"Your picks were removed from the shared board.",saveFail:"Could not save to the shared board. Your picks are still on this device.",
+unsaved:"not saved",myList:"Social Lobby computer, the options I picked",resTitle:a=>"Social Lobby computer, vote results ("+a+(a===1?" person)":" people)"),
+copied:a=>"Copied "+a+(a===1?" option":" options")+". Paste them into a message to send.",resCopied:"Copied the results.",clearedAll:"Cleared all picks.",undo:"Undo",
+fb:"Feedback",fbLower:"feedback",fbSending:"Sending…",fbUpdate:"Update feedback",fbSend:"Send feedback",fbLoadErr:"Could not load the feedback.",fbNone:"No feedback on this option yet.",fbLoading:"Loading feedback…",
+fbReadonly:"You can read the feedback but cannot write any (Contributor access or higher is needed).",fbSent:"Sent. Everyone who opens the page can see this feedback.",fbDeleted:"Your feedback was deleted. The text is still in the box if you want to send it again.",fbFail:"Could not send the feedback. Your text is still in the box.",
+ntHead:(a,b,c)=>a+(a===1?" note":" notes")+" on "+b+(b===1?" option":" options")+", from "+c+(c===1?" person":" people")+". Click a picture to see it large and add feedback.",ntNone:"No feedback yet. Open a picture and write in the box beside it.",fbCopied:"Copied all feedback.",
+featTag:"LOCKED",featLb:"Locked",finalTag:"FINAL PICK",finalLb:"Final pick",archTitle:"Earlier directions",archNote:"The 22 directions of the first two rounds, kept for reference.",subAria:"Pick an earlier round"}};
+const LANG_KEY="sociallobbycomputer-lang";let LANG="vi";try{if(localStorage.getItem(LANG_KEY)==="en")LANG="en"}catch(e){}
+const L=(k,...a)=>{const v=I18N[LANG][k];return typeof v==="function"?v(...a):v};
+const SETS = [{"id": 1, "title": {"vi": "20 hướng màn hình cảm ứng", "en": "20 touchscreen directions"}, "note": {"vi": "Mỗi hình một dáng máy riêng. Máy chỉ là một màn hình chạm, không bàn phím rời, không chân đế; phím hiện ngay trên kính.", "en": "Each picture has its own body shape. The machine is just one touchscreen, with no separate keyboard and no legs or base; the keys show right on the glass."}}, {"id": 2, "title": {"vi": "2 hướng thêm, phím ảo to hơn", "en": "2 more directions, bigger virtual keys"}, "note": {"vi": "Đợt này dặn bàn phím ảo chiếm cả nửa dưới màn hình. Mới vẽ được 2 hình thì tạm dừng; 38 ý tưởng còn lại đã ghi sẵn để vẽ sau.", "en": "This round asked for the virtual keyboard to fill the whole lower half of the screen. Drawing paused after 2 pictures; the other 38 ideas are written down to draw later."}}, {"id": 3, "title": {"vi": "Quarter Pipe có cánh", "en": "Quarter Pipe with fins"}, "note": {"vi": "Hướng 02 Quarter Pipe đã được chọn. Chỗ gập giữa phần phím và phần màn hình làm gắt hơn, thân đổi sang màu cam, hai quai xách trên đỉnh được thay bằng cánh ngắn mọc từ hai má. Phương án cuối cùng là A, Twin Blades. H, Wing Stack, là bản chốt còn lại, để bên cạnh tham khảo.", "en": "Direction 02 Quarter Pipe was picked. The bend between the keyboard part and the screen part is sharper, the body is now orange, and the two carry handles on top were replaced by short fins growing from the two side cheeks. The final pick is A, Twin Blades. H, Wing Stack, is the other locked version, kept beside it for reference."}}];
+const O = [["01_armoured_slate", "01", "Armoured Slate", "Tablet bọc giáp nằm ngả trên lưng hình nêm, bốn góc có khối cản, quai xách trên đỉnh. Dáng gần một chiếc tablet thường, để làm mốc so sánh.", "An armoured tablet leaning back on a wedge-shaped back, with bumper blocks on the four corners and a carry handle on top. Close to an ordinary tablet, as a baseline to compare against.", 1], ["02_quarter_pipe", "02", "Quarter Pipe", "Một màn hình uốn cong như ván trượt: phần nằm là phím ảo, phần đứng là chữ và danh sách.", "One screen curved like a skate ramp: the lying part is the virtual keyboard, the standing part holds the text and lists.", 1], ["03_triptych_fold", "03", "Triptych Fold", "Ba tấm màn hình nối bản lề, tự đứng zic-zắc như bình phong; tấm phải dành cho phím mũi tên, BACK và ENTER.", "Three hinged screen panels standing in a zigzag like a folding screen; the right panel holds the arrow keys, BACK and ENTER.", 1], ["04_embedded_shuriken", "04", "Embedded Shuriken", "Phi tiêu bốn cánh cắm nghiêng xuống đất, màn hình vuông ở giữa. Phím ảo còn nhỏ.", "A four-bladed throwing star stuck into the ground at an angle, with a square screen in the middle. The virtual keys are still small.", 1], ["05_iris_shutter", "05", "Iris Shutter", "Màn hình tròn trong vòng khung, các lá chắn kiểu ống kính máy ảnh mở quanh viền. Phím ảo còn nhỏ.", "A round screen in a ring frame, with camera-lens shutter blades opening around the rim. The virtual keys are still small.", 1], ["06_blast_doors", "06", "Blast Doors", "Khung cửa thép dựa ngả, hai cánh cửa răng cưa trượt sang hai bên để lộ màn hình.", "A steel door frame leaning back, with two jagged door leaves sliding apart to reveal the screen.", 1], ["07_touch_orb", "07", "Touch Orb", "Cả quả cầu là màn hình cảm ứng. Quả cầu ngồi trong một vòng giữ thấp có ba móng, có thể bị coi là đế.", "The whole sphere is a touchscreen. It sits in a low holding ring with three claws, which could count as a base.", 1], ["08_gyro_rings", "08", "Gyro Rings", "Đĩa màn hình tròn treo giữa hai vòng con quay hồi chuyển, vòng ngoài tì xuống đất.", "A round screen disc hung between two gyroscope rings, with the outer ring resting on the ground.", 1], ["09_folding_fan", "09", "Folding Fan", "Màn hình xòe như quạt giấy, bảy nan kính quanh một khối trục. Khối trục có thể bị coi là đế.", "The screen fans out like a paper fan, seven glass ribs around a hub block. The hub block could count as a base.", 1], ["10_mecha_lotus", "10", "Mecha Lotus", "Hoa sen máy nở trên mặt đất, màn hình nằm giữa các cánh hoa.", "A mechanical lotus blooming on the ground, with the screen between its petals.", 1], ["11_rune_stone", "11", "Rune Stone", "Phiến đá cổ nửa máy, có kẹp kim loại giữ vết nứt; mặt trước là màn hình, phím ảo như rune phát sáng.", "An ancient stone slab, half machine, with metal clamps holding its cracks; the front is the screen and the virtual keys glow like runes.", 1], ["12_bike_cockpit", "12", "Bike Cockpit", "Đầu xe máy sci-fi cắt sau tay lái, màn hình là bảng đồng hồ giữa hai tay nắm.", "The front of a sci-fi motorbike cut off behind the handlebars; the screen is the dashboard between the two grips.", 1], ["13_chevron_wing", "13", "Chevron Wing", "Tấm chữ V như cánh máy bay tàng hình: chữ ở giữa, phím ảo trải dọc hai cánh.", "A V-shaped panel like a stealth aircraft wing: text in the middle, virtual keys spread along both wings.", 1], ["14_layer_stack", "14", "Layer Stack", "Ba lớp kính lơ lửng trên một khối phát sáng: phím, chữ và danh sách mỗi thứ một lớp. Khối phát sáng có thể bị coi là đế.", "Three glass layers floating above a glowing block: keys, text and lists each on their own layer. The glowing block could count as a base.", 1], ["15_turtle_shell", "15", "Turtle Shell", "Rùa máy nằm sấp, mai là màn hình, phím ảo hình lục giác.", "A mechanical turtle lying flat; its shell is the screen, with hexagonal virtual keys.", 1], ["16_roll_out_screen", "16", "Roll-out Screen", "Như thước cuộn: màn hình dẻo kéo ra khỏi hộp và cong lên thành vòm.", "Like a tape measure: a flexible screen pulled out of a box and curving up into an arch.", 1], ["17_toaster", "17", "Toaster", "Lò nướng bánh, màn hình hình lát bánh mì bật lên khỏi khe, có cần gạt bên hông.", "A toaster with a screen shaped like a slice of bread popping out of the slot, and a lever on the side.", 1], ["18_pinball_deck", "18", "Pinball Deck", "Thân bàn pinball không chân, mặt dốc là màn hình, có núm bắn bi và hộp đèn phía sau.", "A pinball table body without legs: the sloped top is the screen, with a ball plunger and a light box at the back.", 1], ["19_manta", "19", "Manta", "Cá đuối máy dựng đứng, màn hình nằm trên mặt bụng, hai vây đầu như sừng.", "A mechanical manta ray standing upright, with the screen on its belly and its two head fins like horns.", 1], ["20_wrap_arc", "20", "Wrap Arc", "Vách kính cong nửa vòng tròn, thấp và rộng, ôm lấy người chơi.", "A curved half-circle glass wall, low and wide, wrapping around the player.", 1], ["21_lens_hood", "21", "Lens Hood", "Màn hình nằm sâu trong loa che như ống kính máy ảnh khổng lồ, bốn cánh loa xòe quanh viền.", "The screen sits deep inside a hood like a giant camera lens, with four hood petals flaring around the rim.", 2], ["22_arrowhead", "22", "Arrowhead", "Mũi giáo bọc giáp cắm nghiêng xuống đất, màn hình trên mặt rộng, hai ngạnh ở góc trên.", "An armoured spearhead stuck into the ground at an angle, with the screen on its broad face and two barbs at the top corners.", 2], ["chot_A_sua_canh_day", "A", "Quarter Pipe · Twin Blades", "Phương án cuối cùng (2026-12-22). Một màn hình cảm ứng gập góc gắt từ phần phím nằm lên phần màn hình đứng, thân trắng và cam, hai má bọc giáp có dải đèn cyan. Trên đỉnh mỗi má một cánh dày có tấm cam và dải đèn cyan, chỉ nhô cao hơn thân một chút.", "Final pick (2026-12-22). One touchscreen bent at a sharp angle from the lying keyboard part up to the standing screen part, with a white and orange body and armoured side cheeks with cyan light strips. On top of each cheek sits a thick fin with an orange plate and a cyan light strip, rising only a little above the body.", 3], ["chot_H_sua_noi_canh", "H", "Quarter Pipe · Wing Stack", "Bản chốt còn lại, để tham khảo. Mỗi bên ba lớp cánh vuốt về sau, nối liền thành một khối, giữa các lớp chỉ còn rãnh nông có đường cyan mảnh.", "The other locked version, kept for reference. Three layers of swept-back fins on each side, joined into one block, with only shallow grooves and a thin cyan line between the layers.", 3]].map(([file,label,name,vi,en,set],i)=>({n:i+1,file,label,name,desc:{vi,en},set}));
+const KEY="sociallobbycomputer-picks-v1";
+const FEEDBACK=true; /* true: each concept gets a feedback box (one note per person, all of a person's notes in notes/<id>) and a "Nhận xét" tab */
+let picks=new Set();
+try{picks=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...picks]))}catch(e){}};
+const pad=n=>O[n-1]?O[n-1].label:String(n);
+const $=id=>document.getElementById(id);
+let filter="all";
+/* Shared voting: one doc per person at votes/<their id> = {picks:[numbers]}.
+   Picks are a draft on this device (localStorage) until "Lưu lựa chọn" writes them;
+   after saving, the page opens the "Mọi người" tab that lists each person's saved picks. */
+let shared=false, confirmed=false, synced=false, myId=null, myRef=null, writing=false, canWrite=true;
+let saved=new Set(), tally=new Map(), voterIds=[], byVoter=new Map(), names={}, namesKey="", userApi=null, statusKind="";
+const count=n=>(tally.get(n)||[]).length;
+const who=id=>(names[id]&&names[id].name)||L("someone");
+const ranked=()=>O.filter(o=>count(o.n)>0).sort((a,b)=>count(b.n)-count(a.n)||a.n-b.n);
+const dirty=()=>picks.size!==saved.size||[...picks].some(n=>!saved.has(n));
+const canSave=()=>shared&&confirmed&&canWrite&&!!myRef;
+let notesBy=new Map(), myNotes={}, notesReady=false, notesErr=false, notesRef=null, notesCanWrite=true, fbWriting=false, fbFor=0;
+const drafts=new Map();
+const notesOf=n=>[...notesBy].filter(([,m])=>m[n]).map(([id,m])=>({id,t:m[n]})).sort((a,b)=>(a.id===myId?-1:b.id===myId?1:0)||who(a.id).localeCompare(who(b.id),"vi"));
+const noteCount=n=>{let k=0;notesBy.forEach(m=>{if(m[n])k++});return k};
+const totalNotes=()=>{let k=0;notesBy.forEach(m=>{k+=Object.keys(m).length});return k};
+const canNote=()=>FEEDBACK&&shared&&notesReady&&!notesErr&&notesCanWrite&&!!notesRef;
+
+const main=$("main");
+const FEATURE=3;let oldSet=1,arch=null;
+function build(){main.textContent="";
+arch=document.createElement("section");arch.className="archive";
+arch.innerHTML='<div class="arch-head"><h2></h2><p></p><div class="subtabs" role="group" id="subtabs"></div></div>';
+arch.querySelector("h2").textContent=L("archTitle");arch.querySelector("p").textContent=L("archNote");arch.querySelector(".subtabs").setAttribute("aria-label",L("subAria"));
+[...SETS].sort((a,b)=>(b.id===FEATURE)-(a.id===FEATURE)||a.id-b.id).forEach(s=>{
+  const sec=document.createElement("section");sec.className="set"+(s.id===FEATURE?" featured":" old");sec.dataset.set=s.id;
+  sec.innerHTML=`<div class="set-head"><span class="set-no">${s.id===FEATURE?L("featTag"):L("ROUND")+" "+s.id}</span><h2>${s.title[LANG]}</h2><p>${s.note[LANG]} ${O.filter(o=>o.set===s.id).length} ${L("imgs")}.</p></div><div class="grid"></div>`;
+  const grid=sec.querySelector(".grid");
+  O.filter(o=>o.set===s.id).forEach(o=>{
+    const c=document.createElement("article");c.className="card"+(o.file==="chot_A_sua_canh_day"?" final":"");c.dataset.n=o.n;
+    c.innerHTML=`<button class="shot" type="button" aria-label="${L("zoom")} ${pad(o.n)} ${o.name}"><img loading="lazy" src="img/${o.file}.jpg" alt="Option ${pad(o.n)}: ${o.name}. ${o.desc[LANG]}" width="1600" height="1200"><span class="num">${pad(o.n)}</span>${o.file==="chot_A_sua_canh_day"?'<span class="final-tag">'+L("finalTag")+'</span>':""}<span class="vt" hidden></span></button>
+    <div class="meta"><div><h3>${o.name}</h3><p>${o.desc[LANG]}</p></div><button class="pick" type="button" aria-pressed="false">${L("pick")}</button></div>`;
+    c.querySelector(".shot").addEventListener("click",()=>openLb(o.n));
+    c.querySelector(".pick").addEventListener("click",()=>toggle(o.n));
+    if(FEEDBACK){const f=document.createElement("button");f.className="fb-link";f.type="button";f.hidden=true;f.append(L("fb"));const k=document.createElement("span");k.className="n";f.append(k);f.addEventListener("click",()=>{openLb(o.n);if(canNote())setTimeout(()=>$("fbText").focus(),60)});c.querySelector(".meta").insertBefore(f,c.querySelector(".pick"))}
+    grid.appendChild(c);
+  });
+  (s.id===FEATURE?main:arch).appendChild(sec);
+});
+main.appendChild(arch);
+}
+build();
+function drawSub(){
+  const box=$("subtabs");if(!box)return;box.textContent="";box.hidden=filter!=="all";
+  SETS.filter(s=>s.id!==FEATURE).forEach(s=>{
+    const b=document.createElement("button");b.className="tab sm";b.type="button";b.setAttribute("aria-pressed",String(oldSet===s.id));
+    const n=document.createElement("span");n.className="n";n.textContent=O.filter(o=>o.set===s.id).length;
+    b.append(L("round")+" "+s.id,n);b.addEventListener("click",()=>{oldSet=s.id;render()});box.append(b);
+  });
+}
+
+const TABS=[["all",()=>L("all"),()=>O.length],["picked",()=>L("picked"),()=>picks.size],["top",()=>L("results"),()=>ranked().length],["people",()=>L("people"),()=>voterIds.length]];
+const LIST_VIEWS=["top","people","notes"];
+if(FEEDBACK)TABS.push(["notes",()=>L("fb"),()=>totalNotes()]);
+function go(id){
+  filter=id;render();
+  const el=[$("results"),$("people"),$("notesView"),main].find(e=>!e.hidden)||main;
+  const bar=document.querySelector(".bar");
+  window.scrollTo({top:Math.max(0,el.offsetTop-bar.offsetHeight-8)});
+}
+function drawTabs(){
+  const box=$("tabs");box.textContent="";
+  const list=TABS.filter(t=>!LIST_VIEWS.includes(t[0])||shared);
+  if(filter.startsWith("p:")){const id=filter.slice(2);list.push([filter,()=>L("of")+who(id),()=>(byVoter.get(id)||[]).length])}
+  list.forEach(([id,label,cnt])=>{
+    const b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("aria-pressed",String(filter===id));
+    const n=document.createElement("span");n.className="n";n.textContent=cnt();
+    b.append(label(),n);
+    b.addEventListener("click",()=>go(id));
+    box.appendChild(b);
+  });
+}
+function visible(){
+  if(filter==="top")return ranked();
+  if(filter==="notes")return O.filter(o=>noteCount(o.n)>0);
+  if(filter==="people")return O.filter(o=>count(o.n)>0);
+  if(filter.startsWith("p:")){const k=new Set(byVoter.get(filter.slice(2))||[]);return O.filter(o=>k.has(o.n))}
+  return O.filter(o=>filter==="all"?(o.set===FEATURE||o.set===oldSet):(filter==="picked"?picks.has(o.n):String(o.set)===filter));
+}
+function render(){
+  drawTabs();
+  const top=filter==="top",ppl=filter==="people",listView=top||ppl||filter==="notes";
+  const vis=new Set(visible().map(o=>o.n));
+  document.querySelectorAll(".card").forEach(c=>{
+    const n=+c.dataset.n,on=picks.has(n);
+    c.hidden=listView||!vis.has(n);c.classList.toggle("on",on);
+    const v=c.querySelector(".vt"),k=count(n);v.hidden=!(shared&&k);v.textContent=L("nv",k);
+    const p=c.querySelector(".pick");p.setAttribute("aria-pressed",String(on));p.textContent=on?L("picked"):L("pick");
+    if(FEEDBACK){const f=c.querySelector(".fb-link");f.hidden=!shared;const k=noteCount(n);f.querySelector(".n").textContent=k?"("+k+")":""}
+  });
+  document.querySelectorAll("section.set").forEach(s=>{s.hidden=!s.querySelector(".card:not([hidden])")});
+  drawSub();arch.hidden=!arch.querySelector("section.set:not([hidden])");
+  $("empty").style.display=(listView||vis.size)?"none":"block";
+  $("results").hidden=!top;if(top)drawResults();
+  $("people").hidden=!ppl;if(ppl)drawPeople();
+  $("notesView").hidden=filter!=="notes";if(filter==="notes")drawNotes();
+  $("howFb").hidden=!(FEEDBACK&&shared);
+  drawStatus();
+  $("count").textContent=picks.size;
+  $("copy").disabled=!picks.size;
+  const sv=$("save"),d=dirty();
+  sv.hidden=!(shared&&canWrite&&myRef);
+  sv.disabled=!canSave()||!d||writing;
+  sv.classList.toggle("dirty",canSave()&&d&&!writing);
+  sv.textContent=writing?L("saving"):(!d&&saved.size)?L("saved"):L("save");
+  const chips=$("chips");chips.innerHTML="";
+  [...picks].sort((a,b)=>a-b).forEach(n=>{
+    const o=O[n-1],b=document.createElement("button");b.className="chip";b.type="button";b.textContent=`${pad(n)} ${o.name}`;
+    b.title=L("seeThis");b.addEventListener("click",()=>openLb(n));chips.appendChild(b);
+  });
+  if(cur) syncLb();
+}
+function toggle(n){picks.has(n)?picks.delete(n):picks.add(n);save();render()}
+
+function drawStatus(){
+  const el=$("status");el.className="status";el.textContent="";
+  if(!statusKind)return;
+  const dot=document.createElement("span");dot.className="dot";const t=document.createElement("span");
+  el.append(dot,t);
+  const btn=(label,fn)=>{const b=document.createElement("button");b.className="ghost";b.type="button";b.textContent=label;b.addEventListener("click",fn);el.append(b)};
+  if(statusKind==="loading"){t.textContent=L("loading")}
+  else if(statusKind==="slow"){el.classList.add("warn");t.textContent=L("slow")}
+  else if(statusKind==="local"){t.textContent=L("local")}
+  else if(statusKind==="readonly"){el.classList.add("warn");t.textContent=L("readonly")}
+  else if(statusKind==="ok"){
+    if(dirty()){
+      el.classList.add("warn");
+      t.textContent=saved.size?L("dirtySaved"):L("dirtyNew");
+      if(saved.size)btn(L("revert"),()=>{picks=new Set(saved);save();render()});
+    }else if(saved.size){
+      el.classList.add("ok");t.textContent=L("okSaved",saved.size,voterIds.length);
+      if(filter!=="people")btn(L("seePeople"),()=>go("people"));
+    }else{
+      el.classList.add("ok");t.textContent=L("okEmpty",voterIds.length);
+    }
+  }
+}
+function drawResults(){
+  const box=$("resList");box.textContent="";
+  const r=ranked();
+  $("resHead").textContent=voterIds.length?L("resHead",voterIds.length,r.length):L("resNone");
+  $("copyRes").hidden=!r.length;
+  const max=r.length?count(r[0].n):1;
+  r.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="row"+(picks.has(o.n)?" mine":"");b.type="button";
+    b.innerHTML='<span class="rk"></span><img alt="" loading="lazy"><span class="rn"><b></b><i></i></span><span class="rb"><span></span></span><span class="rc"></span>';
+    b.querySelector(".rk").textContent=i+1;
+    b.querySelector("img").src="img/"+o.file+".jpg";
+    b.querySelector("b").textContent=pad(o.n)+" "+o.name;
+    b.querySelector("i").textContent=tally.get(o.n).map(who).join(", ");
+    b.querySelector(".rb span").style.width=Math.round(count(o.n)/max*100)+"%";
+    b.querySelector(".rc").textContent=L("nv",count(o.n));
+    b.addEventListener("click",()=>openLb(o.n));
+    box.appendChild(b);
+  });
+}
+function drawPeople(){
+  const box=$("pplList");box.textContent="";
+  const ids=voterIds.slice().sort((a,b)=>(a===myId?-1:b===myId?1:0)||who(a).localeCompare(who(b),"vi"));
+  $("pplHead").textContent=ids.length?L("pplHead",ids.length):L("pplNone");
+  ids.forEach(id=>{
+    const arr=(byVoter.get(id)||[]).slice().sort((a,b)=>a-b),me=id===myId;
+    const same=arr.filter(n=>picks.has(n)).length;
+    const card=document.createElement("article");card.className="person"+(me?" me":"");
+    const head=document.createElement("div");head.className="p-head";
+    const nm=document.createElement("b");nm.textContent=who(id)+(me?L("you"):"");
+    const info=document.createElement("span");info.textContent=L("nc",arr.length)+(!me&&picks.size?" · "+L("same")+" "+same:"");
+    const g=document.createElement("button");g.className="ghost";g.type="button";g.textContent=L("onGrid");g.addEventListener("click",()=>go("p:"+id));
+    head.append(nm,info,g);
+    const strip=document.createElement("div");strip.className="strip";
+    arr.forEach(n=>{
+      const o=O[n-1],t=document.createElement("button");t.type="button";t.className="th"+(!me&&picks.has(n)?" same":"");
+      t.title=pad(n)+" "+o.name;t.setAttribute("aria-label",L("view")+" "+pad(n)+" "+o.name);
+      const im=document.createElement("img");im.loading="lazy";im.alt="";im.src="img/"+o.file+".jpg";
+      const l=document.createElement("span");l.textContent=pad(n);
+      t.append(im,l);t.addEventListener("click",()=>openLb(n));strip.appendChild(t);
+    });
+    card.append(head,strip);box.appendChild(card);
+  });
+}
+async function saveShared(){
+  if(!canSave()||writing||!dirty())return;
+  writing=true;render();
+  const arr=[...picks].sort((a,b)=>a-b);
+  try{
+    if(arr.length)await myRef.set({picks:arr});else await myRef.delete();
+    saved=new Set(arr);writing=false;
+    if(arr.length){toast(L("savedToast",arr.length));go("people")}
+    else{toast(L("clearedToast"));render()}
+  }catch(e){
+    writing=false;
+    if(e&&e.code==="invalid_argument"){canWrite=false;statusKind="readonly"}
+    toast(L("saveFail"));render();
+  }
+}
+$("save").addEventListener("click",saveShared);
+function onVotes(snap){
+  const t=new Map(),ids=[],bv=new Map();let mine=null;
+  snap.docs.forEach(d=>{
+    const raw=d.data()&&d.data().picks;if(!Array.isArray(raw))return;
+    const ok=[...new Set(raw.filter(n=>Number.isInteger(n)&&n>=1&&n<=O.length))];
+    if(!ok.length)return;
+    ids.push(d.id);bv.set(d.id,ok);ok.forEach(n=>{if(!t.has(n))t.set(n,[]);t.get(n).push(d.id)});
+    if(d.id===myId)mine=ok;
+  });
+  tally=t;voterIds=ids;byVoter=bv;
+  if(!snap.metadata.fromCache){
+    confirmed=true;if(statusKind!=="readonly")statusKind="ok";
+    if(!writing)saved=new Set(mine||[]);
+    /* first answer from the server: an empty draft takes your saved picks; a draft you did not save stays and is flagged */
+    if(!synced){synced=true;if(mine&&!picks.size){picks=new Set(mine);save()}}
+  }
+  refreshNames();
+  render();
+}
+(async()=>{
+  if(!window.claude||typeof window.claude.use!=="function"){statusKind="local";setTimeout(render,0);return}
+  let db=null;
+  try{[db,userApi]=await Promise.all([window.claude.use("db"),window.claude.use("user")])}catch(e){}
+  if(!db){statusKind="local";setTimeout(render,0);return}
+  try{myId=userApi?await userApi.id():null}catch(e){}
+  shared=true;statusKind="loading";
+  if(myId){try{myRef=db.doc("votes/"+myId)}catch(e){myRef=null}}
+  if(!myRef){canWrite=false}
+  render();
+  const timer=setTimeout(()=>{if(!confirmed){statusKind="slow";render()}},10000);
+  db.collection("votes").onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);onVotes(snap);if(!myRef&&confirmed){statusKind="readonly";render()}},
+    err=>{clearTimeout(timer);statusKind=confirmed?"slow":"local";if(!confirmed)shared=false;if(!shared&&(LIST_VIEWS.includes(filter)||filter.startsWith("p:")))filter="all";render()});
+  if(FEEDBACK){
+    if(myId){try{notesRef=db.doc("notes/"+myId)}catch(e){notesRef=null}}
+    if(!notesRef)notesCanWrite=false;
+    db.collection("notes").onSnapshot(onNotes,err=>{notesErr=true;render()});
+  }
+})();
+
+/* names for everyone on screen: voters and note writers */
+function refreshNames(){
+  const ids=[...new Set([...voterIds,...notesBy.keys()])].sort(),key=ids.join(",");
+  if(userApi&&key!==namesKey){namesKey=key;if(ids.length)userApi.profiles(ids).then(ps=>{names=ps||{};render()})}
+}
+/* feedback: one note per person per concept; all of a person's notes live in notes/<their id> = {notes:{"<number>":"text"}} */
+function onNotes(snap){
+  const m=new Map();
+  snap.docs.forEach(d=>{
+    const raw=d.data()&&d.data().notes;if(!raw||typeof raw!=="object")return;
+    const ok={};
+    Object.keys(raw).forEach(k=>{const n=+k,t=raw[k];if(Number.isInteger(n)&&n>=1&&n<=O.length&&typeof t==="string"&&t.trim())ok[n]=t.trim().slice(0,1000)});
+    if(Object.keys(ok).length)m.set(d.id,ok);
+  });
+  notesBy=m;
+  if(!snap.metadata.fromCache){notesReady=true;notesErr=false;if(!fbWriting)myNotes={...(m.get(myId)||{})}}
+  refreshNames();render();
+}
+function noteEl({id,t}){
+  const d=document.createElement("div");d.className="fb-item"+(id===myId?" mine":"");
+  const b=document.createElement("b");b.textContent=who(id)+(id===myId?L("you"):"");
+  const p=document.createElement("p");p.textContent=t;d.append(b,p);return d;
+}
+function fbButtons(){
+  const mine=myNotes[cur]||"",v=$("fbText").value.trim();
+  const sb=$("fbSend");sb.textContent=fbWriting?L("fbSending"):mine?L("fbUpdate"):L("fbSend");
+  sb.disabled=fbWriting||!v||v===mine;
+  const db2=$("fbDel");db2.hidden=!mine;db2.disabled=fbWriting;
+}
+function syncFb(){
+  const show=FEEDBACK&&shared;
+  $("fb").hidden=!show;$("lbBody").classList.toggle("has-fb",show);
+  if(!show||!cur)return;
+  const list=notesOf(cur);
+  $("fbCount").textContent=list.length?"· "+list.length:"";
+  const box=$("fbList");box.textContent="";
+  if(!list.length){const p=document.createElement("p");p.className="fb-empty";p.textContent=notesErr?L("fbLoadErr"):notesReady?L("fbNone"):L("fbLoading");box.append(p)}
+  list.forEach(x=>box.append(noteEl(x)));
+  const ta=$("fbText");
+  if(fbFor!==cur){if(fbFor)drafts.set(fbFor,ta.value);fbFor=cur;ta.value=drafts.has(cur)?drafts.get(cur):(myNotes[cur]||"")}
+  const can=canNote();
+  $("fbForm").hidden=!can;
+  const nt=$("fbNote");nt.hidden=can||!notesReady||notesErr;
+  nt.textContent=L("fbReadonly");
+  fbButtons();
+}
+let fbMsgT;
+function fbMsg(t){const e=$("fbMsg");e.textContent=t;clearTimeout(fbMsgT);fbMsgT=setTimeout(()=>{e.textContent=""},4000)}
+async function sendNote(remove){
+  if(!canNote()||fbWriting||!cur)return;
+  const n=cur,t=remove?"":$("fbText").value.trim().slice(0,1000);
+  const next={...myNotes};if(t)next[n]=t;else delete next[n];
+  fbWriting=true;fbButtons();
+  try{
+    if(Object.keys(next).length)await notesRef.set({notes:next});else await notesRef.delete();
+    myNotes=next;drafts.delete(n);
+    fbMsg(t?L("fbSent"):L("fbDeleted"));
+  }catch(e){
+    if(e&&e.code==="invalid_argument")notesCanWrite=false;
+    fbMsg(L("fbFail"));
+  }
+  fbWriting=false;render();
+}
+$("fbText").addEventListener("input",()=>{if(cur)drafts.set(cur,$("fbText").value);fbButtons()});
+$("fbText").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();sendNote(false)}});
+$("fbSend").addEventListener("click",()=>sendNote(false));
+$("fbDel").addEventListener("click",()=>sendNote(true));
+function drawNotes(){
+  const box=$("ntList");box.textContent="";
+  const items=O.filter(o=>noteCount(o.n)>0),total=totalNotes();
+  $("ntHead").textContent=total?L("ntHead",total,items.length,notesBy.size):L("ntNone");
+  $("copyNotes").hidden=!total;
+  items.forEach(o=>{
+    const a=document.createElement("article");a.className="nt";
+    const t=document.createElement("button");t.type="button";t.className="th";t.setAttribute("aria-label",L("view")+" "+pad(o.n)+" "+o.name);
+    const im=document.createElement("img");im.loading="lazy";im.alt="";im.src="img/"+o.file+".jpg";
+    const l=document.createElement("span");l.textContent=pad(o.n);t.append(im,l);t.addEventListener("click",()=>openLb(o.n));
+    const body=document.createElement("div"),h=document.createElement("h3");h.textContent=pad(o.n)+" "+o.name;
+    const list=document.createElement("div");list.className="fb-list";notesOf(o.n).forEach(x=>list.append(noteEl(x)));
+    body.append(h,list);a.append(t,body);box.append(a);
+  });
+}
+$("copyNotes").addEventListener("click",async()=>{
+  const items=O.filter(o=>noteCount(o.n)>0);
+  const text=document.title+", "+L("fbLower")+" ("+totalNotes()+"):\n"+items.map(o=>pad(o.n)+" "+o.name+"\n"+notesOf(o.n).map(x=>"  - "+who(x.id)+": "+x.t.replace(/\s*\n\s*/g," / ")).join("\n")).join("\n");
+  try{await navigator.clipboard.writeText(text);toast(L("fbCopied"))}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+
+/* lightbox */
+const lb=$("lb");let cur=0;
+function syncLb(){
+  const o=O[cur-1],on=picks.has(cur);
+  $("lbNum").textContent=pad(o.n);$("lbName").textContent=o.name;$("lbSet").textContent=(o.file==="chot_A_sua_canh_day"?L("finalLb"):o.set===FEATURE?L("featLb"):L("round")+" "+o.set)+" · "+SETS[o.set-1].title[LANG]+(dirty()?" · "+L("unsaved"):"");
+  $("lbDesc").textContent=o.desc[LANG];
+  const vs=tally.get(cur)||[];$("lbVotes").textContent=shared&&vs.length?L("nv",vs.length)+": "+vs.map(who).join(", "):"";
+  const im=$("lbImg");if(!im.src.endsWith(o.file+".jpg")){im.src="img/"+o.file+".jpg";im.alt="Option "+pad(o.n)+": "+o.name}
+  const p=$("lbPick");p.setAttribute("aria-pressed",String(on));p.textContent=on?L("picked"):L("pick");
+  if(FEEDBACK)syncFb();
+}
+function openLb(n){cur=n;syncLb();if(!lb.open)lb.showModal()}
+function step(d){const list=visible().map(o=>o.n);if(!list.length)return;let i=list.indexOf(cur);if(i<0)i=0;cur=list[(i+d+list.length)%list.length];syncLb()}
+$("lbPrev").addEventListener("click",()=>step(-1));
+$("lbNext").addEventListener("click",()=>step(1));
+$("lbClose").addEventListener("click",()=>lb.close());
+$("lbPick").addEventListener("click",()=>toggle(cur));
+lb.addEventListener("close",()=>{if(FEEDBACK&&fbFor)drafts.set(fbFor,$("fbText").value);fbFor=0;cur=0});
+lb.addEventListener("click",e=>{if(e.target===lb||e.target.classList.contains("lb-stage"))lb.close()});
+document.addEventListener("keydown",e=>{
+  if(!lb.open)return;
+  const tg=document.activeElement&&document.activeElement.tagName;if(tg==="TEXTAREA"||tg==="INPUT")return;
+  if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}
+  else if(e.key==="ArrowRight"){e.preventDefault();step(1)}
+  else if(e.key===" "&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();toggle(cur)}
+});
+
+/* copy */
+function listText(){
+  const rows=[...picks].sort((a,b)=>a-b).map(n=>`${pad(n)} ${O[n-1].name} (${L("round").toLowerCase()} ${O[n-1].set})`);
+  return `${L("myList")} (${rows.length}):\n`+rows.join("\n");
+}
+let tt;function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+$("copy").addEventListener("click",async()=>{
+  const text=listText();
+  try{await navigator.clipboard.writeText(text);toast(L("copied",picks.size))}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+$("copyRes").addEventListener("click",async()=>{
+  const text=L("resTitle",voterIds.length)+":\n"+ranked().map((o,i)=>(i+1)+". "+pad(o.n)+" "+o.name+": "+L("nv",count(o.n))+" ("+tally.get(o.n).map(who).join(", ")+")").join("\n");
+  try{await navigator.clipboard.writeText(text);toast(L("resCopied"))}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+$("copyClose").addEventListener("click",()=>$("copyDlg").close());
+$("clear").addEventListener("click",()=>{if(!picks.size)return;const old=[...picks];picks.clear();save();render();
+  const t=$("toast");t.textContent=L("clearedAll")+" ";const u=document.createElement("button");u.className="ghost";u.type="button";u.textContent=L("undo");u.style.cssText="color:#1b1d21;border-color:#1b1d21;padding:2px 8px";
+  u.addEventListener("click",()=>{picks=new Set(old);save();render();t.hidden=true});t.appendChild(u);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)});
+
+function setLang(l){
+  LANG=l;try{localStorage.setItem(LANG_KEY,l)}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll("[data-en]").forEach(e=>{if(!e.hasAttribute("data-vi"))e.setAttribute("data-vi",e.innerHTML);e.innerHTML=e.getAttribute("data-"+l)});
+  ["aria-label","placeholder"].forEach(a=>document.querySelectorAll("[data-en-"+a+"]").forEach(e=>{if(!e.hasAttribute("data-vi-"+a))e.setAttribute("data-vi-"+a,e.getAttribute(a));e.setAttribute(a,e.getAttribute("data-"+l+"-"+a))}));
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===l)));
+  build();render();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+setLang(LANG);
+</script>
+</body>
+</html>

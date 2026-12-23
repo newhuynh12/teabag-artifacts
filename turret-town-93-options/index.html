@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turret Town 93 Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* One visual world, chosen to sit behind the art: charcoal core, off-white shell, orange accent, cyan glow.
+     Layout: sticky filter + pick bar on top, three sections of a dense image grid, lightbox for close reading. */
+  color-scheme: dark;
+  --core:#1b1d21;      /* page */
+  --plate:#25282e;     /* cards, bar */
+  --seam:#3a3e46;      /* borders */
+  --shell:#ecebe6;     /* main text */
+  --dust:#a3a7ae;      /* secondary text */
+  --accent:#ff8a2a;    /* picks, active */
+  --glow:#6fe3f2;      /* focus, state hints */
+  --display:"Chakra Petch","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--core);color:var(--shell);font-family:var(--body);font-size:15px;line-height:1.55}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 20px}
+
+header.top{padding:36px 0 20px}
+.eyebrow{font-family:var(--display);font-weight:600;letter-spacing:.12em;font-size:12px;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+.lede{max-width:65ch;color:var(--dust);margin:0}
+.how{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;padding:0;list-style:none;color:var(--dust);font-size:13.5px}
+.how b{color:var(--shell);font-weight:600}
+
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--core) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--seam)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{background:transparent;border:1px solid var(--seam);border-radius:4px;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--dust)}
+.tab:hover{color:var(--shell);border-color:var(--dust)}
+.tab[aria-pressed="true"]{background:var(--shell);color:var(--core);border-color:var(--shell)}
+.tab .n{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+.spacer{flex:1 1 20px}
+.picked{font-size:13.5px;color:var(--dust);font-variant-numeric:tabular-nums}
+.picked b{color:var(--accent);font-family:var(--display);font-size:17px}
+.act{background:var(--accent);color:#1b1d21;border:0;border-radius:4px;padding:7px 14px;font-weight:600;font-size:13.5px}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--seam);border-radius:4px;padding:6px 12px;font-size:13.5px;color:var(--dust)}
+.ghost:hover{color:var(--shell);border-color:var(--dust)}
+.chips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.chip{font-family:var(--display);font-size:12.5px;font-weight:600;background:var(--plate);border:1px solid var(--accent);color:var(--shell);border-radius:3px;padding:2px 8px}
+.chip:hover{background:var(--accent);color:var(--core)}
+
+section.set{padding:34px 0 8px}
+.set-head{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:baseline;margin-bottom:16px}
+.set-no{font-family:var(--display);font-weight:700;font-size:15px;color:var(--core);background:var(--shell);padding:2px 10px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.set h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0;text-wrap:balance}
+.set p{grid-column:2;margin:0;color:var(--dust);max-width:70ch;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.empty{color:var(--dust);padding:40px 0;text-align:center;display:none}
+
+.card{background:var(--plate);border:1px solid var(--seam);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.shot{position:relative;padding:0;border:0;background:#8a8a8a;aspect-ratio:4/3;width:100%;display:block}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot:hover img{filter:brightness(1.06)}
+.num{position:absolute;left:0;top:0;font-family:var(--display);font-weight:700;font-size:15px;background:var(--core);color:var(--shell);padding:3px 10px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);font-variant-numeric:tabular-nums}
+.card.on .num{background:var(--accent);color:var(--core)}
+.meta{display:flex;flex-direction:column;gap:10px;justify-content:space-between;flex:1;padding:10px 12px 12px}
+.meta h3{font-family:var(--display);font-weight:600;font-size:15.5px;margin:0;line-height:1.25}
+.meta p{margin:3px 0 0;color:var(--dust);font-size:12.8px;line-height:1.4}
+.vt{position:absolute;right:8px;bottom:8px;font-family:var(--display);font-weight:700;font-size:13px;background:var(--core);color:var(--glow);border:1px solid var(--glow);border-radius:3px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.status{flex-basis:100%;font-size:12.8px;color:var(--dust);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status:empty{display:none}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--dust);flex:none}
+.status.ok .dot{background:var(--glow)}
+.status.warn .dot{background:var(--accent)}
+#results{padding:34px 0 8px}
+#results h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px}
+#results .sub{color:var(--dust);font-size:14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:34px 96px minmax(0,1.2fr) minmax(60px,1fr) 70px;gap:12px;align-items:center;text-align:left;background:var(--plate);border:1px solid var(--seam);border-radius:6px;padding:8px 12px 8px 8px;min-width:0}
+.row:hover{border-color:var(--dust)}
+.row .rk{font-family:var(--display);font-weight:700;color:var(--dust);text-align:center;font-variant-numeric:tabular-nums}
+.row img{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:#8a8a8a}
+.row .rn{min-width:0}
+.row .rn b{font-family:var(--display);font-weight:600;font-size:15.5px;display:block}
+.row .rn i{font-style:normal;color:var(--dust);font-size:12.8px;display:block;overflow-wrap:anywhere}
+.row .rb{height:10px;background:var(--core);border-radius:2px;overflow:hidden}
+.row .rb span{display:block;height:100%;background:var(--glow)}
+.row .rc{font-family:var(--display);font-weight:700;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.mine{border-color:var(--accent)}
+@media (max-width:620px){.row{grid-template-columns:28px 72px minmax(0,1fr) 56px}.row .rb{display:none}.row img{width:72px}}
+.pick{flex:none;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:5px;padding:9px 14px;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);white-space:nowrap;transition:background .12s,color .12s,transform .08s}
+.pick::before{content:"+ ";font-weight:700}
+.pick:hover{background:var(--accent);color:var(--core)}
+.pick:active{transform:scale(.98)}
+.pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--core);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.pick[aria-pressed="true"]::before{content:"✓ "}
+.card .pick{width:100%}
+@media (prefers-reduced-motion:reduce){.pick{transition:none}}
+
+footer{padding:36px 0 60px;color:var(--dust);font-size:13px}
+footer p{max-width:70ch;margin:0}
+
+dialog{border:0;padding:0;background:transparent;color:var(--shell);max-width:none;max-height:none;width:100%;height:100%}
+dialog::backdrop{background:rgba(12,13,15,.92)}
+.lb{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:14px 16px 16px}
+.lb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lb-top .num2{font-family:var(--display);font-weight:700;font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.lb-top h3{font-family:var(--display);font-weight:600;font-size:20px;margin:0}
+.lb-top small{color:var(--dust);font-size:13px}
+.lb-stage{min-height:0;display:flex;align-items:center;justify-content:center}
+.lb-stage img{max-height:100%;max-width:100%;object-fit:contain;border-radius:4px}
+.lb-bot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.lb-bot p{flex-basis:100%;text-align:center;margin:0 auto;color:var(--dust);font-size:13.5px;max-width:80ch}
+.nav{border:1px solid var(--seam);background:var(--plate);border-radius:4px;padding:8px 16px;font-weight:600}
+.nav:hover{border-color:var(--dust)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--shell);color:var(--core);padding:9px 16px;border-radius:4px;font-weight:600;font-size:13.5px;z-index:20;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.copybox{width:min(720px,100%);margin:0 auto}
+.copybox textarea{width:100%;min-height:140px;background:var(--plate);color:var(--shell);border:1px solid var(--seam);border-radius:4px;padding:10px;font:13px/1.5 ui-monospace,Menlo,monospace}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .set-head{grid-template-columns:1fr}.set p{grid-column:1}
+  .set-no{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">Teabag · TBG-1278 · Concept 2D</div>
+  <h1>Turret Town: capsule và turret, 93 hình để chọn hướng</h1>
+  <p class="lede">Capsule ngủ rải khắp bản đồ, khi vòng bo tới thì mở ra thành turret tự động. Dưới đây là toàn bộ ý tưởng hình dáng đã làm, chia sáu đợt. Mỗi hình vẽ cùng một prop ở ba trạng thái: trái là capsule đóng, giữa là đang mở với đèn đỏ cảnh báo, phải là turret hoạt động.</p>
+  <ul class="how">
+    <li><b>Bấm vào hình</b> để phóng to, dùng phím ← → để chuyển</li>
+    <li><b>Bấm “Chọn”</b> để đánh dấu option bạn thích</li>
+  </ul>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="tabs" role="group" aria-label="Lọc theo đợt" id="tabs"></div>
+  <span class="spacer"></span>
+  <span class="picked">Đã chọn <b id="count">0</b></span>
+  <button class="act" id="copy" type="button" disabled>Sao chép danh sách</button>
+  <button class="ghost" id="clear" type="button">Bỏ chọn hết</button>
+  <div class="chips" id="chips" aria-label="Các option đã chọn"></div>
+  <div class="status" id="status" role="status"></div>
+</div></div>
+
+<section class="wrap" id="results" hidden>
+  <h2>Kết quả bình chọn chung</h2>
+  <p class="sub"><span id="resHead"></span><button class="ghost" id="copyRes" type="button">Sao chép kết quả</button></p>
+  <div class="rows" id="resList"></div>
+</section>
+<main class="wrap" id="main"></main>
+<p class="empty wrap" id="empty">Bạn chưa chọn option nào. Bấm “Chọn” dưới hình để thêm vào danh sách.</p>
+
+<footer><div class="wrap">
+  <p>Hình được tạo bằng AI tạo sinh để khám phá hình khối, chưa phải thiết kế cuối. Tên, hình khối và màu là đề xuất, chưa có phương án nào được duyệt. Chưa có bóng nhân vật để so tỉ lệ. Khi bình chọn chung đang bật, các option bạn chọn được lưu kèm tên bạn và mọi người mở trang này đều thấy. Nếu bạn chỉ có quyền xem, lựa chọn chỉ lưu trên trình duyệt này.</p>
+</div></footer>
+
+<dialog id="lb" aria-label="Xem hình lớn">
+  <div class="lb">
+    <div class="lb-top">
+      <span class="num2" id="lbNum"></span><h3 id="lbName"></h3><small id="lbSet"></small>
+      <span class="spacer"></span>
+      <button class="pick" id="lbPick" type="button" aria-pressed="false">Chọn</button>
+      <button class="ghost" id="lbClose" type="button">Đóng</button>
+    </div>
+    <div class="lb-stage"><img id="lbImg" alt=""></div>
+    <div class="lb-bot">
+      <button class="nav" id="lbPrev" type="button">← Trước</button>
+      <button class="nav" id="lbNext" type="button">Sau →</button>
+      <p id="lbDesc"></p>
+      <p id="lbVotes" style="color:var(--glow)"></p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="copyDlg" aria-label="Danh sách đã chọn">
+  <div class="lb" style="grid-template-rows:1fr">
+    <div class="copybox" style="align-self:center">
+      <p>Không sao chép tự động được. Hãy chọn toàn bộ nội dung dưới đây và sao chép bằng tay.</p>
+      <textarea id="copyText" readonly></textarea>
+      <p><button class="ghost" id="copyClose" type="button">Đóng</button></p>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const SETS = [{"id": 1, "title": "Ba hướng đầu tiên", "note": "Ba phương án đầu, làm theo ticket và phong cách prop của Teabag. Nhiều chi tiết nhất trong cả bộ."}, {"id": 2, "title": "20 hướng khác nhau", "note": "Mỗi hình một dáng capsule và một cách mở riêng, không lặp lại ba hướng đầu."}, {"id": 3, "title": "10 hướng bổ sung", "note": "Thêm các dáng chưa có ở hai đợt trước."}, {"id": 4, "title": "20 hướng tối giản", "note": "Mỗi cái chỉ gồm 3 đến 5 khối cơ bản và một chuyển động duy nhất, để dễ dựng 3D và làm animation."}, {"id": 5, "title": "20 hướng lai, tối giản", "note": "Mỗi cái ghép hai ý của các đợt trước, vẫn chỉ một chuyển động."}, {"id": 6, "title": "20 hướng lai, thêm chi tiết máy móc", "note": "Cùng 20 thiết kế của đợt 5, thêm đường chỉ, ốc vít, bản lề và vết mòn sơn trên bề mặt."}];
+const O = [["A_petal_pod", "A", "Petal Pod", "Vỏ nhiều cánh mở xòe ra như hoa, turret trồi lên ở giữa.", 1], ["B_drop_sleeve_silo", "B", "Drop Sleeve Silo", "Trụ silo có lớp vỏ ngoài tụt xuống, lộ turret bên trong.", 1], ["C_split_bunker_crate", "C", "Split Bunker Crate", "Thùng lô cốt tách đôi sang hai bên, turret nâng lên từ giữa.", 1], ["01_egg_hatch", "01", "Egg Hatch", "Capsule hình trứng, nắp trên bật mở.", 2], ["02_roll_drum", "02", "Roll Drum", "Trống tròn nằm, vỏ cuộn mở quanh trục.", 2], ["03_pyramid_star", "03", "Pyramid Star", "Kim tự tháp, bốn mặt đổ ra thành hình sao.", 2], ["04_mushroom_cap", "04", "Mushroom Cap", "Trụ thấp, mũ nấm nâng lên lộ turret bên dưới.", 2], ["05_scissor_hydrant", "05", "Scissor Hydrant", "Dáng trụ cứu hỏa, giàn chữ X nâng đầu súng.", 2], ["06_iris_eyeball", "06", "Iris Eyeball", "Quả cầu có màng chắn mở như con ngươi.", 2], ["07_locker_boom", "07", "Locker Boom", "Tủ đứng, cửa mở và một cần vươn ra mang súng.", 2], ["08_lift_plinth", "08", "Lift Plinth", "Bệ vuông, phần trên nâng thẳng lên.", 2], ["09_accordion_lantern", "09", "Accordion Lantern", "Dáng đèn lồng, thân xếp nếp kéo giãn lên.", 2], ["10_tripod_stand_up", "10", "Tripod Stand-Up", "Khối gọn đứng dậy trên ba chân.", 2], ["11_clam_jaw", "11", "Clam Jaw", "Vỏ sò há miệng, súng nằm trong.", 2], ["12_shutter_cube", "12", "Shutter Cube", "Khối vuông có cửa chớp kéo lên.", 2], ["13_twist_bollard", "13", "Twist Bollard", "Trụ tròn có đường nối răng cưa, nửa trên xoay rồi nâng lên.", 2], ["14_fan_shield_post", "14", "Fan Shield Post", "Cột có các tấm khiên xòe ra như quạt.", 2], ["15_periscope_barrel", "15", "Periscope Barrel", "Thùng phuy, đầu súng trồi lên như kính tiềm vọng.", 2], ["16_hood_wedge", "16", "Hood Wedge", "Khối nêm, mui lật lên như nắp ca-pô.", 2], ["17_drawer_block", "17", "Drawer Block", "Khối hộp, súng trượt ra như ngăn kéo.", 2], ["18_totem_stack", "18", "Totem Stack", "Các khối chồng như cột totem, từng tầng xoay.", 2], ["19_gimbal_yoke", "19", "Gimbal Yoke", "Đầu súng treo trong ngàm chữ U, lật lên khi thức.", 2], ["20_flip_barricade", "20", "Flip Barricade", "Rào chắn thấp lật lên thành khiên có súng.", 2], ["21_hanging_lamp", "21", "Hanging Lamp", "Dáng đèn treo, đầu súng thả xuống.", 3], ["22_screw_riser", "22", "Screw Riser", "Trụ ren xoắn, vặn mình đi lên.", 3], ["23_hub_wheel", "23", "Hub Wheel", "Bánh xe đứng, súng nằm ở trục.", 3], ["24_diamond_crown", "24", "Diamond Crown", "Khối kim cương, phần đỉnh mở thành vương miện.", 3], ["25_visor_dome", "25", "Visor Dome", "Vòm tròn có kính che trượt mở.", 3], ["26_gullwing_tent", "26", "Gullwing Tent", "Dáng lều, hai mái mở lên như cánh chim.", 3], ["27_vent_cowl", "27", "Vent Cowl", "Chụp ống thông gió xoay, miệng là nòng súng.", 3], ["28_book_wall", "28", "Book Wall", "Bức tường mở ra như quyển sách.", 3], ["29_armadillo_roll", "29", "Armadillo Roll", "Vỏ nhiều đốt cuộn tròn rồi duỗi ra.", 3], ["30_flip_top_cone", "30", "Flip Top Cone", "Nón giao thông to, chóp lật ra.", 3], ["31_toaster_pop", "31", "Toaster Pop", "Hộp như lò nướng bánh, tấm súng bật thẳng lên khỏi khe.", 4], ["32_ring_collar_post", "32", "Ring Collar Post", "Trụ tròn có vòng cam ở chân, vòng trượt lên đỉnh trụ.", 4], ["33_groove_gun_block", "33", "Groove Gun Block", "Khối hộp có nòng nằm trong rãnh, nòng bật lên quanh một bản lề.", 4], ["34_drawbridge_box", "34", "Drawbridge Box", "Khối lập phương kín, mặt trước đổ xuống như cầu rút.", 4], ["35_lying_pill_cannon", "35", "Lying Pill Cannon", "Viên thuốc nằm ngang, một đầu trượt ra thành nòng.", 4], ["36_ball_socket_cube", "36", "Ball Socket Cube", "Khối vuông có quả cầu chìm, quả cầu nhô lên.", 4], ["37_stack_up_cubes", "37", "Stack-Up Cubes", "Một khối vuông, các khối lồng nhau trồi lên.", 4], ["38_shutter_slot_bunker", "38", "Shutter Slot Bunker", "Khối hình thang, tấm che trượt lên.", 4], ["39_roof_gun_house", "39", "Roof Gun House", "Ngôi nhà nhỏ, mái nâng lên và xoay.", 4], ["40_diagonal_slide_block", "40", "Diagonal Slide Block", "Khối cắt chéo hai màu, nửa trên trượt theo mặt chéo.", 4], ["41_helmet_visor_ball", "41", "Helmet Visor Ball", "Quả cầu trên trụ, kính che lật lên.", 4], ["42_twin_post_elevator", "42", "Twin Post Elevator", "Hai cột, khối súng trượt lên ở giữa.", 4], ["43_gate_arm_post", "43", "Gate Arm Post", "Trụ có thanh gập dọc thân, thanh vung lên ngang như barie.", 4], ["44_tumble_cube", "44", "Tumble Cube", "Khối vuông trên bệ, nghiêng 45 độ.", 4], ["45_about_face_head", "45", "About-Face Head", "Thân và đầu mặt trơn, đầu xoay 180 độ.", 4], ["46_can_door", "46", "Can Door", "Lon tròn đứng, một cánh cửa cong mở ra.", 4], ["47_elbow_pillar", "47", "Elbow Pillar", "Cột vuông thẳng, nửa trên gập 90 độ về trước.", 4], ["48_revolving_niche", "48", "Revolving Niche", "Trụ lục giác, vỏ ngoài xoay quanh trục.", 4], ["49_tilt_table_shield", "49", "Tilt Table Shield", "Bàn vuông một chân, mặt bàn lật đứng thành khiên.", 4], ["50_arch_swing", "50", "Arch Swing", "Cổng vòm vuông, khối súng thả xuống như con lắc.", 4], ["51_elbow_bollard", "51", "Elbow Bollard", "47 + 13. Nửa trên trụ tròn gập 90 độ thành nòng.", 5], ["52_revolving_dome", "52", "Revolving Dome", "48 + 25. Vỏ vòm xoay, lộ cửa có súng.", 5], ["53_about_face_pillar", "53", "About-Face Pillar", "45 + 47. Khối đầu trên cột xoay 180 độ.", 5], ["54_visor_pill", "54", "Visor Pill", "41 + 35. Kính che trượt lên đỉnh viên thuốc.", 5], ["55_diagonal_bollard", "55", "Diagonal Bollard", "40 + 13. Nửa trên trụ dịch theo mặt cắt chéo.", 5], ["56_shutter_can", "56", "Shutter Can", "38 + 46. Tấm che cong trượt lên.", 5], ["57_lid_roof_house", "57", "Lid Roof House", "39 + 34. Mái nhà lật ra sau như nắp hộp.", 5], ["58_tumble_pill", "58", "Tumble Pill", "44 + 35. Viên thuốc đứng ngả 90 độ thành pháo.", 5], ["59_eye_arch", "59", "Eye Arch", "36 + 50. Quả cầu giữa cổng lăn nửa vòng.", 5], ["60_slot_elevator_column", "60", "Slot Elevator Column", "42 + 48. Khối súng trượt lên trong rãnh cột.", 5], ["61_drawbridge_pillar", "61", "Drawbridge Pillar", "34 + 47. Tấm trước đổ xuống thành kệ.", 5], ["62_twist_stack", "62", "Twist Stack", "37 + 13. Khối trên xoay trên khối dưới.", 5], ["63_collar_drop_dome", "63", "Collar Drop Dome", "32 + 25. Vòng cổ tụt xuống chân trụ.", 5], ["64_jaw_block", "64", "Jaw Block", "11 + 40. Nửa trên há ra như hàm.", 5], ["65_rising_gate_wall", "65", "Rising Gate Wall", "28 + 38. Đoạn giữa tường trồi lên thành tháp.", 5], ["66_hatch_wedge", "66", "Hatch Wedge", "16 + 34. Tấm mặt dốc nâng lên như cốp xe.", 5], ["67_sleeve_drop_pillar", "67", "Sleeve Drop Pillar", "B + 47. Lõi súng lộ ra giữa vỏ và nắp.", 5], ["68_cradle_ball", "68", "Cradle Ball", "45 + 36. Quả cầu trong giá lăn nửa vòng.", 5], ["69_corner_door_cube", "69", "Corner Door Cube", "46 + 34. Cửa chữ L ở góc khối mở ra.", 5], ["70_sliding_hat_block", "70", "Sliding Hat Block", "31 + 35. Tấm nắp trượt ngang ra trước.", 5], ["51_elbow_bollard_detail", "51D", "Elbow Bollard", "47 + 13. Nửa trên trụ tròn gập 90 độ thành nòng. Bản thêm chi tiết bề mặt.", 6], ["52_revolving_dome_detail", "52D", "Revolving Dome", "48 + 25. Vỏ vòm xoay, lộ cửa có súng. Bản thêm chi tiết bề mặt.", 6], ["53_about_face_pillar_detail", "53D", "About-Face Pillar", "45 + 47. Khối đầu trên cột xoay 180 độ. Bản thêm chi tiết bề mặt.", 6], ["54_visor_pill_detail", "54D", "Visor Pill", "41 + 35. Kính che trượt lên đỉnh viên thuốc. Bản thêm chi tiết bề mặt.", 6], ["55_diagonal_bollard_detail", "55D", "Diagonal Bollard", "40 + 13. Nửa trên trụ dịch theo mặt cắt chéo. Bản thêm chi tiết bề mặt.", 6], ["56_shutter_can_detail", "56D", "Shutter Can", "38 + 46. Tấm che cong trượt lên. Bản thêm chi tiết bề mặt.", 6], ["57_lid_roof_house_detail", "57D", "Lid Roof House", "39 + 34. Mái nhà lật ra sau như nắp hộp. Bản thêm chi tiết bề mặt.", 6], ["58_tumble_pill_detail", "58D", "Tumble Pill", "44 + 35. Viên thuốc đứng ngả 90 độ thành pháo. Bản thêm chi tiết bề mặt.", 6], ["59_eye_arch_detail", "59D", "Eye Arch", "36 + 50. Quả cầu giữa cổng lăn nửa vòng. Bản thêm chi tiết bề mặt.", 6], ["60_slot_elevator_column_detail", "60D", "Slot Elevator Column", "42 + 48. Khối súng trượt lên trong rãnh cột. Bản thêm chi tiết bề mặt.", 6], ["61_drawbridge_pillar_detail", "61D", "Drawbridge Pillar", "34 + 47. Tấm trước đổ xuống thành kệ. Bản thêm chi tiết bề mặt.", 6], ["62_twist_stack_detail", "62D", "Twist Stack", "37 + 13. Khối trên xoay trên khối dưới. Bản thêm chi tiết bề mặt.", 6], ["63_collar_drop_dome_detail", "63D", "Collar Drop Dome", "32 + 25. Vòng cổ tụt xuống chân trụ. Bản thêm chi tiết bề mặt.", 6], ["64_jaw_block_detail", "64D", "Jaw Block", "11 + 40. Nửa trên há ra như hàm. Bản thêm chi tiết bề mặt.", 6], ["65_rising_gate_wall_detail", "65D", "Rising Gate Wall", "28 + 38. Đoạn giữa tường trồi lên thành tháp. Bản thêm chi tiết bề mặt.", 6], ["66_hatch_wedge_detail", "66D", "Hatch Wedge", "16 + 34. Tấm mặt dốc nâng lên như cốp xe. Bản thêm chi tiết bề mặt.", 6], ["67_sleeve_drop_pillar_detail", "67D", "Sleeve Drop Pillar", "B + 47. Lõi súng lộ ra giữa vỏ và nắp. Bản thêm chi tiết bề mặt.", 6], ["68_cradle_ball_detail", "68D", "Cradle Ball", "45 + 36. Quả cầu trong giá lăn nửa vòng. Bản thêm chi tiết bề mặt.", 6], ["69_corner_door_cube_detail", "69D", "Corner Door Cube", "46 + 34. Cửa chữ L ở góc khối mở ra. Bản thêm chi tiết bề mặt.", 6], ["70_sliding_hat_block_detail", "70D", "Sliding Hat Block", "31 + 35. Tấm nắp trượt ngang ra trước. Bản thêm chi tiết bề mặt.", 6]].map(([file,label,name,desc,set],i)=>({n:i+1,file,label,name,desc,set}));
+const KEY="turrettown-picks-v1";
+let picks=new Set();
+try{picks=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...picks]))}catch(e){}};
+const pad=n=>O[n-1]?O[n-1].label:String(n);
+const $=id=>document.getElementById(id);
+let filter="all";
+/* shared voting state: one doc per person at votes/<their id> = {picks:[numbers]} */
+let shared=false, confirmed=false, myId=null, myRef=null, mySent=false, writing=false, want=false, canWrite=true;
+let tally=new Map(), voterIds=[], names={}, namesKey="", userApi=null, statusKind="";
+const count=n=>(tally.get(n)||[]).length;
+const who=id=>(names[id]&&names[id].name)||"Ai đó";
+const ranked=()=>O.filter(o=>count(o.n)>0).sort((a,b)=>count(b.n)-count(a.n)||a.n-b.n);
+
+const main=$("main");
+SETS.forEach(s=>{
+  const sec=document.createElement("section");sec.className="set";sec.dataset.set=s.id;
+  sec.innerHTML=`<div class="set-head"><span class="set-no">ĐỢT ${s.id}</span><h2>${s.title}</h2><p>${s.note} ${O.filter(o=>o.set===s.id).length} hình.</p></div><div class="grid"></div>`;
+  const grid=sec.querySelector(".grid");
+  O.filter(o=>o.set===s.id).forEach(o=>{
+    const c=document.createElement("article");c.className="card";c.dataset.n=o.n;
+    c.innerHTML=`<button class="shot" type="button" aria-label="Phóng to option ${pad(o.n)} ${o.name}"><img loading="lazy" src="img/${o.file}.jpg" alt="Option ${pad(o.n)}: ${o.name}. ${o.desc}" width="1600" height="1200"><span class="num">${pad(o.n)}</span><span class="vt" hidden></span></button>
+    <div class="meta"><div><h3>${o.name}</h3><p>${o.desc}</p></div><button class="pick" type="button" aria-pressed="false">Chọn</button></div>`;
+    c.querySelector(".shot").addEventListener("click",()=>openLb(o.n));
+    c.querySelector(".pick").addEventListener("click",()=>toggle(o.n));
+    grid.appendChild(c);
+  });
+  main.appendChild(sec);
+});
+
+const TABS=[["all","Tất cả",()=>O.length],...SETS.map(s=>[String(s.id),"Đợt "+s.id,()=>O.filter(o=>o.set===s.id).length]),["picked","Đã chọn",()=>picks.size],["top","Kết quả",()=>voterIds.length]];
+function drawTabs(){
+  $("tabs").innerHTML="";
+  TABS.filter(t=>t[0]!=="top"||shared).forEach(([id,label,count])=>{
+    const b=document.createElement("button");b.className="tab";b.type="button";b.setAttribute("aria-pressed",String(filter===id));
+    b.innerHTML=`${label}<span class="n">${count()}</span>`;
+    b.addEventListener("click",()=>{filter=id;render();window.scrollTo({top:main.offsetTop-70})});
+    $("tabs").appendChild(b);
+  });
+}
+function visible(){if(filter==="top")return ranked();return O.filter(o=>filter==="all"||(filter==="picked"?picks.has(o.n):String(o.set)===filter))}
+function render(){
+  drawTabs();
+  const top=filter==="top";
+  const vis=new Set(visible().map(o=>o.n));
+  document.querySelectorAll(".card").forEach(c=>{
+    const n=+c.dataset.n,on=picks.has(n);
+    c.hidden=top||!vis.has(n);c.classList.toggle("on",on);
+    const v=c.querySelector(".vt"),k=count(n);v.hidden=!(shared&&k);v.textContent=k+" phiếu";
+    const p=c.querySelector(".pick");p.setAttribute("aria-pressed",String(on));p.textContent=on?"Đã chọn":"Chọn";
+  });
+  document.querySelectorAll("section.set").forEach(s=>{s.hidden=!s.querySelector(".card:not([hidden])")});
+  $("empty").style.display=(top||vis.size)?"none":"block";
+  $("results").hidden=!top;if(top)drawResults();
+  drawStatus();
+  $("count").textContent=picks.size;
+  $("copy").disabled=!picks.size;
+  const chips=$("chips");chips.innerHTML="";
+  [...picks].sort((a,b)=>a-b).forEach(n=>{
+    const o=O[n-1],b=document.createElement("button");b.className="chip";b.type="button";b.textContent=`${pad(n)} ${o.name}`;
+    b.title="Xem hình này";b.addEventListener("click",()=>openLb(n));chips.appendChild(b);
+  });
+  if(cur) syncLb();
+}
+function toggle(n){picks.has(n)?picks.delete(n):picks.add(n);save();render();push()}
+
+function drawStatus(){
+  const el=$("status");el.className="status";el.textContent="";
+  if(!statusKind)return;
+  const dot=document.createElement("span");dot.className="dot";const t=document.createElement("span");
+  el.append(dot,t);
+  if(statusKind==="loading"){t.textContent="Đang tải bảng bình chọn chung…"}
+  else if(statusKind==="slow"){el.classList.add("warn");t.textContent="Chưa kết nối được bảng bình chọn chung. Số phiếu có thể chưa cập nhật."}
+  else if(statusKind==="local"){t.textContent="Lựa chọn của bạn chỉ lưu trên trình duyệt này."}
+  else if(statusKind==="readonly"){el.classList.add("warn");t.textContent="Bạn xem được kết quả chung nhưng chưa có quyền bỏ phiếu (cần quyền Contributor trở lên). Lựa chọn của bạn chỉ lưu trên máy này."}
+  else if(statusKind==="ok"){
+    el.classList.add("ok");
+    if(!mySent&&picks.size){
+      t.textContent="Bạn có "+picks.size+" lựa chọn trên máy này chưa gửi lên bảng chung.";
+      const b=document.createElement("button");b.className="ghost";b.type="button";b.textContent="Gửi phiếu của tôi";b.addEventListener("click",push);el.append(b);
+    }else if(mySent){t.textContent="Phiếu của bạn đã nằm trên bảng chung, kèm tên bạn. "+voterIds.length+" người đã bình chọn."}
+    else{t.textContent="Bình chọn chung đang bật. "+voterIds.length+" người đã bình chọn; bấm “Chọn” để bỏ phiếu."}
+  }
+}
+function drawResults(){
+  const box=$("resList");box.textContent="";
+  const r=ranked();
+  $("resHead").textContent=voterIds.length?voterIds.length+" người đã bình chọn, "+r.length+" option có phiếu.":"Chưa có ai bình chọn. Hãy là người đầu tiên: quay lại tab Tất cả và bấm “Chọn”.";
+  $("copyRes").hidden=!r.length;
+  const max=r.length?count(r[0].n):1;
+  r.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="row"+(picks.has(o.n)?" mine":"");b.type="button";
+    b.innerHTML='<span class="rk"></span><img alt="" loading="lazy"><span class="rn"><b></b><i></i></span><span class="rb"><span></span></span><span class="rc"></span>';
+    b.querySelector(".rk").textContent=i+1;
+    b.querySelector("img").src="img/"+o.file+".jpg";
+    b.querySelector("b").textContent=pad(o.n)+" "+o.name;
+    b.querySelector("i").textContent=tally.get(o.n).map(who).join(", ");
+    b.querySelector(".rb span").style.width=Math.round(count(o.n)/max*100)+"%";
+    b.querySelector(".rc").textContent=count(o.n)+" phiếu";
+    b.addEventListener("click",()=>openLb(o.n));
+    box.appendChild(b);
+  });
+}
+async function push(){
+  if(!shared||!myRef||!canWrite)return;
+  if(writing){want=true;return}
+  writing=true;
+  try{
+    do{want=false;const arr=[...picks].sort((a,b)=>a-b);
+      if(arr.length)await myRef.set({picks:arr});else await myRef.delete();
+      mySent=arr.length>0;
+    }while(want);
+  }catch(e){
+    want=false;
+    if(e&&e.code==="invalid_argument"){canWrite=false;statusKind="readonly"}
+    toast("Phiếu chưa lưu được lên bảng chung. Lựa chọn vẫn nằm trên máy này.");
+  }
+  writing=false;render();
+}
+function onVotes(snap){
+  const t=new Map(),ids=[];let mine=null;
+  snap.docs.forEach(d=>{
+    const raw=d.data()&&d.data().picks;if(!Array.isArray(raw))return;
+    const ok=[...new Set(raw.filter(n=>Number.isInteger(n)&&n>=1&&n<=O.length))];
+    if(!ok.length)return;
+    ids.push(d.id);ok.forEach(n=>{if(!t.has(n))t.set(n,[]);t.get(n).push(d.id)});
+    if(d.id===myId)mine=ok;
+  });
+  tally=t;voterIds=ids;
+  if(!snap.metadata.fromCache){
+    confirmed=true;if(statusKind!=="readonly")statusKind="ok";
+    if(!writing&&!want){
+      if(mine){picks=new Set(mine);mySent=true;save()}
+      else if(mySent){picks=new Set();mySent=false;save()}
+    }
+  }
+  const key=ids.slice().sort().join(",");
+  if(userApi&&key!==namesKey){namesKey=key;if(ids.length)userApi.profiles(ids).then(ps=>{names=ps||{};render()})}
+  render();
+}
+(async()=>{
+  if(!window.claude||typeof window.claude.use!=="function"){statusKind="local";setTimeout(render,0);return}
+  let db=null;
+  try{[db,userApi]=await Promise.all([window.claude.use("db"),window.claude.use("user")])}catch(e){}
+  if(!db){statusKind="local";setTimeout(render,0);return}
+  try{myId=userApi?await userApi.id():null}catch(e){}
+  shared=true;statusKind="loading";
+  if(myId){try{myRef=db.doc("votes/"+myId)}catch(e){myRef=null}}
+  if(!myRef){canWrite=false}
+  render();
+  const timer=setTimeout(()=>{if(!confirmed){statusKind="slow";render()}},10000);
+  db.collection("votes").onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);onVotes(snap);if(!myRef&&confirmed){statusKind="readonly";render()}},
+    err=>{clearTimeout(timer);statusKind=confirmed?"slow":"local";if(!confirmed)shared=false;if(filter==="top"&&!shared)filter="all";render()});
+})();
+
+/* lightbox */
+const lb=$("lb");let cur=0;
+function syncLb(){
+  const o=O[cur-1],on=picks.has(cur);
+  $("lbNum").textContent=pad(o.n);$("lbName").textContent=o.name;$("lbSet").textContent="Đợt "+o.set+" · "+SETS[o.set-1].title;
+  $("lbDesc").textContent=o.desc;
+  const vs=tally.get(cur)||[];$("lbVotes").textContent=shared&&vs.length?vs.length+" phiếu: "+vs.map(who).join(", "):"";
+  const im=$("lbImg");if(!im.src.endsWith(o.file+".jpg")){im.src="img/"+o.file+".jpg";im.alt="Option "+pad(o.n)+": "+o.name}
+  const p=$("lbPick");p.setAttribute("aria-pressed",String(on));p.textContent=on?"Đã chọn":"Chọn";
+}
+function openLb(n){cur=n;syncLb();if(!lb.open)lb.showModal()}
+function step(d){const list=visible().map(o=>o.n);if(!list.length)return;let i=list.indexOf(cur);if(i<0)i=0;cur=list[(i+d+list.length)%list.length];syncLb()}
+$("lbPrev").addEventListener("click",()=>step(-1));
+$("lbNext").addEventListener("click",()=>step(1));
+$("lbClose").addEventListener("click",()=>lb.close());
+$("lbPick").addEventListener("click",()=>toggle(cur));
+lb.addEventListener("close",()=>{cur=0});
+lb.addEventListener("click",e=>{if(e.target===lb||e.target.classList.contains("lb-stage"))lb.close()});
+document.addEventListener("keydown",e=>{
+  if(!lb.open)return;
+  if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}
+  else if(e.key==="ArrowRight"){e.preventDefault();step(1)}
+  else if(e.key===" "&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();toggle(cur)}
+});
+
+/* copy */
+function listText(){
+  const rows=[...picks].sort((a,b)=>a-b).map(n=>`${pad(n)} ${O[n-1].name} (đợt ${O[n-1].set})`);
+  return `Turret Town, các option tôi chọn (${rows.length}):\n`+rows.join("\n");
+}
+let tt;function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+$("copy").addEventListener("click",async()=>{
+  const text=listText();
+  try{await navigator.clipboard.writeText(text);toast("Đã sao chép "+picks.size+" option. Dán vào tin nhắn để gửi.")}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+$("copyRes").addEventListener("click",async()=>{
+  const text="Turret Town, kết quả bình chọn ("+voterIds.length+" người):\n"+ranked().map((o,i)=>(i+1)+". "+pad(o.n)+" "+o.name+": "+count(o.n)+" phiếu ("+tally.get(o.n).map(who).join(", ")+")").join("\n");
+  try{await navigator.clipboard.writeText(text);toast("Đã sao chép bảng kết quả.")}
+  catch(e){$("copyText").value=text;$("copyDlg").showModal();$("copyText").select()}
+});
+$("copyClose").addEventListener("click",()=>$("copyDlg").close());
+$("clear").addEventListener("click",()=>{if(!picks.size)return;const old=[...picks];picks.clear();save();render();push();
+  const t=$("toast");t.innerHTML="Đã bỏ chọn hết. ";const u=document.createElement("button");u.className="ghost";u.type="button";u.textContent="Hoàn tác";u.style.cssText="color:#1b1d21;border-color:#1b1d21;padding:2px 8px";
+  u.addEventListener("click",()=>{picks=new Set(old);save();render();push();t.hidden=true});t.appendChild(u);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)});
+
+render();
+</script>
+</body>
+</html>

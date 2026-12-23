@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turret Town game model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@600;800&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a grey studio stage fills the left, a narrow spec sheet sits on the right; stacks on a phone. One theme by choice: the stage is the grey of the prop renders. */
+:root{
+  color-scheme: light;
+  --stage:#cfd0cd;      /* studio backdrop */
+  --stage-edge:#b9bab6;
+  --sheet:#f3f2ee;      /* spec sheet paper */
+  --ink:#1d1f22;
+  --muted:#5d6166;
+  --line:#c9c8c2;
+  --accent:#d9560f;     /* turret orange, darkened for text contrast */
+  --accent-soft:#f6dccb;
+  --display:"Alumni Sans","Arial Narrow",sans-serif;
+  --body:"Barlow Semi Condensed","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--sheet);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%;min-height:640px}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 35%,var(--stage) 0%,var(--stage-edge) 100%);min-width:0;min-height:420px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.title{position:absolute;left:20px;top:14px;pointer-events:none}
+.title h1{font-family:var(--display);font-weight:800;font-size:44px;line-height:.9;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.title p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.hint{position:absolute;left:20px;bottom:14px;color:var(--muted);font-size:14px;pointer-events:none}
+.status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px;text-align:center;padding:24px;pointer-events:none}
+.modes{position:absolute;right:16px;top:14px;display:flex;gap:6px;z-index:2}
+.modes button{background:rgba(255,255,255,.82)}
+.modes button[aria-pressed="true"]{background:var(--ink)}
+.play{position:absolute;left:16px;bottom:14px;display:none;gap:8px;align-items:center;max-width:calc(100% - 32px)}
+.play button{background:rgba(255,255,255,.82)}
+.play input{width:min(34vw,260px);accent-color:var(--accent)}
+.play span{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink);min-width:44px}
+.stage.show-film .play{display:flex}
+.stage.show-film .hint{display:none}
+.stage.show-film .bar{bottom:56px}
+.lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:-8px}
+.lang button{padding:3px 10px;font-size:14px}
+.dl{display:flex;align-items:baseline;gap:8px;width:100%;justify-content:center;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:10px 12px}
+.dl:hover{border-color:var(--ink)}
+.dl small{font-weight:500;opacity:.85}
+.dl[disabled]{opacity:.6;cursor:progress}
+.files{margin:10px 0 0;padding-left:0;list-style:none;font-size:14.5px}
+.files li{margin:3px 0;color:var(--muted)}
+.files code{font:500 13px ui-monospace,Menlo,monospace;color:var(--ink);background:#e6e5e0;border-radius:3px;padding:1px 4px;margin-right:4px;word-break:break-all}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;padding:5px 0;border-bottom:1px dotted var(--line);margin:0}
+.steps b{flex:0 0 74px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{position:absolute;right:16px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sheet{border-left:1px solid var(--line);padding:18px 20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+h2{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 15px var(--body);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar button{background:rgba(255,255,255,.82)}
+.bar button[aria-pressed="true"]{background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:600;padding-left:12px}
+tr.sub td{color:var(--muted);font-size:14.5px;border-bottom-style:dotted}
+tr.sub td:first-child{padding-left:14px}
+tr.sub td:last-child{font-weight:500}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.maps button{padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;background:#fff}
+.maps img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#888}
+.maps span{padding:4px 7px;font-size:13.5px}
+.maps button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.maps button[aria-pressed="true"] span{color:#fff}
+ul{margin:0;padding-left:18px}
+li{margin:3px 0}
+.note{color:var(--muted);font-size:14.5px;margin:6px 0 0}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:13px;border-radius:3px;padding:1px 7px;letter-spacing:.03em}
+@media (max-width:900px){
+  html,body{height:auto}
+  .page{grid-template-columns:minmax(0,1fr);height:auto}
+  .stage{height:68vw;max-height:560px;min-height:340px}
+  .sheet{border-left:0;border-top:1px solid var(--line);overflow:visible}
+  .title h1{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="stage" aria-label="3D view of the turret">
+    <canvas id="view"></canvas>
+    <div class="modes" id="modes">
+      <button data-mode="model" aria-pressed="true" data-vi="Model 3D">3D model</button>
+      <button data-mode="film" aria-pressed="false" data-vi="Animation bắn">Firing animation</button>
+    </div>
+    <div class="title">
+      <h1>Turret Town</h1>
+      <p><span data-vi="Model game">Game model</span> · <span id="triTotal">720</span> <span data-vi="tam giác">triangles</span> · TBG-1278</p>
+    </div>
+    <div class="status" id="status" data-vi="Đang tải model…">Loading the model…</div>
+    <div class="hint" data-vi="Kéo để xoay · cuộn hoặc chụm để phóng to · kéo chuột phải để dời">Drag to orbit · scroll or pinch to zoom · right-drag to pan</div>
+    <div class="play" id="play">
+      <button id="btnPlay" data-vi="Tạm dừng">Pause</button>
+      <button id="btnRestart" data-vi="Phát lại">Restart</button>
+      <input type="range" id="scrub" min="0" max="438" step="1" value="0" aria-label="Animation time">
+      <span id="clock">0.0 s</span>
+    </div>
+    <div class="bar">
+      <button id="btnWire" aria-pressed="false" data-vi="Lưới">Wireframe</button>
+      <button id="btnSpin" aria-pressed="true" data-vi="Tự quay">Turntable</button>
+      <button id="btnReset" data-vi="Đặt lại góc nhìn">Reset view</button>
+    </div>
+  </section>
+
+  <aside class="sheet">
+    <div class="lang" id="lang" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">English</button>
+      <button data-lang="vi" aria-pressed="false">Tiếng Việt</button>
+    </div>
+    <div>
+      <h2 data-vi="Trạng thái">State</h2>
+      <div class="seg" id="states">
+        <button data-state="sleeping" aria-pressed="true" data-vi="Ngủ">Sleeping</button>
+        <button data-state="waking" aria-pressed="false" data-vi="Thức dậy">Waking</button>
+        <button data-state="active" aria-pressed="false" data-vi="Hoạt động">Active</button>
+      </div>
+      <div class="seg" style="margin-top:8px">
+        <button id="btnAim" data-vi="Đổi hướng bắn">Change aim direction</button>
+        <button id="btnAuto" aria-pressed="false" data-vi="Đổi liên tục">Keep changing</button>
+      </div>
+      <p class="note" data-vi="Đầu nâng lên và lộn, bảy lá iris xoay mở quanh chốt ở vành, thấu kính đẩy ra trước và đèn sáng lên nhờ một màu emission chung. Mỗi lần đầu quay sang hướng bắn mới, nó lộn đủ một vòng 360° trên cả ba trục X, Y và Z trên đường đi.">The head lifts and tumbles, the seven iris blades swing open on their rim pivots, the lens moves forward and the lights come on through one emission colour. Each time the head turns to a new aim direction it makes one full 360° turn on all three axes, X, Y and Z, on the way there.</p>
+    </div>
+
+    <div>
+      <h2 data-vi="Animation bắn">Firing animation</h2>
+      <ol class="steps">
+        <li><b data-vi="0–0,3 giây">0–0.3 s</b><span data-vi="Idle: đầu nằm trên đế, iris đóng, đèn tắt.">Idle: head on the base, iris shut, lights off.</span></li>
+        <li><b data-vi="0,3–1,3 giây">0.3–1.3 s</b><span data-vi="Cảnh báo: đèn khe nháy đỏ ba lần và khối rung nhẹ.">Warning: slot lights blink red three times and the cube rattles.</span></li>
+        <li><b data-vi="1,3–2,3 giây">1.3–2.3 s</b><span data-vi="Thức dậy: đầu nâng lên và nghiêng kiểu kim cương, iris mở, thấu kính đẩy ra trước.">Wake: head rises and tips like a diamond, iris opens, lens moves forward.</span></li>
+        <li><b data-vi="2,3–14 giây">2.3–14 s</b><span data-vi="Bốn mục tiêu ở bốn góc: trái trước, phải sau, trái sau trên cao, phải trước. Với mỗi mục tiêu, đầu quay sang và lộn đủ 360° trên X, Y và Z, khoá bằng tia laser đỏ, nạp năng lượng rồi bắn hai phát từ mắt.">Four targets at different angles: left front, behind right, high behind left, right front. For each one the head turns with a full 360° tumble on X, Y and Z, locks on with a red laser, charges and fires two shots from the eye.</span></li>
+      </ol>
+      <p class="note"><span data-vi="14,6 giây, chạy trực tiếp trong khung 3D: vừa xem vừa kéo để nhìn từ mọi phía.">14.6 s, played live in the 3D view: drag to look from any side while it runs.</span> <button id="btnFilm" style="padding:2px 9px;font-size:14px" data-vi="Phát">Play it</button> <span data-vi="Tia laser, quả cầu nạp, viên đạn và chớp sáng là các hình phát sáng đơn giản thế chỗ cho hiệu ứng thật; các tấm bia đen là bia tập, không thuộc thiết kế. Cảnh báo ở đây dài 1 giây; tài liệu thiết kế game ghi 3 giây.">The laser, charge, bolts and flashes are simple glowing shapes that stand in for real effects, and the dark boards are practice targets, not part of the design. The warning here lasts 1 s; the game design document gives 3 s.</span></p>
+    </div>
+
+    <div>
+      <h2 data-vi="Lưới">Mesh</h2>
+      <table>
+        <tr><td data-vi="Số tam giác">Triangles</td><td id="tTotal">720</td></tr>
+        <tr class="sub"><td data-vi="Đầu, vòng khung mắt và bốn chân khung">Head, bezel ring and four lugs</td><td id="tHead">524</td></tr>
+        <tr class="sub"><td data-vi="Đế">Base</td><td id="tBase">118</td></tr>
+        <tr class="sub"><td data-vi="Thấu kính">Lens</td><td id="tLens">36</td></tr>
+        <tr class="sub"><td data-vi="Iris, 7 lá">Iris, 7 blades</td><td id="tIris">42</td></tr>
+        <tr><td data-vi="Kích thước (R × S × C)">Size (W × D × H)</td><td data-vi="0,80 × 0,81 × 1,07 m">0.80 × 0.81 × 1.07 m</td></tr>
+        <tr><td data-vi="Số material">Materials</td><td>1</td></tr>
+        <tr><td data-vi="Phần chuyển động">Moving parts</td><td data-vi="đầu, thấu kính, 7 lá">head, lens, 7 blades</td></tr>
+        <tr><td data-vi="Bản block-out làm gốc">Block-out it was built from</td><td data-vi="6.942 tam giác">6,942 tris</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <h2 data-vi="Texture">Texture maps</h2>
+      <div class="maps" id="maps">
+        <button data-view="lit" aria-pressed="true"><img src="color.jpg" alt=""><span data-vi="Có ánh sáng">Lit</span></button>
+        <button data-view="color" aria-pressed="false"><img src="color.jpg" alt=""><span data-vi="Màu gốc">Base colour</span></button>
+        <button data-view="normal" aria-pressed="false"><img src="normal.png" alt=""><span>Normal</span></button>
+        <button data-view="rough" aria-pressed="false"><img src="view_rough.jpg" alt=""><span>Roughness</span></button>
+        <button data-view="metal" aria-pressed="false"><img src="view_metal.jpg" alt=""><span>Metallic</span></button>
+        <button data-view="emit" aria-pressed="false"><img src="emit.jpg" alt=""><span>Emission</span></button>
+      </div>
+      <p class="note" data-vi="Một atlas 2048 px. Trong file game nó được đóng thành hai texture cho shader của prop: màu gốc kèm mặt nạ emission ở kênh alpha, và normal + metallic + smoothness. Ốc vít, đường ghép tấm, khe thoát khí và vết mòn cạnh nằm trong texture, không nằm trong lưới.">One 2048 px atlas. In the game files it is packed as two textures for the prop shader: base colour with the emission mask in alpha, and normal + metallic + smoothness. Bolts, panel lines, vents and edge wear are in the maps, not in the mesh.</p>
+    </div>
+
+    <div>
+      <h2 data-vi="Thời gian làm">Time spent</h2>
+      <table>
+        <tr><td data-vi="Thời gian Claude làm việc, 17–18/12/2026">Claude's working time, 17–18 Dec 2026</td><td data-vi="khoảng 2 giờ 25 phút">about 2 h 25 min</td></tr>
+        <tr><td data-vi="Dựng block-out v1 đến v5">Block-out v1 to v5</td><td data-vi="40 phút">40 min</td></tr>
+        <tr class="sub"><td data-vi="v1 từ concept">v1 from the concept</td><td data-vi="10 phút">10 min</td></tr>
+        <tr class="sub"><td data-vi="Sửa v2 và v3">v2 and v3 fixes</td><td data-vi="12 phút">12 min</td></tr>
+        <tr class="sub"><td data-vi="v4, tách iris thành bảy lá">v4, iris split into seven blades</td><td data-vi="15 phút">15 min</td></tr>
+        <tr class="sub"><td data-vi="v5, chân khung nghiêng và đèn khe lõm">v5, sloped lugs and recessed lights</td><td data-vi="3 phút">3 min</td></tr>
+        <tr><td data-vi="Bản game và các lần chỉnh">Game mesh and its revisions</td><td data-vi="77 phút">77 min</td></tr>
+        <tr class="sub"><td data-vi="Bản game đầu tiên: lưới sạch, UV, bake, FBX">First game mesh: clean mesh, UVs, bake, FBX</td><td data-vi="15 phút">15 min</td></tr>
+        <tr class="sub"><td data-vi="Giảm 1.222 → 720 tam giác, ba vòng">Reduction 1,222 → 720 triangles, three rounds</td><td data-vi="20 phút">20 min</td></tr>
+        <tr class="sub"><td data-vi="Khung mắt kim loại sáng hơn">Lighter bezel metal</td><td data-vi="4 phút">4 min</td></tr>
+        <tr class="sub"><td data-vi="Chi tiết đế trong texture">Base details in the textures</td><td data-vi="13 phút">13 min</td></tr>
+        <tr class="sub"><td data-vi="Nối chân khung liền với khung">Lug joined to the bezel</td><td data-vi="8 phút">8 min</td></tr>
+        <tr class="sub"><td data-vi="Hai bản thử góc hốc đèn, đều bỏ">Two slot-corner tries, both dropped</td><td data-vi="17 phút">17 min</td></tr>
+        <tr><td data-vi="Animation">Animation</td><td data-vi="14 phút">14 min</td></tr>
+        <tr class="sub"><td data-vi="Đổi hướng bắn kèm lộn ba trục, thử trên trang này">Aim change with a full tumble, tried on this page</td><td data-vi="1 phút">1 min</td></tr>
+        <tr class="sub"><td data-vi="Đặt keyframe chuyển động đó trong Blender">The same, keyframed in Blender</td><td data-vi="2 phút">2 min</td></tr>
+        <tr class="sub"><td data-vi="Từ idle đến bắn, có hiệu ứng">Idle to firing, with effects</td><td data-vi="5 phút">5 min</td></tr>
+        <tr class="sub"><td data-vi="Bốn mục tiêu ở bốn góc">Four targets at different angles</td><td data-vi="4 phút">4 min</td></tr>
+        <tr class="sub"><td data-vi="Rút phần khởi động còn một phần ba">Start-up cut to a third</td><td data-vi="2 phút">2 min</td></tr>
+        <tr><td data-vi="Trang showcase này và các lần cập nhật">This showcase page and its updates</td><td data-vi="7 phút">7 min</td></tr>
+        <tr><td data-vi="Script animation đầu tiên, kiểm công cụ, đọc ticket, câu hỏi ngắn">First animation script, tool check, ticket review, short questions</td><td data-vi="7 phút">7 min</td></tr>
+        <tr><td data-vi="Thời gian máy render video animation đầu tiên (v3, Cycles)">Machine time for the first animation video (v3, Cycles)</td><td data-vi="khoảng 43 phút">about 43 min</td></tr>
+      </table>
+      <p class="note" data-vi="Đọc từ nhật ký phiên làm việc: mỗi bước tính từ lúc có yêu cầu đến câu trả lời cuối của Claude, làm tròn đến phút, tính đến lúc đưa animation bắn lên trang này. Không gồm thời gian hoạ sĩ xem, chụp ảnh và viết góp ý. Mỗi lần dựng lại và bake bản game mất khoảng 2 phút máy chạy, và nhiều bước phải dựng lại hơn một lần. Các video animation về sau render mất khoảng một phút mỗi cái.">Read from the session log: each step runs from the request to Claude's last reply, rounded to the minute, up to the firing animation on this page. The artist's own time for reviewing, taking screenshots and writing feedback is not included. Each rebuild and bake of the game mesh takes about 2 minutes of machine time, and several steps needed more than one rebuild. The later animation videos render in about a minute each.</p>
+    </div>
+
+    <div>
+      <h2><span data-vi="Chưa làm">Not done yet</span> <span class="tag" data-vi="còn mở">open</span></h2>
+      <ul>
+        <li data-vi="Chưa đưa vào Unity; trang này là bản xem thử trên web, không phải shader của game.">Not imported into Unity; this page is a web preview, not the game shader.</li>
+        <li data-vi="Chưa có LOD và collider.">No LODs and no collider.</li>
+        <li data-vi="UV trải tự động, còn chỗ trống chưa dùng.">UVs are unwrapped automatically, with some unused space.</li>
+        <li data-vi="Khung mắt kim loại sáng và chi tiết đế chỉ có ở bản game này, chưa có trong concept sheet.">The lighter bezel metal and the base details exist only in this game version, not in the concept sheets.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  var statusEl = document.getElementById('status');
+  // ---------- language: English is in the markup, Vietnamese in data-vi; the choice is kept for this viewer
+  var lang = 'en';
+  try { if (localStorage.getItem('turret-showcase-lang') === 'vi') lang = 'vi'; } catch (e) {}
+  var texts = Array.prototype.slice.call(document.querySelectorAll('[data-vi]'));
+  texts.forEach(function (el) { el.setAttribute('data-en', el.textContent); });
+  function setLang(l) {
+    lang = l; document.documentElement.lang = l;
+    texts.forEach(function (el) { el.textContent = el.getAttribute(l === 'vi' ? 'data-vi' : 'data-en'); });
+    document.getElementById('lang').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === l); });
+    try { localStorage.setItem('turret-showcase-lang', l); } catch (e) {}
+  }
+  document.getElementById('lang').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
+  setLang(lang);
+  function fail(en, vi) { texts = texts.filter(function (el) { return el !== statusEl; }); statusEl.textContent = lang === 'vi' ? vi : en; statusEl.style.display = 'flex'; }
+  if (!window.THREE) { fail('The 3D library did not load. Check the connection and reload the page.', 'Thư viện 3D không tải được. Kiểm tra kết nối rồi tải lại trang.'); return; }
+
+  // ---------- saved view state (survives a new version of the page)
+  var hot = window.claude && window.claude.hot;
+  var ui = { state: 'sleeping', view: 'lit', wire: false, spin: true };
+  if (hot && hot.data) { for (var k in ui) if (k in hot.data) ui[k] = hot.data[k]; }
+  if (hot && hot.snapshot) hot.snapshot(function () { return ui; });
+
+  // ---------- renderer, camera, controls
+  var canvas = document.getElementById('view');
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); }
+  catch (e) { fail('This browser could not start WebGL, so the 3D view cannot be shown.', 'Trình duyệt này không khởi động được WebGL nên không hiện được khung 3D.'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+  var HOME = { pos: new THREE.Vector3(-1.75, 1.45, 3.0), target: new THREE.Vector3(0, 0.56, 0) };
+  camera.position.copy(HOME.pos);
+  var controls = new THREE.OrbitControls(camera, canvas);
+  controls.target.copy(HOME.target);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 0.9; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.52;
+  controls.autoRotateSpeed = 1.1;
+
+  // ---------- studio light: a small scene baked into an environment map, plus one key light for the shadow
+  (function () {
+    var env = new THREE.Scene();
+    var g = new THREE.SphereGeometry(10, 32, 16), col = [];
+    for (var i = 0; i < g.attributes.position.count; i++) {
+      var t = g.attributes.position.getY(i) / 10 * 0.5 + 0.5, v = 0.16 + 0.62 * t * t;
+      col.push(v, v, v * 1.02);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    env.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    function box(x, y, z, w, h, power) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0.5, 0); env.add(m);
+    }
+    box(-5, 6, 5, 6, 5, 6); box(6, 4, 2, 4, 6, 2.2); box(0, 5, -7, 8, 3, 1.6);
+    var pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(env, 0.03).texture;
+    pm.dispose();
+  })();
+  var key = new THREE.DirectionalLight(0xffffff, 0.75);
+  key.position.set(-2.2, 4.2, 2.6); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.radius = 4;
+  var sc = key.shadow.camera; sc.left = -3.6; sc.right = 3.6; sc.top = 3.8; sc.bottom = -3.2; sc.near = 0.5; sc.far = 12;   // wide enough for the practice targets of the firing animation
+  scene.add(key);
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  var padLight = new THREE.PointLight(0xff1205, 0, 1.6, 2);   // the red wash from the emitter pad
+  scene.add(padLight);
+
+  // ---------- textures and materials
+  var loader = new THREE.TextureLoader(), pending = 0, failed = false;
+  function tex(file, srgb) {
+    pending++;
+    var t = loader.load(file, function () { pending--; }, undefined, function () { failed = true; fail('A texture did not load (' + file + '). Reload the page to try again.', 'Một texture không tải được (' + file + '). Tải lại trang để thử lại.'); });
+    t.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
+  var T = { color: tex('color.jpg', true), normal: tex('normal.png', false), orm: tex('orm.png', false), emit: tex('emit.jpg', true),
+            rough: tex('view_rough.jpg', true), metal: tex('view_metal.jpg', true) };
+  var lit = new THREE.MeshStandardMaterial({
+    map: T.color, normalMap: T.normal, roughnessMap: T.orm, metalnessMap: T.orm, roughness: 1, metalness: 1,
+    emissiveMap: T.emit, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0, envMapIntensity: 1.0
+  });
+  var flat = { color: new THREE.MeshBasicMaterial({ map: T.color }), normal: new THREE.MeshBasicMaterial({ map: T.normal }),
+               rough: new THREE.MeshBasicMaterial({ map: T.rough }), metal: new THREE.MeshBasicMaterial({ map: T.metal }),
+               emit: new THREE.MeshBasicMaterial({ map: T.emit }) };
+  var wireMat = new THREE.MeshBasicMaterial({ color: 0x101214, wireframe: true, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+
+  // ---------- model: Blender is Z-up, so everything hangs under one group turned to Y-up
+  var root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+  var part = {}, meshes = [], wires = [], blades = [], head, lens, lensY0 = 0, REST_Z = 0.705;
+
+  fetch('turret.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(build)
+    .catch(function () { fail('The model file did not load. Reload the page to try again.', 'File model không tải được. Tải lại trang để thử lại.'); });
+
+  function build(data) {
+    var counts = {};
+    data.objects.forEach(function (o) {
+      var obj;
+      if (o.pos) {
+        var g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(o.nor, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2));
+        obj = new THREE.Mesh(g, lit); obj.castShadow = true; obj.receiveShadow = true; meshes.push(obj);
+        var w = new THREE.Mesh(g, wireMat); w.visible = false; obj.add(w); wires.push(w);
+        counts[o.name] = o.tris;
+      } else obj = new THREE.Group();
+      var m = new THREE.Matrix4(); m.set.apply(m, o.matrix);
+      m.decompose(obj.position, obj.quaternion, obj.scale);
+      obj.name = o.name; obj.userData.parent = o.parent; part[o.name] = obj; root.add(obj);
+    });
+    root.updateMatrixWorld(true);
+    Object.keys(part).forEach(function (n) { var p = part[n].userData.parent; if (p && part[p]) part[p].attach(part[n]); });
+    head = part.Tbg_Turret_Head; lens = part.Tbg_Turret_Lens; lensY0 = lens.position.y; REST_Z = head.position.z;
+    head.rotation.order = 'ZYX';                       // same result as Blender's XYZ Euler
+    for (var i = 1; i <= 7; i++) { var b = part['Tbg_Turret_Iris_0' + i]; b.userData.q0 = b.quaternion.clone(); blades.push(b); }
+
+    var iris = 0, total = 0;
+    Object.keys(counts).forEach(function (n) { total += counts[n]; if (n.indexOf('Iris') > 0) iris += counts[n]; });
+    function put(id, v) { document.getElementById(id).textContent = v.toLocaleString('en-US'); }
+    put('tTotal', total); put('triTotal', total); put('tHead', counts.Tbg_Turret_Head); put('tBase', counts.Tbg_Turret_Base);
+    put('tLens', counts.Tbg_Turret_Lens); put('tIris', iris);
+
+    applyView(); applyWire(); cur = Object.assign({}, STATES[ui.state]); from = cur; to = cur; pose(cur);
+    buildFilm();
+    ready = true;
+  }
+
+  // ---------- states: values from the Blender scene (lift in metres, head rotation in degrees, iris 0-1)
+  var STATES = {
+    sleeping: { lift: 0.00, rx: 0,  ry: 0,   rz: 0,  open: 0.00, glow: 0 },
+    waking:   { lift: 0.14, rx: -4, ry: -14, rz: 10, open: 0.45, glow: 0.55 },
+    active:   { lift: 0.30, rx: -8, ry: -42, rz: 8,  open: 1.00, glow: 1 }
+  };
+  var cur = STATES.sleeping, from = cur, to = cur, t0 = 0, DUR = 900, ready = false;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var Y = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), D = Math.PI / 180;
+  function pose(s, bob) {
+    head.position.z = REST_Z + s.lift + (bob || 0);
+    head.rotation.set(s.rx * D, s.ry * D, s.rz * D);
+    // aim: a turn about the world's up axis in front; tumble: one full turn about each local axis behind (a full turn on every axis ends where it began)
+    qAim.setFromAxisAngle(UP, aimYaw * D);
+    qTum.setFromEuler(eTum.set(tum[0] * TAU, tum[1] * TAU, tum[2] * TAU, 'XYZ'));
+    head.quaternion.premultiply(qAim).multiply(qTum);
+    q.setFromAxisAngle(Y, s.open * 80 * D);
+    blades.forEach(function (b) { b.quaternion.copy(b.userData.q0).multiply(q); });
+    lens.position.y = lensY0 - 0.087 * Math.max(0, (s.open - 0.6) / 0.4);
+    lit.emissiveIntensity = 1.7 * s.glow;
+    padLight.intensity = 1.4 * s.glow; padLight.position.set(0, 0.47, 0);
+  }
+  // ---------- aim change: yaw to the next direction while the head tumbles once on X, Y and Z (the axes start a little after one another)
+  var UP = new THREE.Vector3(0, 0, 1), TAU = Math.PI * 2, qAim = new THREE.Quaternion(), qTum = new THREE.Quaternion(), eTum = new THREE.Euler();
+  var AIMS = [70, -55, 140, -120, 30, 0], aimIndex = -1, AIM_DUR = 1500;
+  var aimYaw = 0, tum = [0, 0, 0], aim = { from: 0, to: 0, t0: -1e9, tumble: false }, auto = false, nextAuto = 0;
+  function ease(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+  function turnTo(deg, tumble) { aim = { from: aimYaw, to: deg, t0: performance.now(), tumble: tumble }; }
+  function changeAim() {
+    if (!ready) return;
+    if (filmOn) setMode('model');
+    if (ui.state !== 'active') go('active');
+    aimIndex = (aimIndex + 1) % AIMS.length; turnTo(AIMS[aimIndex], true);
+  }
+  function stepAim(now) {
+    var k = (now - aim.t0) / (calm ? 1 : AIM_DUR);
+    aimYaw = aim.from + (aim.to - aim.from) * ease(k);
+    for (var i = 0; i < 3; i++) tum[i] = aim.tumble ? ease((k - 0.1 * i) / 0.8) : 0;
+    if (auto && now > nextAuto && k >= 1) { changeAim(); nextAuto = now + AIM_DUR + 1100; }
+  }
+  function go(name) {
+    if (filmOn) setMode('model');
+    if (name !== 'active' && ready) { turnTo(0, false); setAuto(false); }
+    ui.state = name; from = Object.assign({}, cur); to = STATES[name]; t0 = performance.now();
+    press('states', 'state', name);
+  }
+  function applyView() {
+    var m = ui.view === 'lit' ? lit : flat[ui.view];
+    meshes.forEach(function (o) { o.material = m; });
+    floor.visible = ui.view === 'lit';
+    press('maps', 'view', ui.view);
+  }
+  function applyWire() {
+    wires.forEach(function (w) { w.visible = ui.wire; });
+    document.getElementById('btnWire').setAttribute('aria-pressed', ui.wire);
+  }
+  function press(groupId, key, value) {
+    document.getElementById(groupId).querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[key] === value); });
+  }
+
+  // ---------- controls
+  document.getElementById('states').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && ready) go(b.dataset.state); });
+  document.getElementById('maps').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && ready) { ui.view = b.dataset.view; applyView(); } });
+  document.getElementById('btnAim').addEventListener('click', changeAim);
+  var autoBtn = document.getElementById('btnAuto');
+  function setAuto(on) { auto = on; nextAuto = 0; autoBtn.setAttribute('aria-pressed', on); }
+  autoBtn.addEventListener('click', function () { setAuto(!auto); });
+  document.getElementById('btnWire').addEventListener('click', function () { ui.wire = !ui.wire; applyWire(); });
+  var spinBtn = document.getElementById('btnSpin');
+  function applySpin() { controls.autoRotate = ui.spin && !calm; spinBtn.setAttribute('aria-pressed', ui.spin && !calm); }
+  spinBtn.addEventListener('click', function () { if (filmOn) { controls.autoRotate = !controls.autoRotate; spinBtn.setAttribute('aria-pressed', controls.autoRotate); return; } ui.spin = !ui.spin; calm = false; applySpin(); });
+  controls.addEventListener('start', function () { if (filmOn) { controls.autoRotate = false; spinBtn.setAttribute('aria-pressed', false); return; } if (ui.spin) { ui.spin = false; applySpin(); } });
+  document.getElementById('btnReset').addEventListener('click', function () { var cam = filmOn ? FILM_CAM : HOME; camera.position.copy(cam.pos); controls.target.copy(cam.target); });
+  press('states', 'state', ui.state); applySpin();
+
+  // ---------- firing animation, played live in the scene. Same numbers as animate_idle_to_fire.py: frames at 30 fps, Blender axes (Z up).
+  var F_WARN = 10, F_WAKE = 40, F_UP = 62, F_READY = 68, PULSES = [10, 20, 29], TURN = 36, GAP = 12, RESTF = 16, LIFT = 0.30, EYE = 0.41;
+  var TARGETS = [[-1.9, -1.9, 0.80], [1.7, 2.3, 0.80], [-1.8, 1.6, 2.00], [2.4, -0.9, 0.80]];   // left front, behind right, high behind left, right front
+  var SEGS = [], SHOTS = [], F_END = 438, fx = null, filmOn = false, filmF = 0, playing = true, lastNow = 0, scrubbing = false;
+  var qWake = new THREE.Quaternion(), qRest = new THREE.Quaternion(), qB = new THREE.Quaternion(), AX_Y = new THREE.Vector3(0, 1, 0), AX_Z = new THREE.Vector3(0, 0, 1);
+  var FILM_CAM = { pos: new THREE.Vector3(0.3, 3.4, 8.8), target: new THREE.Vector3(0.15, 0.95, -0.2) };
+  function span(f, a, b) { return ease((f - a) / (b - a)); }
+  function buildFilm() {
+    var H0 = new THREE.Vector3(0, 0, REST_Z + LIFT), f0 = F_READY;
+    qWake.setFromEuler(new THREE.Euler(-8 * D, -42 * D, 8 * D, 'ZYX'));
+    var roll = new THREE.Quaternion().setFromAxisAngle(AX_Y, -42 * D);
+    var dark = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.6, metalness: 0 });
+    var set = new THREE.Group(); set.visible = false; root.add(set);
+    TARGETS.forEach(function (p, i) {
+      var g = { T: new THREE.Vector3(p[0], p[1], p[2]) }; g.dir = g.T.clone().sub(H0).normalize(); g.dist = g.T.distanceTo(H0);
+      g.move = f0; g.lock = f0 + TURN; g.lk = i ? 18 : 30; g.shots = [g.lock + g.lk, g.lock + g.lk + GAP]; f0 = g.shots[1] + RESTF;
+      var y = g.dir.clone().negate(), x = new THREE.Vector3().crossVectors(y, AX_Z).normalize(), z = new THREE.Vector3().crossVectors(x, y);
+      g.q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)).multiply(roll);   // eye on the target, cube tipped like a diamond
+      g.A = H0.clone().addScaledVector(g.dir, EYE + 0.3); g.B = g.T.clone().addScaledVector(g.dir, -0.25);
+      // a plain practice target that rocks back on each hit; the high one stands on a post
+      var pz = g.T.z - 0.8;
+      g.pivot = new THREE.Group(); g.pivot.position.set(g.T.x + g.dir.x * 0.06, g.T.y + g.dir.y * 0.06, pz);
+      g.pivot.rotation.order = 'ZYX'; g.pivot.rotation.z = Math.atan2(g.dir.y, g.dir.x) - Math.PI / 2;
+      var board = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 1.1), dark); board.position.z = 0.55; board.castShadow = true; g.pivot.add(board); set.add(g.pivot);
+      if (pz > 0.05) { var post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, pz, 10), dark); post.rotation.x = Math.PI / 2; post.position.set(g.pivot.position.x, g.pivot.position.y, pz / 2); post.castShadow = true; set.add(post); }
+      SEGS.push(g); g.shots.forEach(function (sh) { SHOTS.push({ s: sh, g: g }); });
+    });
+    F_END = f0 + 30; document.getElementById('scrub').max = F_END;
+
+    // effects: additive glow sprites and thin meshes, switched and scaled per frame
+    var c = document.createElement('canvas'); c.width = c.height = 128; var cx = c.getContext('2d'), gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.16, 'rgba(255,200,160,0.95)'); gr.addColorStop(0.42, 'rgba(255,55,20,0.45)'); gr.addColorStop(1, 'rgba(255,0,0,0)');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128); var glowTex = new THREE.CanvasTexture(c);
+    function sprite(parent) { var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); m.visible = false; parent.add(m); return m; }
+    function glowMesh(geo, parent, col, op) { var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op || 1, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; parent.add(m); return m; }
+    var ringGeo = new THREE.TorusGeometry(1, 0.035, 6, 40), o = {};
+    o.set = set;
+    o.laser = glowMesh(new THREE.CylinderGeometry(0.0045, 0.0045, 1, 6), head, 0xff5030);
+    o.halo = glowMesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 8), head, 0xff2010, 0.28);
+    o.dot = sprite(root);
+    o.orb = sprite(head); o.orb.position.y = -(EYE + 0.02);
+    o.rings = [glowMesh(ringGeo, head, 0xff3a18), glowMesh(ringGeo, head, 0xff3a18)];
+    o.rings.forEach(function (r) { r.rotation.x = Math.PI / 2; r.position.y = -(EYE + 0.03); });
+    o.flash = sprite(head); o.flash.position.y = -(EYE + 0.05);
+    o.mring = glowMesh(ringGeo, head, 0xff3a18); o.mring.rotation.x = Math.PI / 2; o.mring.position.y = -(EYE + 0.04);
+    o.bolt = glowMesh(new THREE.CylinderGeometry(0.022, 0.022, 0.5, 8), root, 0xffd8b8); o.boltGlow = sprite(root);
+    o.hit = sprite(root); o.iring = glowMesh(ringGeo, root, 0xff3a18);
+    o.mlight = new THREE.PointLight(0xff2a10, 0, 4, 2); o.mlight.position.y = -(EYE + 0.15); head.add(o.mlight);
+    o.ilight = new THREE.PointLight(0xff2a10, 0, 4, 2); root.add(o.ilight);
+    fx = o;
+  }
+  function tri(d, pts) {                         // piecewise-linear value through [frame offset, value] points, 0 outside
+    for (var i = 0; i < pts.length - 1; i++) if (d >= pts[i][0] && d <= pts[i + 1][0]) return pts[i][1] + (pts[i + 1][1] - pts[i][1]) * (d - pts[i][0]) / (pts[i + 1][0] - pts[i][0]);
+    return 0;
+  }
+  function filmPose(f) {
+    var up = span(f, F_WAKE, F_UP - 6), hq = head.quaternion, i = 0, g = null, k, n;
+    head.position.set(0, 0, REST_Z + LIFT * up + 0.012 * up * Math.sin(TAU * f / 54));
+    if (f < F_WAKE) {                             // the capsule rattles a little on each warning blink
+      var rat = 0; PULSES.forEach(function (p) { if (f >= p && f <= p + 6) rat += Math.sin((f - p) / 6 * Math.PI); });
+      hq.setFromAxisAngle(UP, 1.6 * D * rat * (Math.floor(f / 2) % 2 ? 1 : -1));
+    } else if (f < SEGS[0].move) hq.copy(qRest).slerp(qWake, span(f, F_WAKE, F_UP));
+    else {
+      SEGS.forEach(function (s, m) { if (f >= s.move) i = m; }); g = SEGS[i]; k = Math.min(1, (f - g.move) / TURN);
+      hq.copy(i ? SEGS[i - 1].q : qWake).slerp(g.q, ease(k));
+      hq.multiply(qTum.setFromEuler(eTum.set(ease(k / 0.8) * TAU, ease((k - 0.1) / 0.8) * TAU, ease((k - 0.2) / 0.8) * TAU, 'XYZ')));   // every change of aim = one full turn on X, Y and Z
+    }
+    var op = span(f, F_WAKE + 6, F_UP), gl, shot = null, lock = null;
+    SEGS.forEach(function (s) {
+      op += -0.3 * span(f, s.lock, s.lock + 10) + 0.3 * span(f, s.shots[0] - 2, s.shots[0] + 1);
+      if (f >= s.lock && f < s.shots[1]) lock = s;
+    });
+    SHOTS.forEach(function (sh) {
+      var d = f - sh.s;
+      if (d > 0 && d <= 12) head.position.addScaledVector(sh.g.dir, -0.085 * (1 - d / 12) * (1 - d / 12));   // recoil
+      if (d >= -1 && d < 16) shot = sh;
+    });
+    qB.setFromAxisAngle(AX_Y, op * 80 * D);
+    blades.forEach(function (b) { b.quaternion.copy(b.userData.q0).multiply(qB); });
+    lens.position.y = lensY0 - 0.087 * Math.max(0, (op - 0.6) / 0.4);
+    if (f < F_WAKE) { gl = 0; PULSES.forEach(function (p) { if (f >= p && f <= p + 7) gl = Math.max(gl, 6 * Math.sin((f - p) / 7 * Math.PI)); }); }
+    else {
+      gl = 1.5 * span(f, F_WAKE, F_WAKE + 12);
+      SEGS.forEach(function (s) { if (f >= s.lock && f <= s.shots[1]) gl += 2 * span(f, s.lock, s.shots[0]); });
+      SHOTS.forEach(function (sh) { var d = f - sh.s; if (d >= 0 && d <= 8) gl += 5 * (1 - d / 8); });
+    }
+    lit.emissiveIntensity = Math.min(7, 1.7 * gl / 1.5);
+    padLight.intensity = 1.4 * span(f, F_WAKE, F_WAKE + 12); padLight.position.set(0, 0.47, 0);
+
+    // lock-on laser: one blink, then steady until the first shot of that target
+    var s0 = lock ? lock.shots[0] : 0, on = lock && f < s0 && (f <= lock.lock + 5.5 || f >= lock.lock + 8.5);
+    fx.laser.visible = fx.halo.visible = fx.dot.visible = !!on;
+    if (on) {
+      var L = lock.dist - EYE;
+      fx.laser.scale.y = fx.halo.scale.y = L; fx.laser.position.y = fx.halo.position.y = -(EYE + L / 2);
+      fx.dot.position.copy(lock.T).addScaledVector(lock.dir, -0.02); fx.dot.scale.setScalar(0.16);
+    }
+    // charge: an orb growing on the lens, rings closing in on it
+    var orb = 0, rs = [0, 0];
+    SEGS.forEach(function (s) {
+      orb = Math.max(orb, tri(f, [[s.lock, 0], [s.shots[0] - 1, 0.062], [s.shots[0] + 1, 0]]), tri(f, [[s.shots[1] - 8, 0], [s.shots[1] - 1, 0.045], [s.shots[1] + 1, 0]]));
+      (s.lk >= 30 ? [s.lock, s.lock + 15] : [s.lock + 2]).forEach(function (a, j) { if (f >= a && f <= a + 14) rs[j] = 0.30 - 0.26 * (f - a) / 14; });
+    });
+    fx.orb.visible = orb > 0.001; fx.orb.scale.setScalar(orb * 7);
+    fx.rings.forEach(function (r, j) { r.visible = rs[j] > 0; r.scale.setScalar(rs[j] || 1); });
+    // shots: muzzle flash and ring, a bolt flying to the target, impact flash and ring, two quick lights, the target rocks
+    var d = shot ? f - shot.s : -99, T = shot && shot.g, v;
+    v = tri(d, [[-1, 0], [0, 0.17], [2, 0.10], [5, 0]]); fx.flash.visible = v > 0; fx.flash.scale.setScalar(v * 6);
+    fx.mring.visible = d >= 0 && d <= 10; if (fx.mring.visible) { fx.mring.scale.setScalar(0.06 + 0.28 * d / 9.5); fx.mring.material.opacity = 1 - d / 10; }
+    fx.bolt.visible = fx.boltGlow.visible = d >= 0.5 && d <= 4.6;
+    if (fx.bolt.visible) { fx.bolt.position.copy(T.A).lerp(T.B, Math.max(0, Math.min(1, (d - 1) / 3))); fx.bolt.quaternion.setFromUnitVectors(AX_Y, T.dir); fx.boltGlow.position.copy(fx.bolt.position); fx.boltGlow.scale.setScalar(0.55); }
+    v = tri(d, [[4, 0], [5, 0.24], [7, 0.13], [11, 0]]); fx.hit.visible = v > 0; if (v > 0) { fx.hit.position.copy(T.T).addScaledVector(T.dir, -0.05); fx.hit.scale.setScalar(v * 6); }
+    fx.iring.visible = d >= 5 && d <= 15; if (fx.iring.visible) { fx.iring.position.copy(T.T).addScaledVector(T.dir, -0.02); fx.iring.quaternion.setFromUnitVectors(AX_Z, T.dir); fx.iring.scale.setScalar(0.06 + 0.44 * (d - 5) / 9.5); fx.iring.material.opacity = 1 - (d - 5) / 10; }
+    fx.mlight.intensity = 5 * tri(d, [[-1, 0], [0, 1], [6, 0]]);
+    fx.ilight.intensity = 6 * tri(d, [[4, 0], [5, 1], [12, 0]]); if (T) fx.ilight.position.copy(T.T).addScaledVector(T.dir, -0.2);
+    SEGS.forEach(function (s) { s.pivot.rotation.x = 0; });
+    if (T) T.pivot.rotation.x = -7 * D * tri(d, [[4, 0], [7, 1], [14, 0]]);
+  }
+  var playBtn = document.getElementById('btnPlay'), scrub = document.getElementById('scrub'), clock = document.getElementById('clock');
+  function label(el, en, vi) { el.setAttribute('data-en', en); el.setAttribute('data-vi', vi); el.textContent = lang === 'vi' ? vi : en; }
+  function setPlaying(p) { playing = p; if (p) label(playBtn, 'Pause', 'Tạm dừng'); else label(playBtn, 'Play', 'Phát'); }
+  function filmFrame(now) {
+    if (playing && !scrubbing) { filmF += Math.min(100, now - lastNow) * 30 / 1000; if (filmF >= F_END) filmF = 0; }
+    lastNow = now; filmPose(filmF);
+    if (!scrubbing) scrub.value = Math.round(filmF);
+    clock.textContent = (filmF / 30).toFixed(1) + ' s';
+  }
+  function setMode(mode) {
+    if (!ready) return;
+    filmOn = mode === 'film'; stage.classList.toggle('show-film', filmOn); press('modes', 'mode', mode);
+    fx.set.visible = filmOn;
+    var cam = filmOn ? FILM_CAM : HOME; camera.position.copy(cam.pos); controls.target.copy(cam.target);
+    if (filmOn) { filmF = 0; lastNow = performance.now(); setPlaying(true); controls.autoRotate = false; spinBtn.setAttribute('aria-pressed', false); }
+    else {
+      ['laser', 'halo', 'dot', 'orb', 'flash', 'mring', 'bolt', 'boltGlow', 'hit', 'iring'].forEach(function (n) { fx[n].visible = false; });
+      fx.rings.forEach(function (r) { r.visible = false; }); fx.mlight.intensity = fx.ilight.intensity = 0;
+      head.position.x = head.position.y = 0; applySpin();
+    }
+  }
+  var stage = canvas.parentElement;
+  document.getElementById('modes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
+  document.getElementById('btnFilm').addEventListener('click', function () { setMode('film'); });
+  playBtn.addEventListener('click', function () { setPlaying(!playing); });
+  document.getElementById('btnRestart').addEventListener('click', function () { filmF = 0; setPlaying(true); });
+  scrub.addEventListener('input', function () { scrubbing = true; filmF = +scrub.value; });
+  ['change', 'pointerup', 'blur'].forEach(function (ev) { scrub.addEventListener(ev, function () { scrubbing = false; }); });
+
+  // ---------- size and frame loop
+  function resize() {
+    var w = canvas.parentElement.clientWidth, h = canvas.parentElement.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.fov = w / h < 1 ? 40 : 30;               // a taller frame needs a wider lens to keep the prop in view
+    camera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement); else window.addEventListener('resize', resize);
+  resize();
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (ready && !failed) {
+      if (pending === 0) statusEl.style.display = 'none';
+      if (filmOn) filmFrame(now);
+      else {
+        var k = Math.min(1, (now - t0) / (calm ? 1 : DUR)); k = k * k * (3 - 2 * k);
+        cur = {}; for (var n in to) cur[n] = from[n] + (to[n] - from[n]) * k;
+        stepAim(now);
+        pose(cur, calm ? 0 : Math.sin(now / 900) * 0.012 * cur.glow);   // a slow hover once it is awake
+      }
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

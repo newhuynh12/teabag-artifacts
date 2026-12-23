@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drip Customizer: prop sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@900&family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one left-aligned column, 1240px wide; sheets hang on a 12-col grid and keep their own grey paper */
+  --bg:#1c1d1e;
+  --panel:#272829;
+  --line:#3b3d3d;
+  --ink:#e8e2d3;
+  --muted:#a09d94;
+  --orange:#e88136;
+  --cyan:#86d0d9;
+  --paper:#90908b;
+  --display:"Alumni Sans","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;margin:0;text-wrap:balance}
+
+/* header */
+header{padding:clamp(28px,5vw,56px) 0 clamp(20px,3vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:15px;color:var(--muted)}
+.meta .tag{color:var(--bg);background:var(--orange);padding:2px 10px}
+h1{font-size:clamp(64px,11.5vw,168px);letter-spacing:-.01em;margin-top:14px}
+.sub{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin-top:6px}
+.sub b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(28px,4vw,48px);line-height:1;color:var(--orange)}
+.sub span{color:var(--muted);max-width:56ch}
+
+.lang{margin-left:auto;display:inline-flex;border:1px solid var(--line)}
+.lang button{font:600 15px var(--body);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:4px 12px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.lang button:hover:not([aria-pressed="true"]){color:var(--orange)}
+.lang button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* sheets */
+figure{margin:0}
+.sheet{display:block;width:100%;padding:0;border:0;background:var(--paper);cursor:zoom-in;position:relative;overflow:hidden}
+.sheet img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.sheet:hover img{transform:scale(1.015)}
+.sheet:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sheet.white{background:#fff}
+figcaption{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding:14px 0 0}
+figcaption .no{font-family:var(--display);font-weight:900;font-size:44px;line-height:.8;color:var(--orange);font-variant-numeric:tabular-nums}
+figcaption h3{font-size:34px;letter-spacing:.01em}
+figcaption p{grid-column:2;margin:0;color:var(--muted);max-width:62ch}
+
+/* spec strip */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:clamp(20px,3vw,32px) 0 0}
+.spec div{padding:18px 20px 18px 0;min-width:0}
+.spec div+div{border-left:1px solid var(--line);padding-left:20px}
+.spec dt{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--muted)}
+.spec dd{margin:4px 0 0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(30px,3.6vw,46px);line-height:.95}
+.spec small{display:block;font-family:var(--body);font-weight:400;text-transform:none;font-size:16px;line-height:1.35;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(134,208,217,.6);vertical-align:.18em;margin-left:.18em;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(134,208,217,.55)}70%,100%{box-shadow:0 0 0 .5em rgba(134,208,217,0)}}
+
+/* palette */
+.pal{margin-top:clamp(20px,3vw,32px)}
+.bar{display:flex;height:56px;outline:1px solid var(--line)}
+.bar i{display:block;height:100%}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 20px;margin:12px 0 0;padding:0;list-style:none}
+.keys li{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center;min-width:0}
+.keys s{width:14px;height:14px;display:block;border:1px solid rgba(255,255,255,.25)}
+.keys b{font-weight:600}
+.keys code{grid-column:2;font-family:var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.pnote{margin:10px 0 0;color:var(--muted);font-size:16px}
+
+/* sections */
+section{padding-top:clamp(48px,7vw,96px)}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:clamp(18px,2.5vw,28px)}
+.head h2{font-size:clamp(48px,7vw,96px)}
+.head p{margin:0;color:var(--muted);max-width:48ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(28px,4vw,48px) clamp(16px,2.5vw,32px)}
+.grid>*{min-width:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}
+
+footer{margin-top:clamp(56px,8vw,104px);border-top:1px solid var(--line);padding:20px 0 48px;color:var(--muted);font-size:16px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(12,12,13,.96);display:none;grid-template-rows:auto 1fr;z-index:10}
+#lb.on{display:grid}
+#lb .top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px clamp(12px,3vw,28px)}
+#lb .top strong{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;overflow-wrap:anywhere}
+#lb .top strong em{font-style:normal;color:var(--orange);margin-right:.4em}
+#lb .btns{display:flex;gap:8px;flex:none}
+#lb button{font:600 16px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;cursor:pointer}
+#lb button:hover{border-color:var(--orange);color:var(--orange)}
+#lb button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#lb .stage{min-height:0;display:grid;place-items:center;padding:0 clamp(12px,3vw,28px) clamp(12px,3vw,28px);cursor:zoom-out}
+#lb .stage img{max-width:100%;max-height:100%;object-fit:contain;min-height:0;cursor:default}
+
+@media (max-width:820px){
+  .c7,.c6,.c5{grid-column:span 12}
+  .spec{grid-template-columns:repeat(2,1fr)}
+  .spec div:nth-child(3){border-left:0;padding-left:0}
+  .spec div:nth-child(n+3){border-top:1px solid var(--line)}
+  .keys{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:420px){
+  .spec{grid-template-columns:1fr}
+  .spec div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  .sheet img{transition:none}
+  .sheet:hover img{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="meta"><span class="tag">TBG-1483</span><span>[2D] Prop sheet</span><span>Teabag</span><span data-en="Prop · outfit machine">Prop · máy thay đồ</span><span class="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi" aria-pressed="true">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></span></div>
+  <h1>Drip Customizer</h1>
+  <div class="sub"><b data-en="Option 20 · Mecha Cradle · V2">Phương án 20 · Mecha Cradle · V2</b><span data-en="A low deck with a hologram emitter in the middle, two white robot arms holding a top truss with the CUSTOMIZATION sign, one tilted touchscreen right in front of the player and a floor plate with two nuts. White lead, orange and yellow hazard stripes.">Bệ thấp có đế chiếu hologram ở giữa, hai tay robot trắng giữ giàn ngang mang biển CUSTOMIZATION, một màn hình cảm ứng nghiêng ngay trước người chơi và tấm sàn có hai con ốc. Trắng chủ đạo, cam và sọc cảnh báo vàng.</span></div>
+</header>
+
+<figure>
+  <button class="sheet" data-no="00" data-title="Concept 3/4 trước" data-en-title="Concept · 3/4 front"><img src="img/00.jpg" width="2200" height="1650" alt="Concept 3/4 trước của Drip Customizer: bệ trắng có sọc cảnh báo và dải cam, hai tay robot trắng giữ giàn ngang có biển CUSTOMIZATION, hologram nhân vật màu cam tím đứng trên đế chiếu cyan, robot người chơi chạm màn hình cảm ứng nghiêng, tấm sàn hai con ốc phía trước" data-en-alt="3/4 front concept of the Drip Customizer: a white deck with hazard stripes and an orange skirt, two white robot arms holding a top truss with the CUSTOMIZATION sign, an orange and purple character hologram standing on a cyan emitter, a player robot touching the tilted touchscreen, the two-nut floor plate in front"></button>
+  <figcaption><span class="no">00</span><h3 data-en="Concept · 3/4 front">Concept 3/4 trước</h3><p data-en="The locked design in use: the player stands on the plate, touches the screen and sees their own hologram try on the item. The player robot is only there for scale.">Thiết kế đã chốt lúc đang dùng: người chơi đứng trên tấm sàn, chạm màn hình và thấy hologram của chính mình thử món đồ. Robot người chơi chỉ để thấy tỉ lệ.</p></figcaption>
+</figure>
+
+<dl class="spec">
+  <div><dt data-en="States">Trạng thái</dt><dd data-en="In use / Standby">Dùng / Chờ<span class="dot" aria-hidden="true"></span></dd><small data-en="Hologram and item grid on, or a dark screen with only STEP ON PAD. The sign stays lit.">Hologram và lưới đồ sáng, hoặc màn hình tối chỉ còn dòng STEP ON PAD. Biển chữ luôn sáng.</small></div>
+  <div><dt data-en="Height">Chiều cao</dt><dd data-en="≈3.15×">≈3,15×</dd><small data-en="Relative to Clanker, read from the concept (life-size hologram, screen top at head height). A proposal, to be confirmed.">So với Clanker, đọc từ concept (hologram cỡ thật, mép trên màn hình ngang đầu). Là đề xuất, chờ duyệt.</small></div>
+  <div><dt data-en="Screen">Màn hình</dt><dd data-en="1 touchscreen">1 cảm ứng</dd><small data-en="Right in front of the player. Three tabs: owned, locked, shop.">Đặt ngay trước người chơi. Ba tab: đã có, chưa mở, cửa hàng.</small></div>
+  <div><dt>Hologram</dt><dd data-en="Life size">Cỡ thật</dd><small data-en="The player's own figure in the current outfit, always behind the screen, never in front of it.">Hình chính người chơi với bộ đồ đang mặc, luôn đứng sau màn hình, không chắn trước.</small></div>
+</dl>
+
+<div class="pal" aria-label="Tỉ lệ bảy màu chính" data-en-aria-label="Proportion of the seven main colors">
+  <div class="bar"><i style="width:35.6%;background:#f2f0ea"></i><i style="width:19.8%;background:#9a9da3"></i><i style="width:19.8%;background:#34363b"></i><i style="width:14.9%;background:#0c0b0a"></i><i style="width:4%;background:#e88136"></i><i style="width:4%;background:#7eb3bd"></i><i style="width:1.9%;background:#f2c121"></i></div>
+  <ul class="keys">
+    <li><s style="background:#f2f0ea"></s><b data-en="White armour · 36%">Trắng giáp · 36%</b><code>#F2F0EA</code></li>
+    <li><s style="background:#9a9da3"></s><b data-en="Grey joints · 20%">Xám khớp · 20%</b><code>#9A9DA3</code></li>
+    <li><s style="background:#34363b"></s><b data-en="Dark grey frame · 20%">Xám đen khung · 20%</b><code>#34363B</code></li>
+    <li><s style="background:#0c0b0a"></s><b data-en="Black glass and stripes · 15%">Kính đen và sọc đen · 15%</b><code>#0C0B0A</code></li>
+    <li><s style="background:#e88136"></s><b data-en="Orange accent · 4%">Cam nhấn · 4%</b><code>#E88136</code></li>
+    <li><s style="background:#7eb3bd"></s><b data-en="Cyan light and hologram · 4%">Cyan đèn và hologram · 4%</b><code>#7EB3BD</code></li>
+    <li><s style="background:#f2c121"></s><b data-en="Hazard yellow · 2%">Vàng cảnh báo · 2%</b><code>#F2C121</code></li>
+  </ul>
+  <p class="pnote" data-en="Design codes, used when painting the model. Sheet 10 also gives the codes read from the concept.">Mã thiết kế, dùng khi tô model. Sheet 10 ghi thêm mã đo trên concept.</p>
+</div>
+
+<section>
+  <div class="head"><h2 data-en="Views">Các góc nhìn</h2><p data-en="The side with the touchscreen and the floor plate is the front. Click a sheet to view it large.">Mặt có màn hình cảm ứng và tấm sàn là mặt trước. Bấm vào một sheet để xem lớn.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="01" data-title="Turnaround · Đang dùng" data-en-title="Turnaround · In use"><img loading="lazy" src="img/01.jpg" width="2200" height="1238" alt="Turnaround lúc đang dùng: mặt trước, mặt bên, mặt sau và mặt trên, hologram bật, màn hình có lưới đồ" data-en-alt="Turnaround in use: front, side, back and top, hologram on, item grid on the screen"></button>
+      <figcaption><span class="no">01</span><h3 data-en="Turnaround · In use">Turnaround · Đang dùng</h3><p data-en="Front, side, back and top with the hologram on. The side view shows the tilted screen in front, the emitter in the middle and the arms at the back.">Front, side, back và top khi hologram bật. Mặt bên cho thấy màn hình nghiêng ở trước, đế chiếu ở giữa và tay robot ở sau.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="02" data-title="Turnaround · Chờ" data-en-title="Turnaround · Standby"><img loading="lazy" src="img/02.jpg" width="2200" height="1238" alt="Turnaround lúc chờ: không hologram, màn hình tối chỉ còn dòng STEP ON PAD, tấm sàn tắt, biển chữ vẫn sáng" data-en-alt="Turnaround in standby: no hologram, a dark screen with only STEP ON PAD, the floor plate unlit, the sign still lit"></button>
+      <figcaption><span class="no">02</span><h3 data-en="Turnaround · Standby">Turnaround · Chờ</h3><p data-en="The same four views with nobody on the plate: no hologram, the emitter keeps only a dim ring, the screen shows STEP ON PAD, the sign stays lit.">Cùng bốn góc khi không ai đứng trên tấm: không hologram, đế chiếu chỉ còn vòng đèn dịu, màn hình ghi STEP ON PAD, biển chữ vẫn sáng.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="03" data-title="3/4 sau" data-en-title="3/4 back"><img loading="lazy" src="img/03.jpg" width="2200" height="1650" alt="Góc 3/4 sau: bên trái lúc đang dùng thấy lưng hologram, bên phải lúc chờ" data-en-alt="3/4 back views: in use at the left with the back of the hologram, standby at the right"></button>
+      <figcaption><span class="no">03</span><h3 data-en="3/4 back">3/4 sau</h3><p data-en="Behind-left in use, behind-right in standby. Hazard band and orange skirt all round, the dark back of the sign and the screen.">Sau bên trái lúc dùng, sau bên phải lúc chờ. Dải cảnh báo và dải cam chạy quanh bệ, lưng biển chữ và lưng màn hình tối.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="05" data-title="Giả lập 3D" data-en-title="3D simulation"><img loading="lazy" src="img/05.jpg" width="2200" height="1650" alt="Hình giả lập 3D của hai trạng thái đang dùng và chờ với ánh sáng studio và chất liệu" data-en-alt="3D simulation of the in-use and standby states with studio lighting and materials"></button>
+      <figcaption><span class="no">05</span><h3 data-en="3D simulation">Giả lập 3D</h3><p data-en="A painting that simulates materials and lighting in 3D for both states, no outlines; not an actual model yet.">Hình vẽ mô phỏng chất liệu và ánh sáng khi lên 3D cho cả hai trạng thái, không viền đen, chưa phải model thật.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="04" data-title="Góc thấp và góc cao" data-en-title="Low and high angle"><img loading="lazy" src="img/04.jpg" width="2200" height="1238" alt="Drip Customizer lúc đang dùng nhìn từ góc thấp và từ góc cao" data-en-alt="The Drip Customizer in use, seen from a low angle and from a high angle"></button>
+      <figcaption><span class="no">04</span><h3 data-en="Low and high angle">Góc thấp và góc cao</h3><p data-en="From a low angle, the arms and the sign tower over the player; from above, the layout of the deck, the emitter and the screen.">Nhìn từ thấp, hai tay robot và biển chữ cao vượt người chơi; nhìn từ trên xuống thấy bố cục bệ, đế chiếu và màn hình.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Construction">Cấu tạo</h2><p data-en="Dimensions in four orthographic views and the separated parts.">Kích thước theo bốn mặt chiếu và các bộ phận tách rời.</p></div>
+  <div class="grid">
+    <figure class="c6">
+      <button class="sheet white" data-no="06" data-title="Bản vẽ kỹ thuật" data-en-title="Technical drawing"><img loading="lazy" src="img/06.jpg" width="2048" height="2048" alt="Bản vẽ kỹ thuật nét đen trên nền trắng: mặt trước, mặt bên, mặt trên và mặt sau" data-en-alt="Technical drawing in black line on white: front, side, top and back"></button>
+      <figcaption><span class="no">06</span><h3 data-en="Technical drawing">Bản vẽ kỹ thuật</h3><p data-en="Front, side, top and back drawn fully flat, with dimension lines (no numbers yet).">Front, side, top và back vẽ phẳng hoàn toàn, có đường gióng kích thước (chưa ghi số).</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="07" data-title="Tách bộ phận" data-en-title="Exploded parts"><img loading="lazy" src="img/07.jpg" width="2048" height="2048" alt="Hình tách bộ phận: bệ, đế chiếu, hai tay robot, giàn ngang và biển chữ, đầu kẹp, màn hình, tấm sàn" data-en-alt="Exploded parts: deck, emitter, two robot arms, top truss and sign, clamps, screen, floor plate"></button>
+      <figcaption><span class="no">07</span><h3 data-en="Exploded parts">Tách bộ phận</h3><p data-en="The deck with its corner blocks, the hologram emitter, the two jointed arms, the top truss with the CUSTOMIZATION sign fixed on it as on the concept, the clamp heads, the touchscreen on its mount and the floor plate.">Bệ với các khối góc, đế chiếu hologram, hai tay robot có khớp, giàn ngang có biển CUSTOMIZATION gắn liền như concept, đầu kẹp, màn hình cảm ứng trên giá và tấm sàn.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Parts">Bộ phận</h2><p data-en="One sheet per part: a 3/4 view and four orthographic views, its place on the machine, estimated size, colours and materials. Sizes follow the proposed ≈3.15× height.">Mỗi bộ phận một sheet: hình 3/4 và bốn mặt chiếu, vị trí trên máy, kích thước ước lượng, màu và chất liệu. Kích thước theo chiều cao đề xuất ≈3,15×.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="20" data-title="Danh sách bộ phận" data-en-title="Parts index"><img loading="lazy" src="img/20.jpg" data-en-src="img/20_en.jpg" width="2200" height="1158" alt="Danh sách bộ phận: hình tách bộ phận đánh số 1 đến 8 bên trái, bảng tên, số lượng, kích thước và chất liệu bên phải" data-en-alt="Parts index: the exploded view numbered 1 to 8 at the left, a table of names, quantities, sizes and materials at the right"></button>
+      <figcaption><span class="no">20</span><h3 data-en="Parts index">Danh sách bộ phận</h3><p data-en="Eight parts numbered on the exploded view, with quantity, estimated size and the material numbers of sheet 12. The hologram is an effect, not a part.">Tám bộ phận đánh số trên hình tách bộ phận, kèm số lượng, kích thước ước lượng và số chất liệu của tờ 12. Hologram là hiệu ứng, không phải bộ phận.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="21" data-title="Bệ" data-en-title="Base deck"><img loading="lazy" src="img/21.jpg" data-en-src="img/21_en.jpg" width="2200" height="1178" alt="Sheet bộ phận bệ: hình 3/4 bệ trắng có khối góc xám đen, dải cam và sọc cảnh báo, bốn mặt chiếu, vị trí trên máy, kích thước, màu, chất liệu và ghi chú" data-en-alt="Base deck part sheet: a 3/4 view of the white deck with dark grey corner blocks, orange skirt and hazard stripes, four orthographic views, its place on the machine, size, colours, materials and notes"></button>
+      <figcaption><span class="no">21</span><h3 data-en="Base deck">Bệ</h3><p data-en="The main frame, 1.93 × 1.47 m: square sockets for the arms, a centre well for the emitter, the screen mount at the front.">Khung chính 1,93 × 1,47 m: ổ vuông cho hai tay, giếng giữa cho đế chiếu, chỗ bắt giá màn hình ở mặt trước.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="22" data-title="Đế chiếu hologram" data-en-title="Hologram emitter"><img loading="lazy" src="img/22.jpg" data-en-src="img/22_en.jpg" width="2200" height="1178" alt="Sheet bộ phận đế chiếu: đĩa kính cyan phát sáng trong vòng răng xám đen có đèn, bốn mặt chiếu và thông tin" data-en-alt="Emitter part sheet: a glowing cyan glass disc inside a toothed dark grey ring with lights, four orthographic views and details"></button>
+      <figcaption><span class="no">22</span><h3 data-en="Hologram emitter">Đế chiếu hologram</h3><p data-en="A cyan glass disc inside a toothed ring with round lights. The hologram is an effect, not part of this mesh.">Đĩa kính cyan trong vòng răng có đèn tròn. Hologram là hiệu ứng, không thuộc mesh này.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="23" data-title="Tay robot trái" data-en-title="Left robot arm"><img loading="lazy" src="img/23.jpg" data-en-src="img/23_en.jpg" width="2200" height="1178" alt="Sheet bộ phận tay robot trái: tay trắng hai đoạn có khớp xám, sọc cảnh báo, đế bắt vít, bốn mặt chiếu và thông tin" data-en-alt="Left arm part sheet: a two-segment white arm with grey joints, hazard stripes and a bolted base, four orthographic views and details"></button>
+      <figcaption><span class="no">23</span><h3 data-en="Left robot arm">Tay robot trái</h3><p data-en="1.56 m tall, bends inward at the elbow, all white armour with hazard stripes. Static.">Cao 1,56 m, gập vào trong ở khớp khuỷu, toàn giáp trắng có sọc cảnh báo. Đứng yên.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="24" data-title="Tay robot phải" data-en-title="Right robot arm"><img loading="lazy" src="img/24.jpg" data-en-src="img/24_en.jpg" width="2200" height="1178" alt="Sheet bộ phận tay robot phải: đối xứng với tay trái, có tấm cam ở đoạn dưới, bốn mặt chiếu và thông tin" data-en-alt="Right arm part sheet: the mirror of the left arm with an orange plate on the lower segment, four orthographic views and details"></button>
+      <figcaption><span class="no">24</span><h3 data-en="Right robot arm">Tay robot phải</h3><p data-en="The mirror of the left arm, plus an orange plate on the front of the lower segment as on the concept.">Đối xứng gương với tay trái, thêm tấm cam ở mặt trước đoạn dưới như trên concept.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="25" data-title="Đầu kẹp" data-en-title="Clamp head"><img loading="lazy" src="img/25.jpg" data-en-src="img/25_en.jpg" width="2200" height="1178" alt="Sheet bộ phận đầu kẹp: cổ tay tròn, giá khớp và hai má kẹp có đệm tối, bốn mặt chiếu và thông tin" data-en-alt="Clamp part sheet: a round wrist, a jointed bracket and two jaws with dark pads, four orthographic views and details"></button>
+      <figcaption><span class="no">25</span><h3 data-en="Clamp head">Đầu kẹp</h3><p data-en="Two identical, mirrored, each plugged into the inner wrist socket of one arm.">Hai cái giống nhau, lắp gương, cắm vào ổ cổ tay mặt trong của mỗi tay robot.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="26" data-title="Giàn ngang và biển CUSTOMIZATION" data-en-title="Top truss and CUSTOMIZATION sign"><img loading="lazy" src="img/26.jpg" data-en-src="img/26_en.jpg" width="2200" height="1211" alt="Sheet bộ phận giàn ngang và biển: biển CUSTOMIZATION sáng vàng ấm gắn liền giữa dầm giàn xám đen, giàn chạy vào hai đầu biển, bốn mặt chiếu và thông tin" data-en-alt="Truss and sign part sheet: the CUSTOMIZATION sign lit in warm yellow, fixed in the middle of the dark grey truss beam that runs into both of its ends, four orthographic views and details"></button>
+      <figcaption><span class="no">26</span><h3 data-en="Top truss and CUSTOMIZATION sign">Giàn ngang và biển CUSTOMIZATION</h3><p data-en="One solid piece as on the concept: the 1.32 m beam runs straight into both ends of the sign at its mid-height, no tabs, no gap. The letters are always lit.">Một khối liền như concept: giàn dài 1,32 m chạy thẳng vào hai đầu biển ở giữa chiều cao biển, không tai, không khe. Chữ luôn sáng.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="27" data-title="Màn hình cảm ứng và giá" data-en-title="Touchscreen and mount"><img loading="lazy" src="img/27.jpg" data-en-src="img/27_en.jpg" width="2200" height="1211" alt="Sheet bộ phận màn hình: màn hình nghiêng có ô đồ và tab, treo giữa hai giá xám đen, bốn mặt chiếu và thông tin" data-en-alt="Touchscreen part sheet: a tilted screen with item tiles and tabs between two dark grey brackets, four orthographic views and details"></button>
+      <figcaption><span class="no">27</span><h3 data-en="Touchscreen and mount">Màn hình cảm ứng và giá</h3><p data-en="Hangs between two upright brackets on round axles, tilted back about 35°, the top edge at Clanker head height.">Treo giữa hai giá đứng trên hai trục tròn, nghiêng ra sau khoảng 35°, mép trên ngang đầu Clanker.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="28" data-title="Tấm sàn hai con ốc" data-en-title="Two-nut floor plate"><img loading="lazy" src="img/28.jpg" data-en-src="img/28_en.jpg" width="2200" height="1178" alt="Sheet bộ phận tấm sàn: tấm kim loại xám đen vát góc có hai icon con ốc, bốn mặt chiếu và thông tin" data-en-alt="Floor plate part sheet: a dark grey metal plate with cut corners and two nut icons, four orthographic views and details"></button>
+      <figcaption><span class="no">28</span><h3 data-en="Two-nut floor plate">Tấm sàn hai con ốc</h3><p data-en="A 0.60 × 0.36 m plate where the player stands; the two nut icons glow cyan when occupied.">Tấm 0,60 × 0,36 m nơi người chơi đứng; hai icon con ốc sáng cyan khi có người.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Color, material and scale">Màu, chất liệu và scale</h2><p data-en="The main colors, surface materials and size against the character.">Các màu chính, chất liệu bề mặt và kích thước so với nhân vật.</p></div>
+  <div class="grid">
+    <figure class="c6">
+      <button class="sheet" data-no="10" data-title="Bảng màu" data-en-title="Color palette"><img loading="lazy" src="img/10.jpg" data-en-src="img/10_en.jpg" width="2200" height="1375" alt="Bảng màu: trắng giáp, cam nhấn, vàng cảnh báo, xám đen khung, xám khớp, đen, cyan đèn và hologram, và thanh tỉ lệ màu" data-en-alt="Color palette: white armour, orange accent, hazard yellow, dark grey frame, grey joints, black, cyan light and hologram, and the proportion bar"></button>
+      <figcaption><span class="no">10</span><h3 data-en="Color palette">Bảng màu</h3><p data-en="Each swatch shows the color read from the concept and, inset, the design code. Proportions are an estimate in use.">Mỗi mẫu có màu đo trên concept và, trong ô nhỏ, mã thiết kế. Tỉ lệ là ước lượng lúc đang dùng.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="11" data-title="Scale"><img loading="lazy" src="img/11.jpg" data-en-src="img/11_en.jpg" width="2200" height="939" alt="Bảng scale: silhouette mặt trước và mặt bên đứng trên mặt đất cạnh Clanker, cao khoảng 3,15 lần nhân vật, máy tính lobby in xám bên phải để so" data-en-alt="Scale sheet: front and side silhouettes on the ground beside Clanker, about 3.15 times the character height, the lobby computer in grey at the right for comparison"></button>
+      <figcaption><span class="no">11</span><h3>Scale</h3><p data-en="No Drip machine exists in the game yet, so the size is read from the concept: a life-size hologram and the screen top at Clanker's head height. A proposal, next to the lobby computer (1.41×).">Game chưa có máy Drip nên kích thước đọc từ concept: hologram cỡ thật, mép trên màn hình ngang đầu Clanker. Là đề xuất, đặt cạnh máy tính lobby (1,41×) để so.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="12" data-title="Bảng chất liệu" data-en-title="Material board"><img loading="lazy" src="img/12.jpg" data-en-src="img/12_en.jpg" width="2200" height="1225" alt="Bảng chất liệu: sáu hình mẫu cho trắng giáp, cam nhấn, xám đen và xám khớp, sọc cảnh báo, kính màn hình, cyan và hologram, đánh số theo vị trí trên máy" data-en-alt="Material board: six samples for white armour, orange accent, dark grey and joints, hazard stripes, screen glass, cyan and hologram, numbered by position on the machine"></button>
+      <figcaption><span class="no">12</span><h3 data-en="Material board">Bảng chất liệu</h3><p data-en="The Beam Cannon material family: clean metal, no scratches, a supercar finish, plus hazard stripes, touch glass and the see-through hologram. Six samples, numbered by where they sit on the machine.">Cùng họ chất liệu với Beam Cannon: kim loại sạch, không trầy xước, hoàn thiện như siêu xe, thêm sọc cảnh báo, kính cảm ứng và hologram trong suốt. Sáu hình mẫu đánh số theo vị trí trên máy.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Animation</h2><p data-en="From standby to trying on and buying an item, simulated from the concept.">Từ lúc chờ tới khi thử và mua một món đồ, giả lập từ concept.</p></div>
+  <div class="grid">
+    <figure class="c7">
+      <button class="sheet" data-no="13" data-title="Hướng dẫn animation" data-en-title="Animation guide"><img loading="lazy" src="img/13.jpg" data-en-src="img/13_en.jpg" width="2200" height="1203" alt="Bảng hướng dẫn animation: chờ, đứng lên tấm, khởi động, chọn đồ, thử đồ, mặc hoặc mua, về chờ, kèm khởi động và thử đồ từng bước, ghi chú và thanh timeline" data-en-alt="Animation guide: standby, step on pad, boot, browse, try on, equip or buy, back to standby, with boot and try-on step by step, notes and a timeline"></button>
+      <figcaption><span class="no">13</span><h3 data-en="Animation guide">Hướng dẫn animation</h3><p data-en="Standby, step on the two-nut plate (no touch), boot (a scan line down the screen, the hologram builds up from the emitter), browse, try on (the part flashes and swaps), equip or buy, then back to standby 5 s after the player steps off. The deck and arms never move. Durations are a proposal.">Chờ, đứng lên tấm hai con ốc (không cần chạm), khởi động (vạch quét chạy xuống màn hình, hologram dựng từ đế lên), chọn đồ, thử đồ (bộ phận loé rồi đổi), mặc hoặc mua, rồi về chờ 5 giây sau khi người chơi rời tấm. Bệ và tay robot không chuyển động. Thời lượng là đề xuất.</p></figcaption>
+    </figure>
+    <figure class="c5">
+      <button class="sheet" data-no="13" data-title="Animation chạy động" data-en-title="Animation playback"><img loading="lazy" src="img/13.gif" data-en-src="img/13_en.gif" width="640" height="547" alt="Ảnh động: người chơi đứng lên tấm, máy khởi động và dựng hologram, thử một giáp ngực mới, rời tấm rồi máy về chờ, lặp lại sau khoảng 9 giây" data-en-alt="Animated loop: a player steps on the plate, the machine boots and builds the hologram, a new chest piece is tried on, the player steps off and the machine goes back to standby, repeating about every 9 seconds"></button>
+      <figcaption><span class="no">13</span><h3 data-en="Animation playback">Animation chạy động</h3><p data-en="The whole sequence as a loop, with the step name under each frame.">Cả chuỗi chạy lặp, tên bước ghi dưới mỗi khung hình.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer><span data-en="Drip Customizer · Option 20 Mecha Cradle V2 · TBG-1483 (concept TBG-1482)">Drip Customizer · Phương án 20 Mecha Cradle V2 · TBG-1483 (concept TBG-1482)</span><span data-en="Each sheet number is its file number in the Concept sheet sources folder.">Số của mỗi sheet là số file trong thư mục Concept sheet sources.</span></footer>
+
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Xem sheet ở kích thước lớn" data-en-aria-label="View the sheet at large size">
+  <div class="top">
+    <strong id="lbt"></strong>
+    <div class="btns"><button id="lbp" type="button" aria-label="Sheet trước" data-en-aria-label="Previous sheet" data-en="← Prev">← Trước</button><button id="lbn" type="button" aria-label="Sheet sau" data-en-aria-label="Next sheet" data-en="Next →">Sau →</button><button id="lbx" type="button" data-en="Close">Đóng</button></div>
+  </div>
+  <div class="stage" id="lbs"><img id="lbi" alt=""></div>
+</div>
+
+<script>
+(function(){
+  var sheets=[].slice.call(document.querySelectorAll('.sheet'));
+  var lb=document.getElementById('lb'),img=document.getElementById('lbi'),ttl=document.getElementById('lbt');
+  var cur=-1,last=null;
+  function show(i){
+    cur=(i+sheets.length)%sheets.length;
+    var s=sheets[cur],im=s.querySelector('img');
+    img.src=im.getAttribute('src');img.alt=im.alt;
+    ttl.innerHTML='';var e=document.createElement('em');e.textContent=s.dataset.no;ttl.appendChild(e);ttl.appendChild(document.createTextNode(s.dataset.title));
+  }
+  function open(i){last=document.activeElement;show(i);lb.classList.add('on');document.body.style.overflow='hidden';document.getElementById('lbx').focus();}
+  function close(){lb.classList.remove('on');document.body.style.overflow='';if(last)last.focus();}
+  sheets.forEach(function(s,i){s.addEventListener('click',function(){open(i);});});
+  document.getElementById('lbx').addEventListener('click',close);
+  document.getElementById('lbp').addEventListener('click',function(){show(cur-1);});
+  document.getElementById('lbn').addEventListener('click',function(){show(cur+1);});
+  document.getElementById('lbs').addEventListener('click',function(e){if(e.target!==img)close();});
+
+  var AT=['title','alt','aria-label','src'];
+  function real(a){return a==='title'?'data-title':a;}
+  [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.setAttribute('data-vi',e.textContent);});
+  AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute('data-vi-'+a,e.getAttribute(real(a)));});});
+  function setLang(l){
+    [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.textContent=e.getAttribute('data-'+l);});
+    AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute(real(a),e.getAttribute('data-'+l+'-'+a));});});
+    document.documentElement.lang=l;
+    [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false');});
+    try{localStorage.setItem('drip-sheet-lang',l);}catch(e){}
+    if(lb.classList.contains('on'))show(cur);
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.addEventListener('click',function(){setLang(b.dataset.l);});});
+  var saved=null;try{saved=localStorage.getItem('drip-sheet-lang');}catch(e){}
+  if(saved==='en')setLang('en');
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(cur-1);
+    else if(e.key==='ArrowRight')show(cur+1);
+  });
+})();
+</script>
+</body>
+</html>

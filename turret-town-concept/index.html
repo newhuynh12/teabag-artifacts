@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turret Town concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@900&family=Barlow+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one left-aligned column, 1240px wide; sheets hang on a 12-col grid and keep their own grey paper */
+  --bg:#1c1d1e;
+  --panel:#272829;
+  --line:#3b3d3d;
+  --ink:#e8e2d3;
+  --muted:#a09d94;
+  --orange:#fa640e;
+  --cyan:#f94141;
+  --paper:#90908b;
+  --display:"Alumni Sans","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;margin:0;text-wrap:balance}
+
+/* header */
+header{padding:clamp(28px,5vw,56px) 0 clamp(20px,3vw,32px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:15px;color:var(--muted)}
+.meta .tag{color:var(--bg);background:var(--orange);padding:2px 10px}
+h1{font-size:clamp(72px,15vw,208px);letter-spacing:-.01em;margin-top:14px}
+.sub{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;margin-top:6px}
+.sub b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(28px,4vw,48px);line-height:1;color:var(--orange)}
+.sub span{color:var(--muted);max-width:56ch}
+
+.lang{margin-left:auto;display:inline-flex;border:1px solid var(--line)}
+.lang button{font:600 15px var(--body);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:4px 12px;cursor:pointer}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.lang button:hover:not([aria-pressed="true"]){color:var(--orange)}
+.lang button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* sheets */
+figure{margin:0}
+.sheet{display:block;width:100%;padding:0;border:0;background:var(--paper);cursor:zoom-in;position:relative;overflow:hidden}
+.sheet img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.sheet:hover img{transform:scale(1.015)}
+.sheet:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.sheet.white{background:#fff}
+figcaption{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding:14px 0 0}
+figcaption .no{font-family:var(--display);font-weight:900;font-size:44px;line-height:.8;color:var(--orange);font-variant-numeric:tabular-nums}
+figcaption h3{font-size:34px;letter-spacing:.01em}
+figcaption p{grid-column:2;margin:0;color:var(--muted);max-width:62ch}
+
+/* spec strip */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:clamp(20px,3vw,32px) 0 0}
+.spec div{padding:18px 20px 18px 0;min-width:0}
+.spec div+div{border-left:1px solid var(--line);padding-left:20px}
+.spec dt{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--muted)}
+.spec dd{margin:4px 0 0;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(30px,3.6vw,46px);line-height:.95}
+.spec small{display:block;font-family:var(--body);font-weight:400;text-transform:none;font-size:16px;line-height:1.35;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(249,71,68,.6);vertical-align:.18em;margin-left:.18em;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(249,71,68,.55)}70%,100%{box-shadow:0 0 0 .5em rgba(249,71,68,0)}}
+
+/* palette */
+.pal{margin-top:clamp(20px,3vw,32px)}
+.bar{display:flex;height:56px}
+.bar i{display:block;height:100%}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 20px;margin:12px 0 0;padding:0;list-style:none}
+.keys li{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;align-items:center;min-width:0}
+.keys s{width:14px;height:14px;display:block;border:1px solid rgba(255,255,255,.25)}
+.keys b{font-weight:600}
+.keys code{grid-column:2;font-family:var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* sections */
+section{padding-top:clamp(48px,7vw,96px)}
+.head{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:clamp(18px,2.5vw,28px)}
+.head h2{font-size:clamp(48px,7vw,96px)}
+.head p{margin:0;color:var(--muted);max-width:48ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(28px,4vw,48px) clamp(16px,2.5vw,32px)}
+.grid>*{min-width:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}
+
+footer{margin-top:clamp(56px,8vw,104px);border-top:1px solid var(--line);padding:20px 0 48px;color:var(--muted);font-size:16px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(12,12,13,.96);display:none;grid-template-rows:auto 1fr;z-index:10}
+#lb.on{display:grid}
+#lb .top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px clamp(12px,3vw,28px)}
+#lb .top strong{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:28px;line-height:1;overflow-wrap:anywhere}
+#lb .top strong em{font-style:normal;color:var(--orange);margin-right:.4em}
+#lb .btns{display:flex;gap:8px;flex:none}
+#lb button{font:600 16px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;cursor:pointer}
+#lb button:hover{border-color:var(--orange);color:var(--orange)}
+#lb button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#lb .stage{min-height:0;display:grid;place-items:center;padding:0 clamp(12px,3vw,28px) clamp(12px,3vw,28px);cursor:zoom-out}
+#lb .stage img{max-width:100%;max-height:100%;object-fit:contain;min-height:0;cursor:default}
+
+@media (max-width:820px){
+  .c7,.c6,.c5{grid-column:span 12}
+  .spec{grid-template-columns:repeat(2,1fr)}
+  .spec div:nth-child(3){border-left:0;padding-left:0}
+  .spec div:nth-child(n+3){border-top:1px solid var(--line)}
+  .keys{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:420px){
+  .spec{grid-template-columns:1fr}
+  .spec div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  .sheet img{transition:none}
+  .sheet:hover img{transform:none}
+}
+
+.script{width:100%;border-collapse:collapse;margin-top:clamp(28px,4vw,48px)}
+.script caption{text-align:left;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:34px;line-height:1;padding-bottom:12px}
+.script th,.script td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;border-top:1px solid var(--line)}
+.script th{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:30px;line-height:1;white-space:nowrap}
+.script th span{color:var(--orange);display:inline-block;width:1.1em;font-variant-numeric:tabular-nums}
+.script .d{color:var(--orange);font-weight:600;white-space:nowrap}
+.script td:last-child{color:var(--muted);max-width:60ch}
+@media (max-width:820px){.script,.script tbody,.script tr,.script th,.script td{display:block}.script th{border-top:1px solid var(--line);padding-bottom:2px}.script td{border:0;padding:2px 0}.script td:last-child{padding-bottom:14px}.script th,.script .d{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="meta"><span class="tag">TBG-1278</span><span>[2D] Concept</span><span>Teabag</span><span>Prop · capsule &amp; turret</span><div class="lang" role="group" aria-label="Ngôn ngữ" data-en-aria-label="Language"><button type="button" data-l="vi" aria-pressed="true" title="Tiếng Việt">VI</button><button type="button" data-l="en" aria-pressed="false" title="English">EN</button></div></div>
+  <h1>Turret Town</h1>
+  <div class="sub"><b>Option 44 · Tumble Cube</b><span data-en="A cube that sleeps on its base. When triggered, the head hovers, rotates freely on all three axes and opens a red eye to aim and fire. No gun barrel.">Một khối vuông nằm ngủ trên đế. Khi kích hoạt, đầu bay lơ lửng, xoay tự do theo cả ba trục và mở một con mắt đỏ để ngắm bắn. Không có nòng súng.</span></div>
+</header>
+
+<figure>
+  <button class="sheet" data-no="00" data-title="Concept 3/4 trước" data-en-title="3/4 front concept"><img src="img/00.jpg" width="2200" height="1650" alt="Concept 3/4 trước của turret: bên trái là trạng thái ngủ, ở giữa là đang thức dậy với mắt mở nửa chừng, bên phải là hoạt động với đầu nghiêng và mắt đỏ mở hẳn" data-en-alt="3/4 front concept of the turret: sleeping state on the left, waking up with the eye half open in the middle, active with a tilted head and the red eye fully open on the right"></button>
+  <figcaption><span class="no">00</span><h3 data-en="3/4 front concept">Concept 3/4 trước</h3><p data-en="Left to right: sleeping, waking up, active. The eye frame is on all three states; only the shutter inside changes. The orange and white dividing line has a chamfered step on the side faces.">Từ trái sang: ngủ, thức dậy, hoạt động. Khung mắt có ở cả ba trạng thái, chỉ màng chắn bên trong thay đổi. Đường chia cam và trắng gãy bậc vát ở các mặt bên.</p></figcaption>
+</figure>
+
+<dl class="spec">
+  <div><dt data-en="State">Trạng thái</dt><dd><bdi data-en="Sleeping / Active">Ngủ / Hoạt động</bdi><span class="dot" aria-hidden="true"></span></dd><small data-en="The head rests on the base, or hovers with the red eye open.">Đầu nằm trên đế, hoặc bay lơ lửng với mắt đỏ mở.</small></div>
+  <div><dt data-en="Height">Chiều cao</dt><dd data-en="0.63× / 0.70×">0,63× / 0,70×</dd><small data-en="Relative to character height, sleeping then active. When active, the top of the turret is level with the character&#x27;s shoulder.">So với chiều cao nhân vật, ngủ rồi hoạt động. Lúc hoạt động đỉnh đầu turret ngang vai nhân vật.</small></div>
+  <div><dt data-en="Eye">Mắt</dt><dd data-en="Iris shutter">Màng Iris</dd><small data-en="Six blades rotate open like a camera lens; shots come out of the eye.">Sáu lá chắn xoay mở như ống kính; đạn bắn ra từ mắt.</small></div>
+  <div><dt data-en="Moving parts">Bộ phận động</dt><dd data-en="1 head cube">1 khối đầu</dd><small data-en="The head lifts and rotates freely on all three axes; the base stays still.">Đầu nâng lên và xoay tự do theo cả ba trục; đế đứng yên.</small></div>
+</dl>
+
+<div class="pal" aria-label="Tỉ lệ năm màu chính" data-en-aria-label="Share of the five main colours">
+  <div class="bar"><i style="width:54%;background:#302d31"></i><i style="width:28%;background:#fa640e"></i><i style="width:14%;background:#f3e9d4"></i><i style="width:2%;background:#f94141"></i><i style="width:2%;background:#f2c121"></i></div>
+  <ul class="keys" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <li><s style="background:#302d31"></s><b data-en="Charcoal · 54%">Xám than · 54%</b><code>#302D31</code></li>
+    <li><s style="background:#fa640e"></s><b data-en="Orange · 28%">Cam · 28%</b><code>#FA640E</code></li>
+    <li><s style="background:#f3e9d4"></s><b data-en="Off-white · 14%">Trắng ngà · 14%</b><code>#F3E9D4</code></li>
+    <li><s style="background:#f94141"></s><b data-en="Light red · 2%">Đỏ đèn · 2%</b><code>#F94141</code></li>
+    <li><s style="background:#f2c121"></s><b data-en="Trim yellow · 2%">Vàng chỉ · 2%</b><code>#F2C121</code></li>
+  </ul>
+</div>
+
+<section>
+  <div class="head"><h2 data-en="Views">Các góc nhìn</h2><p data-en="The face with the eye is the front. Click a sheet to enlarge it.">Mặt có con mắt là mặt trước. Bấm vào một sheet để xem lớn.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="01" data-title="Turnaround · Ngủ" data-en-title="Turnaround · Sleeping"><img loading="lazy" src="img/01.jpg" width="2200" height="1238" alt="Turnaround trạng thái ngủ: mặt trước, mặt bên, mặt sau và mặt trên" data-en-alt="Turnaround of the sleeping state: front, side, back and top"></button>
+      <figcaption><span class="no">01</span><h3 data-en="Turnaround · Sleeping">Turnaround · Ngủ</h3><p data-en="Front, side, back and top. Only the front has the eye; on the side faces the orange trapezoid steps down, on the back face the trapezoid points up, with the yellow trim and corner screws.">Front, side, back và top. Chỉ mặt trước có mắt; mặt bên có hình thang cam lấn xuống, mặt sau có hình thang ngược lên, kèm chỉ vàng và ốc ở góc.</p></figcaption>
+    </figure>
+    <figure class="c12">
+      <button class="sheet" data-no="02" data-title="Turnaround · Hoạt động" data-en-title="Turnaround · Active"><img loading="lazy" src="img/02.jpg" width="2200" height="1238" alt="Turnaround trạng thái hoạt động: đầu bay lơ lửng trên đế, mắt đỏ mở, bốn góc nhìn" data-en-alt="Turnaround of the active state: the head hovers above the base, red eye open, four views"></button>
+      <figcaption><span class="no">02</span><h3 data-en="Turnaround · Active">Turnaround · Hoạt động</h3><p data-en="The same four views once the head has left the base. The emitter plate on top of the base glows red and the four slot lights around the eye are on.">Cùng bốn góc khi đầu đã nhấc khỏi đế. Tấm phát ở mặt trên của đế sáng đỏ, bốn khe đèn quanh mắt bật.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="03" data-title="3/4 sau" data-en-title="3/4 back"><img loading="lazy" src="img/03.jpg" width="2200" height="1650" alt="Góc 3/4 sau của trạng thái ngủ và trạng thái hoạt động với đầu nghiêng" data-en-alt="3/4 back view of the sleeping state and of the active state with the head tilted"></button>
+      <figcaption><span class="no">03</span><h3 data-en="3/4 back">3/4 sau</h3><p data-en="Both states seen from behind. The back face has no eye, and the trapezoid of its dividing line points up, opposite to the two side faces.">Hai trạng thái nhìn từ phía sau. Mặt sau không có mắt, hình thang của đường chia ngược lên, khác chiều với hai mặt bên.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="04" data-title="Giả lập 3D" data-en-title="3D simulation"><img loading="lazy" src="img/04.jpg" width="2200" height="1650" alt="Hình giả lập 3D của trạng thái ngủ và trạng thái hoạt động với ánh sáng studio và chất liệu sơn bóng" data-en-alt="3D simulation of the sleeping and active states with studio lighting and gloss paint materials"></button>
+      <figcaption><span class="no">04</span><h3 data-en="3D simulation">Giả lập 3D</h3><p data-en="A painting that simulates materials and lighting in 3D; not an actual model yet.">Hình vẽ mô phỏng chất liệu và ánh sáng khi lên 3D, chưa phải model thật.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet white" data-no="05" data-title="Bản vẽ kỹ thuật" data-en-title="Technical drawing"><img loading="lazy" src="img/05.jpg" width="2048" height="2048" alt="Bản vẽ kỹ thuật nét đen trên nền trắng: mặt trước, mặt bên và mặt trên của trạng thái ngủ và hoạt động" data-en-alt="Technical drawing in black line on white: front, side and top of the sleeping and active states"></button>
+      <figcaption><span class="no">05</span><h3 data-en="Technical drawing">Bản vẽ kỹ thuật</h3><p data-en="Front, side and top of both states, drawn flat, with dimension lines left blank.">Front, side và top của cả hai trạng thái, vẽ phẳng, có đường gióng kích thước để trống số.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Material, colour and scale">Chất liệu, màu và scale</h2><p data-en="The five finishes, the five main colours and the size next to the character.">Năm lớp hoàn thiện, năm màu chính và kích thước so với nhân vật.</p></div>
+  <div class="grid">
+    <figure class="c12">
+      <button class="sheet" data-no="06" data-title="Bảng chất liệu" data-en-title="Material board"><img loading="lazy" src="img/06.jpg" data-en-src="img/en/06.jpg" width="2200" height="1382" alt="Bảng chất liệu: turret lúc hoạt động đánh số năm vị trí, cạnh năm hình mẫu chất liệu là sơn cam bóng, sơn trắng ngà bóng, kim loại tối satin, dải sơn vàng và đèn LED, kèm nguyên tắc chung" data-en-alt="Material board: the active turret with five numbered spots, next to five reference photos for gloss orange paint, gloss ivory paint, dark satin metal, a painted yellow stripe and LED lights, with general rules"></button>
+      <figcaption><span class="no">06</span><h3 data-en="Material board">Bảng chất liệu</h3><p data-en="Same material set and reference photos as the Beam Cannon: gloss paint on metal, dark satin metal, lights set into the body. Only the light colour differs, red instead of cyan.">Cùng bộ chất liệu và hình mẫu với Beam Cannon: sơn bóng trên kim loại, kim loại tối satin, đèn chìm trong thân. Chỉ khác màu đèn, đỏ thay cho cyan.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="07" data-title="Bảng màu" data-en-title="Colour palette"><img loading="lazy" src="img/07.jpg" data-en-src="img/en/07.jpg" width="2200" height="1375" alt="Bảng màu: cam, trắng ngà, xám than, vàng, đỏ và thanh tỉ lệ màu" data-en-alt="Colour palette: orange, off-white, charcoal, yellow, red and a colour share bar"></button>
+      <figcaption><span class="no">07</span><h3 data-en="Colour palette">Bảng màu</h3><p data-en="Colour codes sampled from the concept. Shares are estimates across all three states.">Mã màu đo từ concept. Tỉ lệ là ước lượng, tính gộp cả ba trạng thái.</p></figcaption>
+    </figure>
+    <figure class="c6">
+      <button class="sheet" data-no="08" data-title="Scale"><img loading="lazy" src="img/08.jpg" data-en-src="img/en/08.jpg" width="2200" height="1577" alt="Bảng scale: silhouette trạng thái ngủ cao khoảng 0,63 lần và hoạt động khoảng 0,70 lần nhân vật, ngang vai nhân vật" data-en-alt="Scale sheet: sleeping silhouette about 0.63 times and active about 0.70 times the character, level with the character&#x27;s shoulder"></button>
+      <figcaption><span class="no">08</span><h3>Scale</h3><p data-en="Front silhouettes of both states beside the character on one ground line. The turret only reaches the character&#x27;s shoulder.">Silhouette mặt trước của hai trạng thái đặt cạnh nhân vật trên cùng một đường nền. Turret chỉ cao tới ngang vai nhân vật.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2 data-en="Animation script">Kịch bản animation</h2><p data-en="One life cycle in seven steps, mocked up from the concept. The head rotates on all three axes, so it can fire in any direction. Three timings come from the GDD; the rest are proposals.">Một vòng đời gồm bảy bước, giả lập từ concept. Đầu xoay được theo cả ba trục nên bắn được mọi hướng. Ba mốc thời gian lấy từ GDD, phần còn lại là đề xuất.</p></div>
+  <div class="grid">
+    <figure class="c7">
+      <button class="sheet" data-no="09" data-title="Kịch bản animation" data-en-title="Animation script"><img loading="lazy" src="img/09.jpg" data-en-src="img/en/09.jpg" width="2200" height="1217" alt="Bảng kịch bản animation bảy bước: ngủ, cảnh báo, thức dậy, xoay tự do ba trục, khoá mục tiêu, bắn, đóng lại, ba trường hợp bắn phải, trái và sau lưng, kèm thanh timeline" data-en-alt="Animation script sheet in seven steps: sleeping, warning, wake up, free three-axis rotation, lock on, fire, close, three firing cases to the right, left and behind, with a timeline bar"></button>
+      <figcaption><span class="no">09</span><h3 data-en="Animation script">Kịch bản animation</h3><p data-en="Seven key frames, three firing cases (right, left, behind) and a timeline bar. The laser, the shot and the arrows are drawn over the concept.">Bảy khung hình chính, ba trường hợp bắn sang phải, sang trái và ra sau lưng, và thanh timeline. Tia laser, viên đạn và mũi tên là hình vẽ thêm lên concept.</p></figcaption>
+    </figure>
+    <figure class="c5">
+      <button class="sheet" data-no="09" data-title="Animation chạy động" data-en-title="Animation in motion"><img loading="lazy" src="img/09.gif" data-en-src="img/en/09.gif" width="500" height="505" style="max-height:640px;width:auto;margin:0 auto" alt="Ảnh động một vòng đời của turret: xoay ba trục, bắn bên phải, xoay sang trái và bắn, lật ra sau lưng và bắn, lặp lại sau khoảng 15 giây" data-en-alt="Animated loop of one turret life cycle: three-axis rotation, fire right, turn left and fire, flip to the back and fire, repeating after about 15 seconds"></button>
+      <figcaption><span class="no">09</span><h3 data-en="Animation in motion">Animation chạy động</h3><p data-en="The whole sequence loops: the turret fires at targets on the right, on the left, then behind, with white arrows showing the rotation. Poses cross-fade; this is not real motion yet.">Cả chuỗi chạy lặp: turret bắn mục tiêu bên phải, bên trái rồi sau lưng, mũi tên trắng chỉ hướng xoay. Chuyển giữa các tư thế là mờ dần, chưa phải chuyển động thật.</p></figcaption>
+    </figure>
+  </div>
+  <table class="script"><caption data-en="Step by step">Từng bước</caption><tbody><tr><th scope="row"><span>0</span><bdi data-en="Sleeping">Ngủ</bdi></th><td class="d" data-en="Idle state">Trạng thái chờ</td><td data-en="The head rests on the base, the iris is fully closed and every light is off. A still piece of cover that does no harm.">Đầu nằm trên đế, màng mắt khép kín, mọi đèn tắt. Là vật che chắn đứng yên, không gây hại.</td></tr><tr><th scope="row"><span>1</span><bdi data-en="Warning">Cảnh báo</bdi></th><td class="d" data-en="3.0 s · GDD">3,0 giây · GDD</td><td data-en="The four slot lights around the eye and the line on the base blink red with a beep, faster and faster. The head stays on the base, eye still closed.">Bốn khe đèn quanh mắt và vạch trên đế nháy đỏ kèm tiếng bíp, nhịp nháy nhanh dần. Đầu chưa rời đế, mắt vẫn khép.</td></tr><tr><th scope="row"><span>2</span><bdi data-en="Wake up">Thức dậy</bdi></th><td class="d" data-en="0.6 s · proposal">0,6 giây · đề xuất</td><td data-en="The base lights up red, the head lifts off and hovers with a slight wobble. The iris rotates open.">Đế bật sáng đỏ, đầu nhấc khỏi đế và bay lơ lửng, hơi chao nghiêng. Màng mắt xoay mở dần.</td></tr><tr><th scope="row"><span>3</span><bdi data-en="Free 3-axis rotation">Xoay tự do 3 trục</bdi></th><td class="d" data-en="Until a target is seen">Tới khi thấy mục tiêu</td><td data-en="The head rotates freely on all three axes X, Y, Z like a floating planet, not only around the vertical axis, to look for targets in every direction. Eye fully open, base still.">Đầu xoay tự do theo cả ba trục X, Y, Z như một hành tinh lơ lửng, không chỉ quanh trục đứng, để tìm mục tiêu ở mọi hướng. Mắt mở hẳn, đế đứng yên.</td></tr><tr><th scope="row"><span>4</span><bdi data-en="Lock on">Khoá mục tiêu</bdi></th><td class="d" data-en="1.0 s · GDD">1,0 giây · GDD</td><td data-en="The head stops and keeps the eye face pointed straight at the target, whether it is on the right, on the left or behind. A thin red laser runs from the eye to the target.">Đầu ngừng xoay, giữ mặt mắt hướng thẳng vào mục tiêu, dù mục tiêu ở bên phải, bên trái hay sau lưng. Tia laser đỏ mảnh chiếu từ mắt tới mục tiêu.</td></tr><tr><th scope="row"><span>5</span><bdi data-en="Fire">Bắn</bdi></th><td class="d" data-en="Repeats at the fire rate">Lặp theo nhịp bắn</td><td data-en="The eye flashes and a red shot leaves the eye along the laser. The head kicks back briefly and returns. No barrel. To change target, the head takes the shortest turn on all three axes, then locks on again.">Mắt loé sáng, viên đạn đỏ bay ra từ mắt dọc theo tia laser. Đầu giật lùi ngắn rồi trở lại. Không có nòng. Khi đổi mục tiêu, đầu xoay theo đường ngắn nhất trên cả ba trục rồi khoá lại.</td></tr><tr><th scope="row"><span>6</span><bdi data-en="Close">Đóng lại</bdi></th><td class="d" data-en="2 s after the zone has passed · GDD">2 giây sau khi zone đi qua · GDD</td><td data-en="Laser off, iris closes, the head turns back upright and settles on the base in about 1 second, lights off.">Tắt laser, màng mắt khép, đầu xoay về tư thế thẳng rồi hạ xuống đế trong khoảng 1 giây, đèn tắt.</td></tr><tr><th scope="row"><span>7</span><bdi data-en="Destroyed">Bị phá</bdi></th><td class="d" data-en="Not drawn yet">Chưa có hình</td><td data-en="The wreck stays in place and still works as cover. This state has not been drawn yet.">Xác nằm lại tại chỗ và vẫn là vật che chắn. Trạng thái này chưa được vẽ.</td></tr></tbody></table>
+</section>
+
+<footer><span>Turret Town · Option 44 Tumble Cube · TBG-1278</span><span data-en="Each sheet number is the file number in the Concept sheet sources folder.">Số của mỗi sheet là số file trong thư mục Concept sheet sources.</span></footer>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Xem sheet ở kích thước lớn" data-en-aria-label="View the sheet at large size">
+  <div class="top">
+    <strong id="lbt"></strong>
+    <div class="btns"><button id="lbp" type="button" aria-label="Sheet trước" data-en-aria-label="Previous sheet" data-en="← Prev">← Trước</button><button id="lbn" type="button" aria-label="Sheet sau" data-en-aria-label="Next sheet" data-en="Next →">Sau →</button><button id="lbx" type="button" data-en="Close">Đóng</button></div>
+  </div>
+  <div class="stage" id="lbs"><img id="lbi" alt=""></div>
+</div>
+
+<script>
+(function(){
+  var sheets=[].slice.call(document.querySelectorAll('.sheet'));
+  var lb=document.getElementById('lb'),img=document.getElementById('lbi'),ttl=document.getElementById('lbt');
+  var cur=-1,last=null;
+  function show(i){
+    cur=(i+sheets.length)%sheets.length;
+    var s=sheets[cur],im=s.querySelector('img');
+    img.src=im.getAttribute('src');img.alt=im.alt;
+    ttl.innerHTML='';var e=document.createElement('em');e.textContent=s.dataset.no;ttl.appendChild(e);ttl.appendChild(document.createTextNode(s.dataset.title));
+  }
+  function open(i){last=document.activeElement;show(i);lb.classList.add('on');document.body.style.overflow='hidden';document.getElementById('lbx').focus();}
+  function close(){lb.classList.remove('on');document.body.style.overflow='';if(last)last.focus();}
+  sheets.forEach(function(s,i){s.addEventListener('click',function(){open(i);});});
+  document.getElementById('lbx').addEventListener('click',close);
+  document.getElementById('lbp').addEventListener('click',function(){show(cur-1);});
+  document.getElementById('lbn').addEventListener('click',function(){show(cur+1);});
+  document.getElementById('lbs').addEventListener('click',function(e){if(e.target!==img)close();});
+
+  var AT=['title','alt','aria-label','src'];
+  function real(a){return a==='title'?'data-title':a;}
+  [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.setAttribute('data-vi',e.textContent);});
+  AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute('data-vi-'+a,e.getAttribute(real(a)));});});
+  function setLang(l){
+    [].forEach.call(document.querySelectorAll('[data-en]'),function(e){e.textContent=e.getAttribute('data-'+l);});
+    AT.forEach(function(a){[].forEach.call(document.querySelectorAll('[data-en-'+a+']'),function(e){e.setAttribute(real(a),e.getAttribute('data-'+l+'-'+a));});});
+    document.documentElement.lang=l;
+    [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false');});
+    try{0;}catch(e){}
+    if(lb.classList.contains('on'))show(cur);
+  }
+  [].forEach.call(document.querySelectorAll('.lang button'),function(b){b.addEventListener('click',function(){setLang(b.dataset.l);});});
+  var saved=null;try{0;}catch(e){}
+  if(saved==='en')setLang('en');
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(cur-1);
+    else if(e.key==='ArrowRight')show(cur+1);
+  });
+})();
+</script>
+</body>
+</html>

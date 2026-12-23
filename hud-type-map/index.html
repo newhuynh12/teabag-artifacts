@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản đồ chữ HUD</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: the HUD screenshot is the root of the map; each card is one kind of text, joined by a wire to its place on the HUD.
+     Cards of the label font (Alumni Sans Black, key "imp") carry a filled tag and a thick wire, cards of the reading font (Barlow Semi Condensed SemiBold, key "din") an outlined tag and a thin wire.
+     The keys imp and din are left over from Impact and DIN Alternate Bold, the fonts this HUD used until 2026-12-10. Every hue on the page is a colour from the file. */
+  --ground:#110E11; --panel:#1B171C; --raise:#272129; --line:#423A4B; --ink:#F4EFE6; --muted:#A9A1AD;
+  --scene-a:#565C5F; --scene-b:#3C4144; --strip:19,12,14;
+  --display:"Unbounded","Arial Black",sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --k:2;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:36px}
+
+.top{display:grid;gap:10px}
+.eyebrow{margin:0;font:500 12px/1.4 var(--mono);color:var(--muted)}
+h1{margin:0;font:800 clamp(26px,4.2vw,44px)/1.1 var(--display);text-wrap:balance}
+.lede{margin:0;max-width:66ch;font-size:17px}
+.hint{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:4px 7px;border-radius:4px;white-space:nowrap;vertical-align:middle}
+.tag-imp{background:var(--ink);color:var(--ground);border:1.5px solid var(--ink)}
+.tag-din{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.lede.hot{max-width:60ch;font-size:clamp(18px,1.9vw,21px);font-weight:700;line-height:1.8}
+.lede.hot .tag{font-size:15px;padding:6px 10px 5px;border-radius:5px;border-width:2px;margin:0 2px;white-space:normal;line-height:1.25}
+.lede.hot .tag-imp{background:#FFFF1D;border-color:#FFFF1D;color:var(--ground)}
+.lede.hot .tag-din{background:transparent;border-color:#FFFF1D;color:#FFFF1D}
+
+.toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.lang{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.lang button{font:600 12.5px/1 var(--body);padding:7px 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.cards{display:grid;gap:12px;min-width:0}
+
+.map{position:relative;display:grid;grid-template-columns:minmax(250px,290px) minmax(0,1fr) minmax(250px,290px);column-gap:48px;row-gap:18px;align-items:start}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.wires path{fill:none;stroke:#6C6274;stroke-linecap:round;transition:stroke .25s,opacity .25s}
+.wires .w-imp{stroke-width:3}
+.wires .w-din{stroke-width:1.5}
+.wires .on{stroke:var(--ink);stroke-dasharray:8 7;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+
+.center{grid-column:2;grid-row:1;position:sticky;top:12px;display:grid;gap:10px;min-width:0}
+.branch{display:grid;gap:12px;align-content:start;min-width:0}
+.branch-imp{grid-column:1;grid-row:1}
+.branch-din{grid-column:3;grid-row:1}
+.fam{display:grid;gap:4px;padding:2px 2px 4px}
+.fam h2{margin:4px 0 0;font:600 15px/1.25 var(--display)}
+.fam p{margin:0;color:var(--muted);font-size:13.5px}
+.fam .tag{font-size:16px;padding:7px 11px 6px;border-radius:5px;border-width:2px;margin-bottom:2px;white-space:normal;line-height:1.25}
+.fam .tag-imp{background:#FFFF1D;border-color:#FFFF1D;color:var(--ground)}
+.fam .tag-din{background:transparent;border-color:#FFFF1D;color:#FFFF1D}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{font:500 12px/1 var(--mono);padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
+.tab:hover{color:var(--ink);border-color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+
+.stage,.lens{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,var(--scene-a),var(--scene-b))}
+.stage{aspect-ratio:5/4}
+.stage img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.stage img.on{opacity:1}
+.pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--ground);font:700 12px/24px var(--mono);text-align:center;cursor:pointer;box-shadow:0 0 0 3px rgba(17,14,17,.6);z-index:2}
+.pin.on{animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 3px rgba(17,14,17,.6),0 0 0 3px rgba(244,239,230,.9)}100%{box-shadow:0 0 0 3px rgba(17,14,17,.6),0 0 0 16px rgba(244,239,230,0)}}
+.lens{aspect-ratio:62/17}
+.lens img{position:absolute;max-width:none;height:auto;transition:left .55s cubic-bezier(.2,.7,.2,1),top .55s cubic-bezier(.2,.7,.2,1),width .55s cubic-bezier(.2,.7,.2,1)}
+.lens .cap{position:absolute;left:8px;bottom:8px;font:500 11px/1 var(--mono);background:rgba(17,14,17,.82);padding:5px 8px;border-radius:5px}
+
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;display:grid;gap:8px;cursor:pointer;transition:border-color .2s,opacity .2s,box-shadow .2s}
+.card:hover{border-color:var(--muted)}
+.card.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.card.away{opacity:.62}
+.card header{display:flex;align-items:center;gap:8px}
+.num{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);font:700 12px/19px var(--mono);text-align:center}
+.card.on .num{background:var(--ink);color:var(--ground)}
+.card h3{margin:0;flex:1;min-width:0;font:600 14px/1.3 var(--body)}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
+.sample{border-radius:7px;background:linear-gradient(180deg,var(--scene-a),var(--scene-b));padding:10px 6px;min-height:66px;display:grid;justify-items:center;align-content:center;gap:5px;overflow:hidden}
+.strip{display:flex;align-items:center;justify-content:center;gap:9px;max-width:100%;min-width:0;padding:1px 14px;background:linear-gradient(90deg,rgba(var(--strip),0),rgba(var(--strip),.67) 50%,rgba(var(--strip),0))}
+.tx{display:block;flex:0 1 auto;min-width:0;max-width:100%;transition:color .3s}
+.tx.skew{transform:skewX(-7deg)}
+.ico{flex:none;width:7px;height:7px;border-radius:2px;background:#fff}
+.meta{margin:0;font:500 11.5px/1.45 var(--mono);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 5px;border:1px solid var(--line);border-radius:6px;background:var(--raise);font:500 11.5px/1 var(--mono);cursor:pointer}
+.chip i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.28)}
+.chip span{color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--ink)}
+.when{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted);min-height:2.8em}
+
+.legend{border:1px dashed var(--line);border-radius:10px;padding:12px;display:grid;gap:10px}
+.legend h2{margin:0;font:600 13px/1.2 var(--display)}
+.legend ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend .sq{flex:none;width:14px;height:14px;border-radius:3px;background:#FFFF1D}
+.sec{display:grid;gap:14px}
+.sec>h2{margin:0;font:600 18px/1.2 var(--display)}
+.sec>p{margin:0;color:var(--muted);max-width:66ch}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}
+.sw{display:grid;grid-template-rows:auto 1fr;text-align:left;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;cursor:pointer}
+.sw:hover{border-color:var(--muted)}
+.sw b{display:block;height:46px}
+.sw div{padding:9px 10px 10px;display:grid;gap:2px;align-content:start}
+.sw code{font:700 14px/1.2 var(--mono)}
+.sw strong{font-size:13px;font-weight:600}
+.sw span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.sw em{font:500 11px/1 var(--mono);font-style:normal;color:var(--muted);min-height:11px}
+.pairs{display:flex;flex-wrap:wrap;gap:10px 28px}
+.pair{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.pair i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(255,255,255,.25)}
+.pair code{font:500 12px/1 var(--mono)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 28px}
+.rule{border-top:2px solid var(--ink);padding-top:10px}
+.rule h3{margin:0 0 4px;font:600 14.5px/1.3 var(--body)}
+.rule p{margin:0;color:var(--muted);font-size:13.5px}
+.foot{margin:0;color:var(--muted);font-size:12.5px;max-width:80ch}
+
+/* Page tabs: the type map, and old HUD against new HUD. */
+.views{display:flex;gap:2px;margin-top:8px;border-bottom:1px solid var(--line)}
+.views button{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--display);padding:12px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:transparent;color:var(--muted);cursor:pointer}
+.views button:hover{color:var(--ink)}
+.views button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.view{display:grid;gap:36px;min-width:0}
+.view[hidden]{display:none}
+.intro{display:grid;gap:10px;margin-bottom:-10px}
+.flag{font:700 10px/1 var(--mono);padding:3px 5px;border-radius:4px;background:#FFFF1D;color:#110E11}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;display:grid;gap:4px;align-content:start}
+.tile b{font:800 30px/1.05 var(--display);white-space:nowrap}
+.tile strong{font:600 14px/1.3 var(--body)}
+.tile span{font-size:12.5px;line-height:1.4;color:var(--muted)}
+
+.cmp{display:grid;grid-template-columns:minmax(0,640px) minmax(320px,1fr);gap:18px 32px;align-items:start}
+.cmp-left{position:sticky;top:12px;display:grid;gap:10px;min-width:0}
+.cstage img{opacity:1;transition:none}
+.cstage .old{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0);background:linear-gradient(180deg,var(--scene-a),var(--scene-b))}
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;filter:drop-shadow(0 0 1.5px rgba(17,14,17,.95))}
+.marks rect,.marks path{fill:none}
+.m-old{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4}
+.m-new{stroke:var(--ink);stroke-width:2.2}
+.m-arrow{stroke:#FFFF1D;stroke-width:2.2;stroke-linecap:round}
+.mtag{position:absolute;z-index:2;transform:translateY(-100%);margin-top:-3px;font:700 9.5px/1 var(--mono);padding:3px 5px;border-radius:3px;pointer-events:none;white-space:nowrap}
+.mtag.below{transform:none;margin-top:3px}
+.mtag.o{background:rgba(17,14,17,.85);color:var(--ink);border:1px dashed var(--ink)}
+.mtag.n{background:var(--ink);color:var(--ground);border:1px solid var(--ink)}
+#crange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:3;touch-action:pan-y}
+#crange:disabled{cursor:default}
+.bar{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px rgba(17,14,17,.45);pointer-events:none;z-index:4}
+.bar i{position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--ink);color:var(--ground);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.bar svg{width:20px;height:20px}
+#crange:focus-visible + .bar i{outline:2px solid var(--ink);outline-offset:3px}
+.side{position:absolute;bottom:8px;z-index:4;font:700 10.5px/1 var(--mono);padding:5px 7px;border-radius:5px;pointer-events:none;transition:opacity .2s}
+.side-old{left:8px;background:rgba(17,14,17,.85);border:1px dashed var(--ink)}
+.side-new{right:8px;background:var(--ink);color:var(--ground);border:1px solid var(--ink)}
+.cstage.solo .bar,.cstage.solo .side{display:none}
+.cstage .pin{z-index:5}
+.only{position:absolute;left:8px;top:8px;z-index:4;margin:0;font:600 12px/1.3 var(--body);padding:6px 9px;border-radius:6px;background:#FFFF1D;color:#110E11}
+.snap{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.snap button{font:600 12.5px/1 var(--body);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.snap button:hover{border-color:var(--muted)}
+.snap button:disabled{opacity:.4;cursor:default}
+.lenses{display:grid;gap:8px;aspect-ratio:62/24;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.lenses.tall{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.lens2{position:relative;overflow:hidden;min-height:0;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,var(--scene-a),var(--scene-b))}
+.lens2 img{position:absolute;max-width:none;height:auto}
+.lens2 .cap{position:absolute;left:8px;bottom:8px;font:500 11px/1 var(--mono);background:rgba(17,14,17,.82);padding:5px 8px;border-radius:5px}
+.lens2 .none{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:0 16px;text-align:center;font-size:13px}
+.lens2 .none[hidden]{display:none}
+
+.ncard{gap:10px}
+.kinds{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.kind{font:700 9.5px/1 var(--mono);padding:4px 5px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.kind.new{background:#FFFF1D;border-color:#FFFF1D;color:#110E11}
+.pairrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start}
+.pp{margin:0;display:grid;gap:5px;min-width:0}
+.pp .sample{--k:1.5;min-height:56px}
+.pp .s-old{outline:1.5px dashed var(--muted);outline-offset:-1.5px}
+.pp figcaption{font:500 11.5px/1.3 var(--mono);color:var(--muted)}
+.pp figcaption b{color:var(--ink);font-weight:700}
+.arr{align-self:center;margin-top:-20px;font:700 16px/1 var(--mono);color:var(--muted)}
+.notes{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:13px;line-height:1.45;color:var(--muted)}
+.notes li{position:relative;padding-left:14px}
+.notes li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+/* A note with a third item set to true is the one to notice first: bold, in the yellow of the file. */
+.notes li.hot{color:#FFFF1D;font-weight:700;font-size:14px}
+.notes li.hot::before{background:#FFFF1D}
+
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted)}
+.key>span{display:inline-flex;align-items:center;gap:7px}
+.key i{display:inline-block;width:18px;height:8px}
+.hb i.o,.wb i.o,.key i.o{box-sizing:border-box;border:1.5px dashed var(--muted)}
+.hb i.n,.wb i.n,.key i.n{background:var(--ink)}
+.szwrap{overflow-x:auto}
+.sz{border-collapse:collapse;width:100%;min-width:680px;font-size:13.5px}
+.sz th{font:500 11.5px/1.3 var(--mono);color:var(--muted);text-align:left;padding:0 16px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.sz td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.sz td strong{display:block;font-weight:600}
+.sz td small{font:500 11.5px/1.3 var(--mono);color:var(--muted)}
+.sz .v{font:500 12.5px/1.3 var(--mono);white-space:nowrap}
+.sz .d{font:700 12.5px/1 var(--mono);white-space:nowrap}
+.cellv{display:flex;align-items:center;gap:10px}
+.hb{flex:none;display:inline-flex;align-items:flex-end;gap:3px;width:19px;height:34px}
+.hb i{display:block;width:8px}
+.wb{flex:none;display:inline-grid;gap:3px;width:122px}
+.wb i{display:block;height:6px}
+
+.same{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 28px;margin:0;padding:0;list-style:none}
+.same li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;border-top:2px solid var(--line);padding-top:10px}
+.same .eq{grid-row:span 2;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--muted);color:var(--muted);font:700 13px/19px var(--mono);text-align:center}
+.same strong{font:600 14.5px/1.3 var(--body)}
+.same .why{color:var(--muted);font-size:13.5px}
+.same .dots{display:flex;gap:4px;margin-top:6px}
+.same .dots i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.28)}
+
+@media (max-width:899px){
+  .cmp{grid-template-columns:minmax(0,1fr)}
+  .cmp-left{position:static}
+}
+@media (max-width:759px){
+  .views button{padding:11px 10px;font-size:12.5px}
+  .pp .sample{--k:1.3}
+}
+
+@media (max-width:1179px){
+  .map{grid-template-columns:minmax(0,1fr) minmax(240px,290px);column-gap:36px}
+  .center{grid-column:1;grid-row:1 / span 2}
+  .branch-imp{grid-column:2;grid-row:1}
+  .branch-din{grid-column:2;grid-row:2}
+}
+@media (max-width:759px){
+  :root{--k:1.8}
+  .map{grid-template-columns:minmax(0,1fr)}
+  .center{grid-column:1;grid-row:auto;position:static}
+  .branch-imp,.branch-din{grid-column:1;grid-row:auto}
+  .wires{display:none}
+  .lens{position:sticky;top:8px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="toprow">
+      <p class="eyebrow" data-t="eyebrow">HUD_fix_chosen.ai · khung HUD 600 × 480 pt</p>
+      <div class="lang" id="lang" role="group" aria-label="Ngôn ngữ / Language">
+        <button type="button" data-lang="vi" aria-pressed="true">Tiếng Việt</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <h1 data-t="h1">Bản đồ chữ HUD</h1>
+    <nav class="views" id="views" role="tablist">
+      <button type="button" role="tab" data-view="new" aria-selected="true" data-t="vNew">Có gì mới</button>
+      <button type="button" role="tab" data-view="map" aria-selected="false" data-t="vMap">Bản đồ chữ</button>
+    </nav>
+  </header>
+
+  <div class="view" id="view-map" hidden>
+  <div class="intro">
+    <p class="lede hot" data-t="lede">Cả HUD chỉ dùng 2 font. <span class="tag tag-imp">Alumni Sans Black</span> cho nhãn viết hoa cần đập vào mắt. <span class="tag tag-din">Barlow Semi Condensed SemiBold</span> cho mọi thứ cần đọc: số, tên, câu.</p>
+    <p class="hint" data-t="hint">Bấm một thẻ hoặc một số trên hình để xem chữ đó nằm ở đâu. Đổi màn để xem màu chữ đổi theo trạng thái.</p>
+  </div>
+
+  <main class="map" id="map">
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="branch branch-imp" id="b-imp">
+      <div class="fam">
+        <div><span class="tag tag-imp">Alumni Sans Black</span></div>
+        <h2 data-t="famImpH">Nhãn hô to</h2>
+        <p data-t="famImpP">Chữ hoa, nét rất dày. Cả HUD chỉ có 3 chữ dùng font này.</p>
+      </div>
+      <div class="cards" id="c-imp"></div>
+      <div class="legend">
+        <h2 data-t="lgH">Cách đọc sơ đồ</h2>
+        <ul>
+          <li><span class="tag tag-imp">Alumni</span> <span data-t="lg1">nhãn nền đặc, dây dày</span></li>
+          <li><span class="tag tag-din">Barlow</span> <span data-t="lg2">nhãn viền, dây mảnh</span></li>
+          <li><span class="num">1</span> <span data-t="lg3">số trên thẻ trùng với số trên hình</span></li>
+          <li><i class="sq"></i> <span data-t="lg4">ô màu kèm mã là màu thật của chữ mẫu</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="center" id="center">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Chọn màn HUD"></div>
+      <div class="stage" id="stage"></div>
+      <div class="lens" id="lens"><img id="lensimg" alt=""><span class="cap" id="lenscap"></span></div>
+    </div>
+    <div class="branch branch-din" id="b-din">
+      <div class="fam">
+        <div><span class="tag tag-din">Barlow Semi Condensed SemiBold</span></div>
+        <h2 data-t="famDinH">Chữ để đọc</h2>
+        <p data-t="famDinP">Số, tên người chơi, câu thông báo. Mọi chữ còn lại trên HUD.</p>
+      </div>
+      <div class="cards" id="c-din"></div>
+    </div>
+  </main>
+
+  <section class="sec" aria-labelledby="h-col">
+    <h2 id="h-col" data-t="colH">7 màu chữ và ý nghĩa</h2>
+    <p data-t="colP">Bấm một ô để chép mã màu.</p>
+    <div class="swatches" id="swatches"></div>
+    <div class="pairs">
+      <div class="pair"><b data-t="mix">Dễ nhầm:</b> <i style="background:#FF154D"></i><code>#FF154D</code> <span data-t="differs">khác</span> <i style="background:#FF1200"></i><code>#FF1200</code></div>
+      <div class="pair"><i style="background:#FFFF1D"></i><code>#FFFF1D</code> <span data-t="differs">khác</span> <i style="background:#C1BC21"></i><code>#C1BC21</code></div>
+      <div class="pair"><span data-t="strip1">Dải nền sau chữ:</span> <i style="background:#130C0E"></i><code>#130C0E</code><span data-t="strip2">, mờ 70%, đậm ở giữa và tan dần về hai đầu</span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-rule">
+    <h2 id="h-rule" data-t="ruleH">Nhớ nhanh</h2>
+    <div class="rules">
+      <div class="rule"><h3 data-t="r1h">Alumni Sans Black chỉ cho 3 nhãn</h3><p data-t="r1p">ZONE, SHRINKING... và WARNING:. Mọi chữ khác là Barlow Semi Condensed SemiBold.</p></div>
+      <div class="rule"><h3 data-t="r2h">Màu chữ báo mức độ</h3><p data-t="r2p">Trắng là bình thường, vàng là cần chú ý, đỏ hồng là nguy hiểm. Đồng hồ và số đạn đổi màu theo đúng thứ tự này.</p></div>
+      <div class="rule"><h3 data-t="r3h">Killfeed có màu riêng</h3><p data-t="r3p">Tên người chơi dùng xanh cyan hoặc đỏ cam để tách hai bên. Chữ hành động luôn trắng. Dòng càng cũ chữ càng nhỏ: 10,2 / 8,1 / 6,1 pt.</p></div>
+    </div>
+    <p class="foot" data-t="foot">Cỡ chữ đo trên khung HUD 600 × 480 pt của file. Số ở hai cột chỉ số bị kéo nghiêng 7° (cột trái nghiêng sang phải, cột phải nghiêng sang trái), không dùng kiểu Italic của font. Chữ mẫu trong các thẻ được vẽ lại từ đúng hai font này, ảnh HUD là ảnh xuất từ file. Cả hai font đều miễn phí, giấy phép SIL Open Font License, lấy từ Google Fonts. Bản trước của HUD mới dùng Impact và DIN Alternate Bold; hai font hiện tại là hai font miễn phí gần giống nhất tìm được trên Google Fonts, cỡ chữ đã chỉnh để chiều cao chữ hoa giữ nguyên.</p>
+  </section>
+  </div>
+
+  <div class="view" id="view-new">
+    <div class="intro">
+      <p class="lede hot" data-t="nLede"></p>
+      <p class="hint" data-t="nHint"></p>
+    </div>
+    <div class="tiles" id="tiles"></div>
+
+    <main class="cmp" id="cmp">
+      <div class="cmp-left">
+        <div class="tabs" id="ntabs" role="tablist"></div>
+        <div class="stage cstage" id="cstage">
+          <img class="new" id="c-new" alt="">
+          <img class="old" id="c-old" alt="">
+          <svg class="marks" id="marks" viewBox="0 0 600 480" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <span class="side side-old" data-t="oldL"></span>
+          <span class="side side-new" data-t="newL"></span>
+          <p class="only" id="conly" data-t="onlyNew" hidden></p>
+          <input type="range" id="crange" min="0" max="100" step="0.5" value="50">
+          <div class="bar" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i></div>
+          <div id="cpins"></div>
+        </div>
+        <div class="snap" id="snap">
+          <button type="button" data-p="100" data-t="showOld"></button>
+          <button type="button" data-p="50" data-t="showHalf"></button>
+          <button type="button" data-p="0" data-t="showNew"></button>
+        </div>
+        <div class="lenses" id="lenses">
+          <div class="lens2" id="lz-old"><img alt=""><p class="none" hidden></p><span class="cap"></span></div>
+          <div class="lens2" id="lz-new"><img alt=""><span class="cap"></span></div>
+        </div>
+      </div>
+      <div class="cards" id="ncards"></div>
+    </main>
+
+    <section class="sec" aria-labelledby="h-size">
+      <h2 id="h-size" data-t="sizeH"></h2>
+      <p data-t="sizeP"></p>
+      <div class="key"><span><i class="o"></i><span data-t="keyOld"></span></span><span><i class="n"></i><span data-t="keyNew"></span></span></div>
+      <div class="szwrap"><table class="sz" id="sizes"></table></div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-same">
+      <h2 id="h-same" data-t="sameH"></h2>
+      <ul class="same" id="same"></ul>
+      <p class="foot" data-t="nFoot"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+// Sample words as outlines, 1000 units per em. imp: = Alumni Sans Black, din: = Barlow Semi Condensed SemiBold (set with the kerning of the fonts), cas: = the old Casio font.
+const S = {"imp:ZONE":{"w":1432,"d":"M10 0V-98L117 -480H20V-591H298V-516L183 -111H298V0ZM505 12Q452 12 412 -1Q372 -14 350 -54Q328 -94 328 -173V-465Q328 -515 350 -544Q372 -574 412 -587Q452 -600 505 -600Q558 -600 598 -587Q639 -574 662 -544Q685 -515 685 -465V-174Q685 -94 662 -54Q639 -14 598 -1Q558 12 505 12ZM505 -80Q511 -80 516 -84Q521 -87 524 -94Q526 -101 526 -110V-473Q526 -482 524 -489Q521 -496 516 -500Q511 -503 505 -503Q499 -503 494 -500Q490 -496 487 -489Q484 -482 484 -473V-110Q484 -101 487 -94Q490 -87 494 -84Q499 -80 505 -80ZM730 0V-591H868L940 -316V-591H1079V0H942L869 -245V0ZM1129 0V-591H1415V-480H1295V-365H1405V-240H1295V-108H1415V0Z"},"imp:SHRINKING...":{"w":4045,"d":"M199 8Q140 8 98 -6Q57 -21 36 -60Q14 -98 14 -169V-206Q56 -206 98 -206Q139 -206 181 -206V-155Q181 -128 184 -114Q186 -101 190 -96Q195 -92 202 -92Q213 -92 218 -102Q222 -113 222 -147Q222 -179 212 -194Q202 -209 178 -219Q155 -229 115 -246Q78 -263 57 -286Q36 -310 28 -344Q19 -377 19 -422Q19 -485 36 -522Q52 -560 92 -576Q132 -593 202 -593Q292 -593 338 -558Q384 -522 384 -449V-373Q344 -373 304 -373Q265 -373 225 -373V-399Q225 -440 222 -454Q220 -467 204 -467Q191 -467 188 -458Q184 -449 184 -427Q184 -398 196 -383Q207 -368 226 -360Q245 -353 266 -345Q310 -329 338 -312Q365 -294 378 -262Q391 -231 391 -171Q391 -104 368 -64Q345 -25 302 -8Q259 8 199 8ZM430 0V-591H589V-362H625V-591H784V0H625V-245H589V0ZM834 0V-591H1074Q1140 -591 1170 -562Q1199 -534 1199 -490V-400Q1199 -357 1178 -322Q1158 -286 1105 -280V-278Q1140 -271 1154 -256Q1167 -240 1176 -204L1228 0H1051L1017 -194Q1013 -214 1010 -226Q1007 -237 1003 -237H1000V0ZM1000 -347H1016Q1029 -347 1036 -358Q1043 -369 1043 -396V-461Q1043 -488 1038 -498Q1032 -507 1019 -507H1000ZM1258 0V-591H1417V0ZM1467 0V-591H1605L1677 -316V-591H1816V0H1679L1606 -245V0ZM2104 0 2023 -306 2104 -591H2273L2177 -307L2275 0ZM1866 0V-591H2025V0ZM2305 0V-591H2464V0ZM2514 0V-591H2652L2724 -316V-591H2863V0H2726L2653 -245V0ZM3037 10Q3006 10 2976 -2Q2947 -13 2928 -48Q2908 -83 2908 -151V-463Q2908 -513 2930 -542Q2952 -572 2992 -585Q3031 -598 3084 -598Q3137 -598 3178 -585Q3219 -572 3242 -542Q3265 -513 3265 -463V-373H3111V-473Q3111 -485 3108 -492Q3105 -498 3100 -500Q3096 -503 3089 -503Q3083 -503 3078 -500Q3073 -498 3070 -492Q3067 -485 3067 -473V-110Q3067 -99 3070 -92Q3073 -85 3078 -82Q3083 -80 3089 -80Q3099 -80 3105 -86Q3111 -93 3111 -110V-222H3086V-311H3265V0H3145L3137 -38Q3137 -38 3137 -38Q3137 -38 3137 -38Q3130 -23 3107 -6Q3084 10 3037 10ZM3409 11Q3378 11 3356 -10Q3333 -32 3333 -62Q3333 -93 3356 -114Q3378 -136 3409 -136Q3441 -136 3464 -114Q3487 -93 3487 -62Q3487 -32 3464 -10Q3441 11 3409 11ZM3663 11Q3632 11 3610 -10Q3587 -32 3587 -62Q3587 -93 3610 -114Q3632 -136 3663 -136Q3695 -136 3718 -114Q3741 -93 3741 -62Q3741 -32 3718 -10Q3695 11 3663 11ZM3917 11Q3886 11 3864 -10Q3841 -32 3841 -62Q3841 -93 3864 -114Q3886 -136 3917 -136Q3949 -136 3972 -114Q3995 -93 3995 -62Q3995 -32 3972 -10Q3949 11 3917 11Z"},"imp:WARNING:":{"w":3096,"d":"M94 0 8 -591H173L214 -200L252 -591H385L423 -200L464 -591H629L543 0H357L318 -258L280 0ZM610 0 695 -591H930L1013 0H834L826 -86H789L783 0ZM790 -163H826L808 -466ZM1041 0V-591H1281Q1347 -591 1376 -562Q1406 -534 1406 -490V-400Q1406 -357 1386 -322Q1365 -286 1312 -280V-278Q1347 -271 1360 -256Q1374 -240 1383 -204L1435 0H1258L1224 -194Q1220 -214 1217 -226Q1214 -237 1210 -237H1207V0ZM1207 -347H1223Q1236 -347 1243 -358Q1250 -369 1250 -396V-461Q1250 -488 1244 -498Q1239 -507 1226 -507H1207ZM1465 0V-591H1603L1675 -316V-591H1814V0H1677L1604 -245V0ZM1864 0V-591H2023V0ZM2073 0V-591H2211L2283 -316V-591H2422V0H2285L2212 -245V0ZM2596 10Q2565 10 2536 -2Q2506 -13 2486 -48Q2467 -83 2467 -151V-463Q2467 -513 2489 -542Q2511 -572 2550 -585Q2590 -598 2643 -598Q2696 -598 2737 -585Q2778 -572 2801 -542Q2824 -513 2824 -463V-373H2670V-473Q2670 -485 2667 -492Q2664 -498 2660 -500Q2655 -503 2648 -503Q2642 -503 2637 -500Q2632 -498 2629 -492Q2626 -485 2626 -473V-110Q2626 -99 2629 -92Q2632 -85 2637 -82Q2642 -80 2648 -80Q2658 -80 2664 -86Q2670 -93 2670 -110V-222H2645V-311H2824V0H2704L2696 -38Q2696 -38 2696 -38Q2696 -38 2696 -38Q2689 -23 2666 -6Q2643 10 2596 10ZM2968 -259Q2937 -259 2914 -280Q2892 -302 2892 -332Q2892 -363 2914 -384Q2937 -406 2968 -406Q3000 -406 3023 -384Q3046 -363 3046 -332Q3046 -302 3023 -280Q3000 -259 2968 -259ZM2968 11Q2937 11 2914 -10Q2892 -32 2892 -62Q2892 -93 2914 -114Q2937 -136 2968 -136Q3000 -136 3023 -114Q3046 -93 3046 -62Q3046 -32 3023 -10Q3000 11 2968 11Z"},"din:02:00":{"w":2319,"d":"M47 -196V-504Q47 -598 104 -654Q160 -710 254 -710Q349 -710 406 -654Q462 -598 462 -504V-196Q462 -102 406 -46Q349 11 254 11Q160 11 104 -46Q47 -102 47 -196ZM346 -189V-509Q346 -555 321 -582Q296 -609 254 -609Q213 -609 188 -582Q163 -555 163 -509V-189Q163 -144 188 -117Q213 -90 254 -90Q296 -90 321 -117Q346 -144 346 -189ZM700 -100H951Q956 -100 960 -96Q963 -93 963 -88V-12Q963 -7 960 -4Q956 0 951 0H562Q557 0 554 -4Q550 -7 550 -12V-89Q550 -96 555 -104Q664 -236 756 -358Q831 -461 831 -518Q831 -559 808 -584Q785 -608 747 -608Q710 -608 687 -584Q664 -560 664 -520V-487Q664 -482 660 -478Q657 -475 652 -475H559Q554 -475 550 -478Q547 -482 547 -487V-530Q551 -610 607 -659Q663 -708 749 -708Q809 -708 854 -684Q899 -659 924 -616Q948 -573 948 -519Q948 -473 928 -425Q909 -377 869 -322Q832 -270 746 -166Q729 -146 697 -106Q695 -104 696 -102Q697 -100 700 -100ZM1078 -407Q1078 -438 1098 -458Q1118 -478 1149 -478Q1180 -478 1200 -458Q1219 -438 1219 -407Q1219 -376 1199 -356Q1179 -336 1149 -336Q1118 -336 1098 -356Q1078 -376 1078 -407ZM1078 -76Q1078 -107 1098 -127Q1118 -147 1149 -147Q1180 -147 1200 -127Q1219 -107 1219 -76Q1219 -45 1199 -25Q1179 -5 1149 -5Q1118 -5 1098 -25Q1078 -45 1078 -76ZM1348 -196V-504Q1348 -598 1404 -654Q1461 -710 1555 -710Q1650 -710 1706 -654Q1763 -598 1763 -504V-196Q1763 -102 1706 -46Q1650 11 1555 11Q1461 11 1404 -46Q1348 -102 1348 -196ZM1647 -189V-509Q1647 -555 1622 -582Q1597 -609 1555 -609Q1514 -609 1489 -582Q1464 -555 1464 -509V-189Q1464 -144 1489 -117Q1514 -90 1555 -90Q1597 -90 1622 -117Q1647 -144 1647 -189ZM1857 -196V-504Q1857 -598 1914 -654Q1970 -710 2064 -710Q2159 -710 2216 -654Q2272 -598 2272 -504V-196Q2272 -102 2216 -46Q2159 11 2064 11Q1970 11 1914 -46Q1857 -102 1857 -196ZM2156 -189V-509Q2156 -555 2131 -582Q2106 -609 2064 -609Q2023 -609 1998 -582Q1973 -555 1973 -509V-189Q1973 -144 1998 -117Q2023 -90 2064 -90Q2106 -90 2131 -117Q2156 -144 2156 -189Z"},"din:00:30":{"w":2309,"d":"M47 -196V-504Q47 -598 104 -654Q160 -710 254 -710Q349 -710 406 -654Q462 -598 462 -504V-196Q462 -102 406 -46Q349 11 254 11Q160 11 104 -46Q47 -102 47 -196ZM346 -189V-509Q346 -555 321 -582Q296 -609 254 -609Q213 -609 188 -582Q163 -555 163 -509V-189Q163 -144 188 -117Q213 -90 254 -90Q296 -90 321 -117Q346 -144 346 -189ZM556 -196V-504Q556 -598 612 -654Q669 -710 763 -710Q858 -710 914 -654Q971 -598 971 -504V-196Q971 -102 914 -46Q858 11 763 11Q669 11 612 -46Q556 -102 556 -196ZM855 -189V-509Q855 -555 830 -582Q805 -609 763 -609Q722 -609 697 -582Q672 -555 672 -509V-189Q672 -144 697 -117Q722 -90 763 -90Q805 -90 830 -117Q855 -144 855 -189ZM1099 -407Q1099 -438 1119 -458Q1139 -478 1170 -478Q1201 -478 1220 -458Q1240 -438 1240 -407Q1240 -376 1220 -356Q1200 -336 1170 -336Q1139 -336 1119 -356Q1099 -376 1099 -407ZM1099 -76Q1099 -107 1119 -127Q1139 -147 1170 -147Q1201 -147 1220 -127Q1240 -107 1240 -76Q1240 -45 1220 -25Q1200 -5 1170 -5Q1139 -5 1119 -25Q1099 -45 1099 -76ZM1756 -220Q1756 -156 1735 -108Q1714 -52 1670 -22Q1625 8 1557 8Q1480 8 1428 -32Q1376 -73 1363 -141Q1358 -170 1356 -209Q1356 -221 1368 -221H1460Q1472 -221 1472 -209Q1474 -181 1478 -161Q1484 -129 1505 -110Q1526 -92 1557 -92Q1586 -92 1606 -108Q1626 -124 1634 -153Q1642 -188 1642 -229Q1642 -279 1632 -310Q1612 -368 1557 -368Q1541 -368 1523 -358Q1519 -355 1515 -355Q1510 -355 1506 -359L1460 -411Q1456 -415 1456 -420Q1456 -425 1459 -428L1606 -594Q1611 -600 1603 -600H1378Q1373 -600 1370 -604Q1366 -607 1366 -612V-688Q1366 -693 1370 -696Q1373 -700 1378 -700H1740Q1745 -700 1748 -696Q1752 -693 1752 -688V-608Q1752 -599 1747 -594L1615 -437Q1612 -432 1617 -431Q1659 -425 1690 -400Q1720 -374 1736 -333Q1756 -284 1756 -220ZM1847 -196V-504Q1847 -598 1904 -654Q1960 -710 2054 -710Q2149 -710 2206 -654Q2262 -598 2262 -504V-196Q2262 -102 2206 -46Q2149 11 2054 11Q1960 11 1904 -46Q1847 -102 1847 -196ZM2146 -189V-509Q2146 -555 2121 -582Q2096 -609 2054 -609Q2013 -609 1988 -582Q1963 -555 1963 -509V-189Q1963 -144 1988 -117Q2013 -90 2054 -90Q2096 -90 2121 -117Q2146 -144 2146 -189Z"},"din:00:05":{"w":2309,"d":"M47 -196V-504Q47 -598 104 -654Q160 -710 254 -710Q349 -710 406 -654Q462 -598 462 -504V-196Q462 -102 406 -46Q349 11 254 11Q160 11 104 -46Q47 -102 47 -196ZM346 -189V-509Q346 -555 321 -582Q296 -609 254 -609Q213 -609 188 -582Q163 -555 163 -509V-189Q163 -144 188 -117Q213 -90 254 -90Q296 -90 321 -117Q346 -144 346 -189ZM556 -196V-504Q556 -598 612 -654Q669 -710 763 -710Q858 -710 914 -654Q971 -598 971 -504V-196Q971 -102 914 -46Q858 11 763 11Q669 11 612 -46Q556 -102 556 -196ZM855 -189V-509Q855 -555 830 -582Q805 -609 763 -609Q722 -609 697 -582Q672 -555 672 -509V-189Q672 -144 697 -117Q722 -90 763 -90Q805 -90 830 -117Q855 -144 855 -189ZM1099 -407Q1099 -438 1119 -458Q1139 -478 1170 -478Q1201 -478 1220 -458Q1240 -438 1240 -407Q1240 -376 1220 -356Q1200 -336 1170 -336Q1139 -336 1119 -356Q1099 -376 1099 -407ZM1099 -76Q1099 -107 1119 -127Q1139 -147 1170 -147Q1201 -147 1220 -127Q1240 -107 1240 -76Q1240 -45 1220 -25Q1200 -5 1170 -5Q1139 -5 1119 -25Q1099 -45 1099 -76ZM1369 -196V-504Q1369 -598 1426 -654Q1482 -710 1576 -710Q1671 -710 1728 -654Q1784 -598 1784 -504V-196Q1784 -102 1728 -46Q1671 11 1576 11Q1482 11 1426 -46Q1369 -102 1369 -196ZM1668 -189V-509Q1668 -555 1643 -582Q1618 -609 1576 -609Q1535 -609 1510 -582Q1485 -555 1485 -509V-189Q1485 -144 1510 -117Q1535 -90 1576 -90Q1618 -90 1643 -117Q1668 -144 1668 -189ZM2276 -219Q2276 -166 2266 -130Q2248 -64 2198 -28Q2149 7 2075 7Q2001 7 1950 -30Q1900 -67 1884 -136Q1878 -162 1877 -176V-178Q1877 -188 1889 -188H1982Q1992 -188 1994 -177L1996 -165L2001 -151Q2009 -123 2028 -108Q2047 -93 2075 -93Q2105 -93 2125 -110Q2145 -128 2152 -160Q2159 -182 2159 -218Q2159 -254 2152 -281Q2145 -311 2125 -326Q2105 -341 2075 -341Q2048 -341 2028 -328Q2007 -316 1997 -292Q1994 -282 1984 -282H1888Q1883 -282 1880 -286Q1876 -289 1876 -294V-688Q1876 -693 1880 -696Q1883 -700 1888 -700H2246Q2251 -700 2254 -696Q2258 -693 2258 -688V-612Q2258 -607 2254 -604Q2251 -600 2246 -600H1997Q1992 -600 1992 -595V-409Q1992 -406 1994 -406Q1996 -405 1998 -407Q2018 -424 2045 -433Q2072 -442 2101 -442Q2160 -442 2201 -414Q2242 -385 2260 -332Q2276 -285 2276 -219Z"},"din:Lorem ipsum":{"w":5167,"d":"M64 -12V-688Q64 -693 68 -696Q71 -700 76 -700H168Q173 -700 176 -696Q180 -693 180 -688V-105Q180 -100 185 -100H460Q465 -100 468 -96Q472 -93 472 -88V-12Q472 -7 468 -4Q465 0 460 0H76Q71 0 68 -4Q64 -7 64 -12ZM542 -153Q534 -201 534 -256Q534 -313 542 -361Q553 -434 606 -476Q659 -519 739 -519Q818 -519 870 -476Q922 -434 933 -362Q941 -312 941 -257Q941 -197 934 -154Q923 -79 871 -36Q819 8 738 8Q657 8 605 -36Q553 -79 542 -153ZM821 -172Q825 -224 825 -256Q825 -289 821 -341Q816 -377 794 -398Q771 -419 738 -419Q704 -419 682 -398Q660 -377 655 -341Q651 -306 651 -256Q651 -205 655 -172Q660 -136 682 -114Q704 -92 738 -92Q771 -92 794 -114Q816 -136 821 -172ZM1307 -505Q1315 -501 1313 -490L1296 -399Q1295 -387 1282 -392Q1269 -397 1252 -397Q1245 -397 1231 -395Q1197 -392 1174 -364Q1152 -336 1152 -294V-12Q1152 -7 1148 -4Q1145 0 1140 0H1048Q1043 0 1040 -4Q1036 -7 1036 -12V-499Q1036 -504 1040 -508Q1043 -511 1048 -511H1140Q1145 -511 1148 -508Q1152 -504 1152 -499V-456Q1152 -452 1154 -452Q1155 -451 1157 -454Q1193 -517 1258 -517Q1286 -517 1307 -505ZM1763 -265 1762 -222Q1762 -210 1750 -210H1482Q1477 -210 1477 -205Q1479 -177 1481 -164Q1486 -131 1509 -111Q1532 -91 1567 -91Q1597 -92 1618 -106Q1638 -120 1649 -145Q1654 -156 1664 -153L1746 -136Q1758 -132 1754 -121Q1734 -59 1686 -26Q1637 8 1567 8Q1484 8 1434 -32Q1384 -72 1369 -143Q1364 -170 1362 -200Q1361 -230 1361 -280Q1361 -332 1366 -359Q1376 -432 1428 -476Q1480 -519 1560 -519Q1647 -519 1700 -470Q1754 -421 1760 -341Q1763 -308 1763 -265ZM1480 -347Q1477 -325 1477 -297Q1477 -292 1482 -292H1641Q1646 -292 1646 -297Q1644 -331 1642 -346Q1638 -379 1616 -399Q1594 -419 1561 -419Q1528 -419 1506 -400Q1485 -380 1480 -347ZM2499 -345V-12Q2499 -7 2496 -4Q2492 0 2487 0H2396Q2391 0 2388 -4Q2384 -7 2384 -12V-329Q2384 -371 2364 -395Q2344 -419 2311 -419Q2276 -419 2256 -395Q2235 -371 2235 -330V-12Q2235 -7 2232 -4Q2228 0 2223 0H2131Q2126 0 2122 -4Q2119 -7 2119 -12V-329Q2119 -371 2099 -395Q2079 -419 2046 -419Q2011 -419 1990 -395Q1970 -371 1970 -330V-12Q1970 -7 1966 -4Q1963 0 1958 0H1867Q1862 0 1858 -4Q1855 -7 1855 -12V-499Q1855 -504 1858 -508Q1862 -511 1867 -511H1958Q1963 -511 1966 -508Q1970 -504 1970 -499V-474Q1970 -471 1972 -470Q1974 -470 1976 -472Q2017 -519 2087 -519Q2131 -519 2163 -500Q2195 -482 2213 -448Q2215 -446 2217 -446Q2219 -446 2220 -450Q2243 -486 2278 -502Q2312 -519 2351 -519Q2422 -519 2460 -473Q2499 -427 2499 -345ZM2795 -652Q2795 -683 2814 -703Q2834 -723 2865 -723Q2897 -723 2916 -704Q2936 -684 2936 -652Q2936 -621 2916 -601Q2896 -581 2865 -581Q2834 -581 2814 -601Q2795 -621 2795 -652ZM2807 -12V-500Q2807 -505 2810 -508Q2814 -512 2819 -512H2911Q2916 -512 2920 -508Q2923 -505 2923 -500V-12Q2923 -7 2920 -4Q2916 0 2911 0H2819Q2814 0 2810 -4Q2807 -7 2807 -12ZM3440 -254Q3440 -196 3431 -145Q3400 8 3269 8Q3199 8 3164 -37Q3162 -40 3160 -40Q3158 -39 3158 -36V177Q3158 182 3154 186Q3151 189 3146 189H3054Q3049 189 3046 186Q3042 182 3042 177V-499Q3042 -504 3046 -508Q3049 -511 3054 -511H3146Q3151 -511 3154 -508Q3158 -504 3158 -499V-473Q3158 -470 3160 -469Q3162 -468 3164 -471Q3202 -519 3273 -519Q3335 -519 3374 -481Q3412 -443 3429 -367Q3440 -316 3440 -254ZM3323 -255Q3323 -320 3313 -355Q3295 -420 3239 -420Q3185 -420 3169 -356Q3159 -321 3159 -255Q3159 -188 3170 -153Q3186 -92 3238 -92Q3290 -92 3311 -151Q3323 -190 3323 -255ZM3521 -135V-143Q3521 -148 3524 -152Q3528 -155 3533 -155H3620Q3625 -155 3628 -152Q3632 -148 3632 -143V-140Q3632 -116 3655 -98Q3678 -81 3712 -81Q3745 -81 3766 -97Q3786 -113 3786 -137Q3786 -161 3766 -174Q3745 -187 3702 -202L3676 -211Q3608 -233 3567 -266Q3526 -300 3526 -366Q3526 -436 3576 -476Q3626 -517 3708 -517Q3793 -517 3844 -476Q3894 -434 3894 -365V-364Q3894 -359 3890 -356Q3887 -352 3882 -352H3798Q3793 -352 3790 -356Q3786 -359 3786 -364V-368Q3786 -393 3765 -410Q3744 -426 3710 -426Q3677 -426 3657 -410Q3637 -395 3637 -371Q3637 -352 3651 -340Q3665 -327 3682 -320Q3700 -313 3744 -298Q3791 -282 3824 -265Q3856 -248 3879 -218Q3902 -188 3902 -142Q3902 -73 3850 -34Q3799 6 3712 6Q3625 6 3573 -33Q3521 -72 3521 -135ZM4263 -511H4355Q4360 -511 4364 -508Q4367 -504 4367 -499V-12Q4367 -7 4364 -4Q4360 0 4355 0H4263Q4258 0 4254 -4Q4251 -7 4251 -12V-39Q4251 -42 4249 -42Q4247 -43 4245 -40Q4211 7 4138 7Q4070 7 4025 -34Q3980 -74 3980 -152V-499Q3980 -504 3984 -508Q3987 -511 3992 -511H4084Q4089 -511 4092 -508Q4096 -504 4096 -499V-181Q4096 -139 4116 -116Q4135 -92 4172 -92Q4209 -92 4230 -116Q4251 -141 4251 -183V-499Q4251 -504 4254 -508Q4258 -511 4263 -511ZM5118 -345V-12Q5118 -7 5114 -4Q5111 0 5106 0H5015Q5010 0 5006 -4Q5003 -7 5003 -12V-329Q5003 -371 4983 -395Q4963 -419 4930 -419Q4895 -419 4874 -395Q4854 -371 4854 -330V-12Q4854 -7 4850 -4Q4847 0 4842 0H4750Q4745 0 4742 -4Q4738 -7 4738 -12V-329Q4738 -371 4718 -395Q4698 -419 4665 -419Q4630 -419 4610 -395Q4589 -371 4589 -330V-12Q4589 -7 4586 -4Q4582 0 4577 0H4486Q4481 0 4478 -4Q4474 -7 4474 -12V-499Q4474 -504 4478 -508Q4481 -511 4486 -511H4577Q4582 -511 4586 -508Q4589 -504 4589 -499V-474Q4589 -471 4591 -470Q4593 -470 4595 -472Q4636 -519 4706 -519Q4750 -519 4782 -500Q4814 -482 4832 -448Q4834 -446 4836 -446Q4838 -446 4839 -450Q4862 -486 4896 -502Q4931 -519 4970 -519Q5041 -519 5080 -473Q5118 -427 5118 -345Z"},"din:10/20":{"w":2236,"d":"M149 -700H245Q250 -700 254 -696Q257 -693 257 -688V-12Q257 -7 254 -4Q250 0 245 0H153Q148 0 144 -4Q141 -7 141 -12V-579Q141 -581 139 -583Q137 -585 135 -584L44 -559L40 -558Q30 -558 30 -569L27 -636Q27 -646 35 -650L134 -697Q139 -700 149 -700ZM360 -196V-504Q360 -598 416 -654Q473 -710 567 -710Q662 -710 718 -654Q775 -598 775 -504V-196Q775 -102 718 -46Q662 11 567 11Q473 11 416 -46Q360 -102 360 -196ZM659 -189V-509Q659 -555 634 -582Q609 -609 567 -609Q526 -609 501 -582Q476 -555 476 -509V-189Q476 -144 501 -117Q526 -90 567 -90Q609 -90 634 -117Q659 -144 659 -189ZM847 -14 1071 -690Q1074 -700 1084 -700H1176Q1182 -700 1184 -696Q1187 -693 1185 -686L961 -10Q958 0 948 0H856Q850 0 848 -4Q845 -7 847 -14ZM1430 -100H1681Q1686 -100 1690 -96Q1693 -93 1693 -88V-12Q1693 -7 1690 -4Q1686 0 1681 0H1292Q1287 0 1284 -4Q1280 -7 1280 -12V-89Q1280 -96 1285 -104Q1394 -236 1486 -358Q1561 -461 1561 -518Q1561 -559 1538 -584Q1515 -608 1477 -608Q1440 -608 1417 -584Q1394 -560 1394 -520V-487Q1394 -482 1390 -478Q1387 -475 1382 -475H1289Q1284 -475 1280 -478Q1277 -482 1277 -487V-530Q1281 -610 1337 -659Q1393 -708 1479 -708Q1539 -708 1584 -684Q1629 -659 1654 -616Q1678 -573 1678 -519Q1678 -473 1658 -425Q1639 -377 1599 -322Q1562 -270 1476 -166Q1459 -146 1427 -106Q1425 -104 1426 -102Q1427 -100 1430 -100ZM1774 -196V-504Q1774 -598 1830 -654Q1887 -710 1981 -710Q2076 -710 2132 -654Q2189 -598 2189 -504V-196Q2189 -102 2132 -46Q2076 11 1981 11Q1887 11 1830 -46Q1774 -102 1774 -196ZM2073 -189V-509Q2073 -555 2048 -582Q2023 -609 1981 -609Q1940 -609 1915 -582Q1890 -555 1890 -509V-189Q1890 -144 1915 -117Q1940 -90 1981 -90Q2023 -90 2048 -117Q2073 -144 2073 -189Z"},"din:5/20":{"w":1892,"d":"M445 -219Q445 -166 435 -130Q417 -64 368 -28Q318 7 244 7Q170 7 120 -30Q69 -67 53 -136Q47 -162 46 -176V-178Q46 -188 58 -188H151Q161 -188 163 -177L165 -165L170 -151Q178 -123 197 -108Q216 -93 244 -93Q274 -93 294 -110Q314 -128 321 -160Q328 -182 328 -218Q328 -254 321 -281Q314 -311 294 -326Q274 -341 244 -341Q217 -341 196 -328Q176 -316 166 -292Q163 -282 153 -282H57Q52 -282 48 -286Q45 -289 45 -294V-688Q45 -693 48 -696Q52 -700 57 -700H415Q420 -700 424 -696Q427 -693 427 -688V-612Q427 -607 424 -604Q420 -600 415 -600H166Q161 -600 161 -595V-409Q161 -406 163 -406Q165 -405 167 -407Q187 -424 214 -433Q241 -442 270 -442Q329 -442 370 -414Q411 -385 429 -332Q445 -285 445 -219ZM503 -14 727 -690Q730 -700 740 -700H832Q838 -700 840 -696Q843 -693 841 -686L617 -10Q614 0 604 0H512Q506 0 504 -4Q501 -7 503 -14ZM1086 -100H1337Q1342 -100 1346 -96Q1349 -93 1349 -88V-12Q1349 -7 1346 -4Q1342 0 1337 0H948Q943 0 940 -4Q936 -7 936 -12V-89Q936 -96 941 -104Q1050 -236 1142 -358Q1217 -461 1217 -518Q1217 -559 1194 -584Q1171 -608 1133 -608Q1096 -608 1073 -584Q1050 -560 1050 -520V-487Q1050 -482 1046 -478Q1043 -475 1038 -475H945Q940 -475 936 -478Q933 -482 933 -487V-530Q937 -610 993 -659Q1049 -708 1135 -708Q1195 -708 1240 -684Q1285 -659 1310 -616Q1334 -573 1334 -519Q1334 -473 1314 -425Q1295 -377 1255 -322Q1218 -270 1132 -166Q1115 -146 1083 -106Q1081 -104 1082 -102Q1083 -100 1086 -100ZM1430 -196V-504Q1430 -598 1486 -654Q1543 -710 1637 -710Q1732 -710 1788 -654Q1845 -598 1845 -504V-196Q1845 -102 1788 -46Q1732 11 1637 11Q1543 11 1486 -46Q1430 -102 1430 -196ZM1729 -189V-509Q1729 -555 1704 -582Q1679 -609 1637 -609Q1596 -609 1571 -582Q1546 -555 1546 -509V-189Q1546 -144 1571 -117Q1596 -90 1637 -90Q1679 -90 1704 -117Q1729 -144 1729 -189Z"},"din:0/20":{"w":1923,"d":"M47 -196V-504Q47 -598 104 -654Q160 -710 254 -710Q349 -710 406 -654Q462 -598 462 -504V-196Q462 -102 406 -46Q349 11 254 11Q160 11 104 -46Q47 -102 47 -196ZM346 -189V-509Q346 -555 321 -582Q296 -609 254 -609Q213 -609 188 -582Q163 -555 163 -509V-189Q163 -144 188 -117Q213 -90 254 -90Q296 -90 321 -117Q346 -144 346 -189ZM534 -14 758 -690Q761 -700 771 -700H863Q869 -700 872 -696Q874 -693 872 -686L648 -10Q645 0 635 0H543Q537 0 534 -4Q532 -7 534 -14ZM1117 -100H1368Q1373 -100 1376 -96Q1380 -93 1380 -88V-12Q1380 -7 1376 -4Q1373 0 1368 0H979Q974 0 970 -4Q967 -7 967 -12V-89Q967 -96 972 -104Q1081 -236 1173 -358Q1248 -461 1248 -518Q1248 -559 1225 -584Q1202 -608 1164 -608Q1127 -608 1104 -584Q1081 -560 1081 -520V-487Q1081 -482 1078 -478Q1074 -475 1069 -475H976Q971 -475 968 -478Q964 -482 964 -487V-530Q968 -610 1024 -659Q1080 -708 1166 -708Q1226 -708 1271 -684Q1316 -659 1340 -616Q1365 -573 1365 -519Q1365 -473 1346 -425Q1326 -377 1286 -322Q1249 -270 1163 -166Q1146 -146 1114 -106Q1112 -104 1113 -102Q1114 -100 1117 -100ZM1461 -196V-504Q1461 -598 1518 -654Q1574 -710 1668 -710Q1763 -710 1820 -654Q1876 -598 1876 -504V-196Q1876 -102 1820 -46Q1763 11 1668 11Q1574 11 1518 -46Q1461 -102 1461 -196ZM1760 -189V-509Q1760 -555 1735 -582Q1710 -609 1668 -609Q1627 -609 1602 -582Q1577 -555 1577 -509V-189Q1577 -144 1602 -117Q1627 -90 1668 -90Q1710 -90 1735 -117Q1760 -144 1760 -189Z"},"din:100":{"w":1331,"d":"M149 -700H245Q250 -700 254 -696Q257 -693 257 -688V-12Q257 -7 254 -4Q250 0 245 0H153Q148 0 144 -4Q141 -7 141 -12V-579Q141 -581 139 -583Q137 -585 135 -584L44 -559L40 -558Q30 -558 30 -569L27 -636Q27 -646 35 -650L134 -697Q139 -700 149 -700ZM360 -196V-504Q360 -598 416 -654Q473 -710 567 -710Q662 -710 718 -654Q775 -598 775 -504V-196Q775 -102 718 -46Q662 11 567 11Q473 11 416 -46Q360 -102 360 -196ZM659 -189V-509Q659 -555 634 -582Q609 -609 567 -609Q526 -609 501 -582Q476 -555 476 -509V-189Q476 -144 501 -117Q526 -90 567 -90Q609 -90 634 -117Q659 -144 659 -189ZM869 -196V-504Q869 -598 926 -654Q982 -710 1076 -710Q1171 -710 1228 -654Q1284 -598 1284 -504V-196Q1284 -102 1228 -46Q1171 11 1076 11Q982 11 926 -46Q869 -102 869 -196ZM1168 -189V-509Q1168 -555 1143 -582Q1118 -609 1076 -609Q1035 -609 1010 -582Q985 -555 985 -509V-189Q985 -144 1010 -117Q1035 -90 1076 -90Q1118 -90 1143 -117Q1168 -144 1168 -189Z"},"din:eliminated by":{"w":5322,"d":"M446 -265 445 -222Q445 -210 433 -210H165Q160 -210 160 -205Q162 -177 164 -164Q169 -131 192 -111Q215 -91 250 -91Q280 -92 300 -106Q321 -120 332 -145Q337 -156 347 -153L429 -136Q441 -132 437 -121Q417 -59 368 -26Q320 8 250 8Q167 8 117 -32Q67 -72 52 -143Q47 -170 46 -200Q44 -230 44 -280Q44 -332 49 -359Q59 -432 111 -476Q163 -519 243 -519Q330 -519 384 -470Q437 -421 443 -341Q446 -308 446 -265ZM163 -347Q160 -325 160 -297Q160 -292 165 -292H324Q329 -292 329 -297Q327 -331 325 -346Q321 -379 299 -399Q277 -419 244 -419Q211 -419 190 -400Q168 -380 163 -347ZM536 -12V-688Q536 -693 540 -696Q543 -700 548 -700H640Q645 -700 648 -696Q652 -693 652 -688V-12Q652 -7 648 -4Q645 0 640 0H548Q543 0 540 -4Q536 -7 536 -12ZM750 -652Q750 -683 770 -703Q789 -723 820 -723Q852 -723 872 -704Q891 -684 891 -652Q891 -621 871 -601Q851 -581 820 -581Q789 -581 770 -601Q750 -621 750 -652ZM762 -12V-500Q762 -505 766 -508Q769 -512 774 -512H866Q871 -512 874 -508Q878 -505 878 -500V-12Q878 -7 874 -4Q871 0 866 0H774Q769 0 766 -4Q762 -7 762 -12ZM1636 -345V-12Q1636 -7 1632 -4Q1629 0 1624 0H1533Q1528 0 1524 -4Q1521 -7 1521 -12V-329Q1521 -371 1501 -395Q1481 -419 1448 -419Q1413 -419 1392 -395Q1372 -371 1372 -330V-12Q1372 -7 1368 -4Q1365 0 1360 0H1268Q1263 0 1260 -4Q1256 -7 1256 -12V-329Q1256 -371 1236 -395Q1216 -419 1183 -419Q1148 -419 1128 -395Q1107 -371 1107 -330V-12Q1107 -7 1104 -4Q1100 0 1095 0H1004Q999 0 996 -4Q992 -7 992 -12V-499Q992 -504 996 -508Q999 -511 1004 -511H1095Q1100 -511 1104 -508Q1107 -504 1107 -499V-474Q1107 -471 1109 -470Q1111 -470 1113 -472Q1154 -519 1224 -519Q1268 -519 1300 -500Q1332 -482 1350 -448Q1352 -446 1354 -446Q1356 -446 1357 -450Q1380 -486 1414 -502Q1449 -519 1488 -519Q1559 -519 1598 -473Q1636 -427 1636 -345ZM1732 -652Q1732 -683 1752 -703Q1771 -723 1802 -723Q1834 -723 1854 -704Q1873 -684 1873 -652Q1873 -621 1853 -601Q1833 -581 1802 -581Q1771 -581 1752 -601Q1732 -621 1732 -652ZM1744 -12V-500Q1744 -505 1748 -508Q1751 -512 1756 -512H1848Q1853 -512 1856 -508Q1860 -505 1860 -500V-12Q1860 -7 1856 -4Q1853 0 1848 0H1756Q1751 0 1748 -4Q1744 -7 1744 -12ZM2361 -346V-12Q2361 -7 2358 -4Q2354 0 2349 0H2257Q2252 0 2248 -4Q2245 -7 2245 -12V-330Q2245 -371 2224 -395Q2204 -419 2169 -419Q2133 -419 2112 -394Q2090 -370 2090 -329V-12Q2090 -7 2086 -4Q2083 0 2078 0H1986Q1981 0 1978 -4Q1974 -7 1974 -12V-499Q1974 -504 1978 -508Q1981 -511 1986 -511H2078Q2083 -511 2086 -508Q2090 -504 2090 -499V-473Q2090 -470 2092 -469Q2094 -468 2096 -471Q2136 -519 2206 -519Q2279 -519 2320 -473Q2361 -427 2361 -346ZM2843 -351V-12Q2843 -7 2840 -4Q2836 0 2831 0H2739Q2734 0 2730 -4Q2727 -7 2727 -12V-37Q2727 -40 2725 -41Q2723 -42 2721 -40Q2679 8 2600 8Q2534 8 2488 -28Q2442 -63 2442 -143Q2442 -227 2496 -268Q2549 -309 2643 -309H2722Q2727 -309 2727 -314V-339Q2727 -376 2706 -398Q2686 -419 2650 -419Q2621 -419 2602 -406Q2584 -392 2579 -369Q2576 -358 2565 -358L2468 -364Q2463 -364 2460 -368Q2456 -371 2457 -375Q2463 -439 2516 -479Q2570 -519 2649 -519Q2706 -519 2750 -498Q2794 -476 2818 -438Q2843 -400 2843 -351ZM2727 -168V-220Q2727 -225 2722 -225H2655Q2611 -225 2586 -206Q2560 -187 2560 -151Q2560 -119 2580 -102Q2599 -86 2630 -86Q2669 -86 2698 -108Q2727 -131 2727 -168ZM3169 -423H3088Q3083 -423 3083 -418V-167Q3083 -130 3098 -114Q3112 -99 3143 -100H3161Q3166 -100 3170 -96Q3173 -93 3173 -88V-12Q3173 -1 3161 1H3119Q3045 1 3008 -25Q2971 -51 2971 -123V-418Q2971 -423 2966 -423H2920Q2915 -423 2912 -426Q2908 -430 2908 -435V-499Q2908 -504 2912 -508Q2915 -511 2920 -511H2966Q2971 -511 2971 -516V-630Q2971 -635 2974 -638Q2978 -642 2983 -642H3071Q3076 -642 3080 -638Q3083 -635 3083 -630V-516Q3083 -511 3088 -511H3169Q3174 -511 3178 -508Q3181 -504 3181 -499V-435Q3181 -430 3178 -426Q3174 -423 3169 -423ZM3654 -265 3653 -222Q3653 -210 3641 -210H3373Q3368 -210 3368 -205Q3370 -177 3372 -164Q3377 -131 3400 -111Q3423 -91 3458 -91Q3488 -92 3508 -106Q3529 -120 3540 -145Q3545 -156 3555 -153L3637 -136Q3649 -132 3645 -121Q3625 -59 3576 -26Q3528 8 3458 8Q3375 8 3325 -32Q3275 -72 3260 -143Q3255 -170 3254 -200Q3252 -230 3252 -280Q3252 -332 3257 -359Q3267 -432 3319 -476Q3371 -519 3451 -519Q3538 -519 3592 -470Q3645 -421 3651 -341Q3654 -308 3654 -265ZM3371 -347Q3368 -325 3368 -297Q3368 -292 3373 -292H3532Q3537 -292 3537 -297Q3535 -331 3533 -346Q3529 -379 3507 -399Q3485 -419 3452 -419Q3419 -419 3398 -400Q3376 -380 3371 -347ZM4031 -700H4123Q4128 -700 4132 -696Q4135 -693 4135 -688V-12Q4135 -7 4132 -4Q4128 0 4123 0H4031Q4026 0 4022 -4Q4019 -7 4019 -12V-38Q4019 -41 4017 -42Q4015 -43 4013 -40Q3975 8 3904 8Q3782 8 3748 -144Q3737 -190 3737 -257Q3737 -323 3746 -367Q3777 -519 3907 -519Q3979 -519 4013 -473Q4015 -470 4017 -471Q4019 -472 4019 -475V-688Q4019 -693 4022 -696Q4026 -700 4031 -700ZM4018 -256Q4018 -324 4007 -359Q3991 -419 3939 -419Q3886 -419 3866 -360Q3853 -322 3853 -256Q3853 -195 3864 -156Q3882 -92 3938 -92Q3991 -92 4008 -155Q4018 -190 4018 -256ZM4843 -257Q4843 -196 4832 -144Q4814 -68 4776 -30Q4738 8 4676 8Q4605 8 4567 -40Q4565 -43 4563 -42Q4561 -41 4561 -38V-12Q4561 -7 4558 -4Q4554 0 4549 0H4457Q4452 0 4448 -4Q4445 -7 4445 -12V-688Q4445 -693 4448 -696Q4452 -700 4457 -700H4549Q4554 -700 4558 -696Q4561 -693 4561 -688V-475Q4561 -472 4563 -472Q4565 -471 4567 -474Q4602 -519 4672 -519Q4803 -519 4834 -367Q4843 -316 4843 -257ZM4726 -256Q4726 -321 4714 -360Q4693 -419 4641 -419Q4589 -419 4573 -359Q4562 -324 4562 -256Q4562 -190 4572 -155Q4589 -92 4642 -92Q4698 -92 4716 -156Q4726 -191 4726 -256ZM4916 187V115Q4916 103 4927 103Q4964 102 4985 94Q5006 87 5019 66Q5032 44 5040 3Q5041 1 5040 -3L4895 -498L4894 -502Q4894 -512 4905 -512H5004Q5014 -512 5017 -502L5097 -160Q5098 -156 5100 -156Q5102 -156 5103 -160L5183 -501Q5186 -512 5196 -512L5293 -511Q5299 -511 5302 -508Q5304 -504 5303 -498L5148 28Q5126 99 5104 134Q5081 169 5042 184Q5002 199 4929 199H4923Q4920 199 4918 196Q4916 192 4916 187Z"},"din:ZONE":{"w":2121,"d":"M31 -12V-95Q31 -103 35 -110L316 -594Q319 -600 312 -600H43Q38 -600 34 -604Q31 -607 31 -612V-688Q31 -693 34 -696Q38 -700 43 -700H432Q437 -700 440 -696Q444 -693 444 -688V-605Q444 -597 440 -590L159 -106Q156 -100 163 -100H432Q437 -100 440 -96Q444 -93 444 -88V-12Q444 -7 440 -4Q437 0 432 0H43Q38 0 34 -4Q31 -7 31 -12ZM529 -209V-491Q529 -555 556 -604Q584 -654 634 -681Q685 -708 751 -708Q818 -708 868 -681Q919 -654 947 -604Q975 -555 975 -491V-209Q975 -144 947 -94Q919 -45 868 -18Q818 9 751 9Q685 9 634 -18Q584 -45 556 -94Q529 -144 529 -209ZM859 -204V-494Q859 -545 830 -576Q800 -608 751 -608Q703 -608 674 -576Q645 -545 645 -494V-204Q645 -154 674 -122Q703 -91 751 -91Q800 -91 830 -122Q859 -154 859 -204ZM1445 -700H1537Q1542 -700 1546 -696Q1549 -693 1549 -688V-12Q1549 -7 1546 -4Q1542 0 1537 0H1440Q1431 0 1426 -9L1208 -457Q1206 -460 1204 -460Q1202 -459 1202 -455L1203 -12Q1203 -7 1200 -4Q1196 0 1191 0H1099Q1094 0 1090 -4Q1087 -7 1087 -12V-688Q1087 -693 1090 -696Q1094 -700 1099 -700H1195Q1205 -700 1209 -691L1428 -241Q1430 -238 1432 -238Q1434 -239 1434 -243L1433 -688Q1433 -693 1436 -696Q1440 -700 1445 -700ZM2071 -600H1793Q1788 -600 1788 -595V-407Q1788 -402 1793 -402H1971Q1976 -402 1980 -398Q1983 -395 1983 -390V-314Q1983 -309 1980 -306Q1976 -302 1971 -302H1793Q1788 -302 1788 -297V-105Q1788 -100 1793 -100H2071Q2076 -100 2080 -96Q2083 -93 2083 -88V-12Q2083 -7 2080 -4Q2076 0 2071 0H1684Q1679 0 1676 -4Q1672 -7 1672 -12V-688Q1672 -693 1676 -696Q1679 -700 1684 -700H2071Q2076 -700 2080 -696Q2083 -693 2083 -688V-612Q2083 -607 2080 -604Q2076 -600 2071 -600Z"},"din:Player 1":{"w":2977,"d":"M499 -493Q499 -433 474 -387Q450 -341 406 -316Q361 -290 304 -290H181Q176 -290 176 -285V-12Q176 -7 172 -4Q169 0 164 0H72Q67 0 64 -4Q60 -7 60 -12V-689Q60 -694 64 -698Q67 -701 72 -701H303Q361 -701 406 -675Q450 -649 474 -602Q499 -554 499 -493ZM383 -491Q383 -541 356 -571Q330 -601 286 -601H181Q176 -601 176 -596V-388Q176 -383 181 -383H286Q330 -383 356 -412Q383 -442 383 -491ZM578 -12V-688Q578 -693 582 -696Q585 -700 590 -700H682Q687 -700 690 -696Q694 -693 694 -688V-12Q694 -7 690 -4Q687 0 682 0H590Q585 0 582 -4Q578 -7 578 -12ZM1177 -351V-12Q1177 -7 1174 -4Q1170 0 1165 0H1073Q1068 0 1064 -4Q1061 -7 1061 -12V-37Q1061 -40 1059 -41Q1057 -42 1055 -40Q1013 8 934 8Q868 8 822 -28Q776 -63 776 -143Q776 -227 830 -268Q883 -309 977 -309H1056Q1061 -309 1061 -314V-339Q1061 -376 1040 -398Q1020 -419 984 -419Q955 -419 936 -406Q918 -392 913 -369Q910 -358 899 -358L802 -364Q797 -364 794 -368Q790 -371 791 -375Q797 -439 850 -479Q904 -519 983 -519Q1040 -519 1084 -498Q1128 -476 1152 -438Q1177 -400 1177 -351ZM1061 -168V-220Q1061 -225 1056 -225H989Q945 -225 920 -206Q894 -187 894 -151Q894 -119 914 -102Q933 -86 964 -86Q1003 -86 1032 -108Q1061 -131 1061 -168ZM1252 187V115Q1252 103 1263 103Q1300 102 1321 94Q1342 87 1355 66Q1368 44 1376 3Q1377 1 1376 -3L1231 -498L1230 -502Q1230 -512 1241 -512H1340Q1350 -512 1353 -502L1433 -160Q1434 -156 1436 -156Q1438 -156 1439 -160L1519 -501Q1522 -512 1532 -512L1629 -511Q1635 -511 1638 -508Q1640 -504 1639 -498L1484 28Q1462 99 1440 134Q1417 169 1378 184Q1338 199 1265 199H1259Q1256 199 1254 196Q1252 192 1252 187ZM2084 -265 2083 -222Q2083 -210 2071 -210H1803Q1798 -210 1798 -205Q1800 -177 1802 -164Q1807 -131 1830 -111Q1853 -91 1888 -91Q1918 -92 1938 -106Q1959 -120 1970 -145Q1975 -156 1985 -153L2067 -136Q2079 -132 2075 -121Q2055 -59 2006 -26Q1958 8 1888 8Q1805 8 1755 -32Q1705 -72 1690 -143Q1685 -170 1684 -200Q1682 -230 1682 -280Q1682 -332 1687 -359Q1697 -432 1749 -476Q1801 -519 1881 -519Q1968 -519 2022 -470Q2075 -421 2081 -341Q2084 -308 2084 -265ZM1801 -347Q1798 -325 1798 -297Q1798 -292 1803 -292H1962Q1967 -292 1967 -297Q1965 -331 1963 -346Q1959 -379 1937 -399Q1915 -419 1882 -419Q1849 -419 1828 -400Q1806 -380 1801 -347ZM2446 -505Q2454 -501 2452 -490L2435 -399Q2434 -387 2421 -392Q2408 -397 2391 -397Q2384 -397 2370 -395Q2336 -392 2314 -364Q2291 -336 2291 -294V-12Q2291 -7 2288 -4Q2284 0 2279 0H2187Q2182 0 2178 -4Q2175 -7 2175 -12V-499Q2175 -504 2178 -508Q2182 -511 2187 -511H2279Q2284 -511 2288 -508Q2291 -504 2291 -499V-456Q2291 -452 2292 -452Q2294 -451 2296 -454Q2332 -517 2397 -517Q2425 -517 2446 -505ZM2813 -700H2909Q2914 -700 2918 -696Q2921 -693 2921 -688V-12Q2921 -7 2918 -4Q2914 0 2909 0H2817Q2812 0 2808 -4Q2805 -7 2805 -12V-579Q2805 -581 2803 -583Q2801 -585 2799 -584L2708 -559L2704 -558Q2694 -558 2694 -569L2691 -636Q2691 -646 2699 -650L2798 -697Q2803 -700 2813 -700Z"},"din:Player 2":{"w":3152,"d":"M499 -493Q499 -433 474 -387Q450 -341 406 -316Q361 -290 304 -290H181Q176 -290 176 -285V-12Q176 -7 172 -4Q169 0 164 0H72Q67 0 64 -4Q60 -7 60 -12V-689Q60 -694 64 -698Q67 -701 72 -701H303Q361 -701 406 -675Q450 -649 474 -602Q499 -554 499 -493ZM383 -491Q383 -541 356 -571Q330 -601 286 -601H181Q176 -601 176 -596V-388Q176 -383 181 -383H286Q330 -383 356 -412Q383 -442 383 -491ZM578 -12V-688Q578 -693 582 -696Q585 -700 590 -700H682Q687 -700 690 -696Q694 -693 694 -688V-12Q694 -7 690 -4Q687 0 682 0H590Q585 0 582 -4Q578 -7 578 -12ZM1177 -351V-12Q1177 -7 1174 -4Q1170 0 1165 0H1073Q1068 0 1064 -4Q1061 -7 1061 -12V-37Q1061 -40 1059 -41Q1057 -42 1055 -40Q1013 8 934 8Q868 8 822 -28Q776 -63 776 -143Q776 -227 830 -268Q883 -309 977 -309H1056Q1061 -309 1061 -314V-339Q1061 -376 1040 -398Q1020 -419 984 -419Q955 -419 936 -406Q918 -392 913 -369Q910 -358 899 -358L802 -364Q797 -364 794 -368Q790 -371 791 -375Q797 -439 850 -479Q904 -519 983 -519Q1040 -519 1084 -498Q1128 -476 1152 -438Q1177 -400 1177 -351ZM1061 -168V-220Q1061 -225 1056 -225H989Q945 -225 920 -206Q894 -187 894 -151Q894 -119 914 -102Q933 -86 964 -86Q1003 -86 1032 -108Q1061 -131 1061 -168ZM1252 187V115Q1252 103 1263 103Q1300 102 1321 94Q1342 87 1355 66Q1368 44 1376 3Q1377 1 1376 -3L1231 -498L1230 -502Q1230 -512 1241 -512H1340Q1350 -512 1353 -502L1433 -160Q1434 -156 1436 -156Q1438 -156 1439 -160L1519 -501Q1522 -512 1532 -512L1629 -511Q1635 -511 1638 -508Q1640 -504 1639 -498L1484 28Q1462 99 1440 134Q1417 169 1378 184Q1338 199 1265 199H1259Q1256 199 1254 196Q1252 192 1252 187ZM2084 -265 2083 -222Q2083 -210 2071 -210H1803Q1798 -210 1798 -205Q1800 -177 1802 -164Q1807 -131 1830 -111Q1853 -91 1888 -91Q1918 -92 1938 -106Q1959 -120 1970 -145Q1975 -156 1985 -153L2067 -136Q2079 -132 2075 -121Q2055 -59 2006 -26Q1958 8 1888 8Q1805 8 1755 -32Q1705 -72 1690 -143Q1685 -170 1684 -200Q1682 -230 1682 -280Q1682 -332 1687 -359Q1697 -432 1749 -476Q1801 -519 1881 -519Q1968 -519 2022 -470Q2075 -421 2081 -341Q2084 -308 2084 -265ZM1801 -347Q1798 -325 1798 -297Q1798 -292 1803 -292H1962Q1967 -292 1967 -297Q1965 -331 1963 -346Q1959 -379 1937 -399Q1915 -419 1882 -419Q1849 -419 1828 -400Q1806 -380 1801 -347ZM2446 -505Q2454 -501 2452 -490L2435 -399Q2434 -387 2421 -392Q2408 -397 2391 -397Q2384 -397 2370 -395Q2336 -392 2314 -364Q2291 -336 2291 -294V-12Q2291 -7 2288 -4Q2284 0 2279 0H2187Q2182 0 2178 -4Q2175 -7 2175 -12V-499Q2175 -504 2178 -508Q2182 -511 2187 -511H2279Q2284 -511 2288 -508Q2291 -504 2291 -499V-456Q2291 -452 2292 -452Q2294 -451 2296 -454Q2332 -517 2397 -517Q2425 -517 2446 -505ZM2855 -100H3106Q3111 -100 3114 -96Q3118 -93 3118 -88V-12Q3118 -7 3114 -4Q3111 0 3106 0H2717Q2712 0 2708 -4Q2705 -7 2705 -12V-89Q2705 -96 2710 -104Q2819 -236 2911 -358Q2986 -461 2986 -518Q2986 -559 2963 -584Q2940 -608 2902 -608Q2865 -608 2842 -584Q2819 -560 2819 -520V-487Q2819 -482 2816 -478Q2812 -475 2807 -475H2714Q2709 -475 2706 -478Q2702 -482 2702 -487V-530Q2706 -610 2762 -659Q2818 -708 2904 -708Q2964 -708 3009 -684Q3054 -659 3078 -616Q3103 -573 3103 -519Q3103 -473 3084 -425Q3064 -377 3024 -322Q2987 -270 2901 -166Q2884 -146 2852 -106Q2850 -104 2851 -102Q2852 -100 2855 -100Z"},"din:Player 3":{"w":3142,"d":"M499 -493Q499 -433 474 -387Q450 -341 406 -316Q361 -290 304 -290H181Q176 -290 176 -285V-12Q176 -7 172 -4Q169 0 164 0H72Q67 0 64 -4Q60 -7 60 -12V-689Q60 -694 64 -698Q67 -701 72 -701H303Q361 -701 406 -675Q450 -649 474 -602Q499 -554 499 -493ZM383 -491Q383 -541 356 -571Q330 -601 286 -601H181Q176 -601 176 -596V-388Q176 -383 181 -383H286Q330 -383 356 -412Q383 -442 383 -491ZM578 -12V-688Q578 -693 582 -696Q585 -700 590 -700H682Q687 -700 690 -696Q694 -693 694 -688V-12Q694 -7 690 -4Q687 0 682 0H590Q585 0 582 -4Q578 -7 578 -12ZM1177 -351V-12Q1177 -7 1174 -4Q1170 0 1165 0H1073Q1068 0 1064 -4Q1061 -7 1061 -12V-37Q1061 -40 1059 -41Q1057 -42 1055 -40Q1013 8 934 8Q868 8 822 -28Q776 -63 776 -143Q776 -227 830 -268Q883 -309 977 -309H1056Q1061 -309 1061 -314V-339Q1061 -376 1040 -398Q1020 -419 984 -419Q955 -419 936 -406Q918 -392 913 -369Q910 -358 899 -358L802 -364Q797 -364 794 -368Q790 -371 791 -375Q797 -439 850 -479Q904 -519 983 -519Q1040 -519 1084 -498Q1128 -476 1152 -438Q1177 -400 1177 -351ZM1061 -168V-220Q1061 -225 1056 -225H989Q945 -225 920 -206Q894 -187 894 -151Q894 -119 914 -102Q933 -86 964 -86Q1003 -86 1032 -108Q1061 -131 1061 -168ZM1252 187V115Q1252 103 1263 103Q1300 102 1321 94Q1342 87 1355 66Q1368 44 1376 3Q1377 1 1376 -3L1231 -498L1230 -502Q1230 -512 1241 -512H1340Q1350 -512 1353 -502L1433 -160Q1434 -156 1436 -156Q1438 -156 1439 -160L1519 -501Q1522 -512 1532 -512L1629 -511Q1635 -511 1638 -508Q1640 -504 1639 -498L1484 28Q1462 99 1440 134Q1417 169 1378 184Q1338 199 1265 199H1259Q1256 199 1254 196Q1252 192 1252 187ZM2084 -265 2083 -222Q2083 -210 2071 -210H1803Q1798 -210 1798 -205Q1800 -177 1802 -164Q1807 -131 1830 -111Q1853 -91 1888 -91Q1918 -92 1938 -106Q1959 -120 1970 -145Q1975 -156 1985 -153L2067 -136Q2079 -132 2075 -121Q2055 -59 2006 -26Q1958 8 1888 8Q1805 8 1755 -32Q1705 -72 1690 -143Q1685 -170 1684 -200Q1682 -230 1682 -280Q1682 -332 1687 -359Q1697 -432 1749 -476Q1801 -519 1881 -519Q1968 -519 2022 -470Q2075 -421 2081 -341Q2084 -308 2084 -265ZM1801 -347Q1798 -325 1798 -297Q1798 -292 1803 -292H1962Q1967 -292 1967 -297Q1965 -331 1963 -346Q1959 -379 1937 -399Q1915 -419 1882 -419Q1849 -419 1828 -400Q1806 -380 1801 -347ZM2446 -505Q2454 -501 2452 -490L2435 -399Q2434 -387 2421 -392Q2408 -397 2391 -397Q2384 -397 2370 -395Q2336 -392 2314 -364Q2291 -336 2291 -294V-12Q2291 -7 2288 -4Q2284 0 2279 0H2187Q2182 0 2178 -4Q2175 -7 2175 -12V-499Q2175 -504 2178 -508Q2182 -511 2187 -511H2279Q2284 -511 2288 -508Q2291 -504 2291 -499V-456Q2291 -452 2292 -452Q2294 -451 2296 -454Q2332 -517 2397 -517Q2425 -517 2446 -505ZM3098 -220Q3098 -156 3077 -108Q3056 -52 3012 -22Q2967 8 2899 8Q2822 8 2770 -32Q2718 -73 2705 -141Q2700 -170 2698 -209Q2698 -221 2710 -221H2802Q2814 -221 2814 -209Q2816 -181 2820 -161Q2826 -129 2847 -110Q2868 -92 2899 -92Q2928 -92 2948 -108Q2968 -124 2976 -153Q2984 -188 2984 -229Q2984 -279 2974 -310Q2954 -368 2899 -368Q2883 -368 2865 -358Q2861 -355 2857 -355Q2852 -355 2848 -359L2802 -411Q2798 -415 2798 -420Q2798 -425 2801 -428L2948 -594Q2953 -600 2945 -600H2720Q2715 -600 2712 -604Q2708 -607 2708 -612V-688Q2708 -693 2712 -696Q2715 -700 2720 -700H3082Q3087 -700 3090 -696Q3094 -693 3094 -688V-608Q3094 -599 3089 -594L2957 -437Q2954 -432 2959 -431Q3001 -425 3032 -400Q3062 -374 3078 -333Q3098 -284 3098 -220Z"},"din:Player 4":{"w":3186,"d":"M499 -493Q499 -433 474 -387Q450 -341 406 -316Q361 -290 304 -290H181Q176 -290 176 -285V-12Q176 -7 172 -4Q169 0 164 0H72Q67 0 64 -4Q60 -7 60 -12V-689Q60 -694 64 -698Q67 -701 72 -701H303Q361 -701 406 -675Q450 -649 474 -602Q499 -554 499 -493ZM383 -491Q383 -541 356 -571Q330 -601 286 -601H181Q176 -601 176 -596V-388Q176 -383 181 -383H286Q330 -383 356 -412Q383 -442 383 -491ZM578 -12V-688Q578 -693 582 -696Q585 -700 590 -700H682Q687 -700 690 -696Q694 -693 694 -688V-12Q694 -7 690 -4Q687 0 682 0H590Q585 0 582 -4Q578 -7 578 -12ZM1177 -351V-12Q1177 -7 1174 -4Q1170 0 1165 0H1073Q1068 0 1064 -4Q1061 -7 1061 -12V-37Q1061 -40 1059 -41Q1057 -42 1055 -40Q1013 8 934 8Q868 8 822 -28Q776 -63 776 -143Q776 -227 830 -268Q883 -309 977 -309H1056Q1061 -309 1061 -314V-339Q1061 -376 1040 -398Q1020 -419 984 -419Q955 -419 936 -406Q918 -392 913 -369Q910 -358 899 -358L802 -364Q797 -364 794 -368Q790 -371 791 -375Q797 -439 850 -479Q904 -519 983 -519Q1040 -519 1084 -498Q1128 -476 1152 -438Q1177 -400 1177 -351ZM1061 -168V-220Q1061 -225 1056 -225H989Q945 -225 920 -206Q894 -187 894 -151Q894 -119 914 -102Q933 -86 964 -86Q1003 -86 1032 -108Q1061 -131 1061 -168ZM1252 187V115Q1252 103 1263 103Q1300 102 1321 94Q1342 87 1355 66Q1368 44 1376 3Q1377 1 1376 -3L1231 -498L1230 -502Q1230 -512 1241 -512H1340Q1350 -512 1353 -502L1433 -160Q1434 -156 1436 -156Q1438 -156 1439 -160L1519 -501Q1522 -512 1532 -512L1629 -511Q1635 -511 1638 -508Q1640 -504 1639 -498L1484 28Q1462 99 1440 134Q1417 169 1378 184Q1338 199 1265 199H1259Q1256 199 1254 196Q1252 192 1252 187ZM2084 -265 2083 -222Q2083 -210 2071 -210H1803Q1798 -210 1798 -205Q1800 -177 1802 -164Q1807 -131 1830 -111Q1853 -91 1888 -91Q1918 -92 1938 -106Q1959 -120 1970 -145Q1975 -156 1985 -153L2067 -136Q2079 -132 2075 -121Q2055 -59 2006 -26Q1958 8 1888 8Q1805 8 1755 -32Q1705 -72 1690 -143Q1685 -170 1684 -200Q1682 -230 1682 -280Q1682 -332 1687 -359Q1697 -432 1749 -476Q1801 -519 1881 -519Q1968 -519 2022 -470Q2075 -421 2081 -341Q2084 -308 2084 -265ZM1801 -347Q1798 -325 1798 -297Q1798 -292 1803 -292H1962Q1967 -292 1967 -297Q1965 -331 1963 -346Q1959 -379 1937 -399Q1915 -419 1882 -419Q1849 -419 1828 -400Q1806 -380 1801 -347ZM2446 -505Q2454 -501 2452 -490L2435 -399Q2434 -387 2421 -392Q2408 -397 2391 -397Q2384 -397 2370 -395Q2336 -392 2314 -364Q2291 -336 2291 -294V-12Q2291 -7 2288 -4Q2284 0 2279 0H2187Q2182 0 2178 -4Q2175 -7 2175 -12V-499Q2175 -504 2178 -508Q2182 -511 2187 -511H2279Q2284 -511 2288 -508Q2291 -504 2291 -499V-456Q2291 -452 2292 -452Q2294 -451 2296 -454Q2332 -517 2397 -517Q2425 -517 2446 -505ZM3152 -275V-195Q3152 -190 3148 -186Q3145 -183 3140 -183H3104Q3099 -183 3099 -178V-12Q3099 -7 3096 -4Q3092 0 3087 0H2995Q2990 0 2986 -4Q2983 -7 2983 -12V-178Q2983 -183 2978 -183H2704Q2699 -183 2696 -186Q2692 -190 2692 -195V-260Q2692 -266 2695 -275L2858 -691Q2861 -700 2872 -700H2970Q2985 -700 2980 -686L2826 -293Q2825 -291 2826 -289Q2828 -287 2830 -287H2978Q2983 -287 2983 -292V-421Q2983 -426 2986 -430Q2990 -433 2995 -433H3087Q3092 -433 3096 -430Q3099 -426 3099 -421V-292Q3099 -287 3104 -287H3140Q3145 -287 3148 -284Q3152 -280 3152 -275Z"},"din:Player 5":{"w":3142,"d":"M499 -493Q499 -433 474 -387Q450 -341 406 -316Q361 -290 304 -290H181Q176 -290 176 -285V-12Q176 -7 172 -4Q169 0 164 0H72Q67 0 64 -4Q60 -7 60 -12V-689Q60 -694 64 -698Q67 -701 72 -701H303Q361 -701 406 -675Q450 -649 474 -602Q499 -554 499 -493ZM383 -491Q383 -541 356 -571Q330 -601 286 -601H181Q176 -601 176 -596V-388Q176 -383 181 -383H286Q330 -383 356 -412Q383 -442 383 -491ZM578 -12V-688Q578 -693 582 -696Q585 -700 590 -700H682Q687 -700 690 -696Q694 -693 694 -688V-12Q694 -7 690 -4Q687 0 682 0H590Q585 0 582 -4Q578 -7 578 -12ZM1177 -351V-12Q1177 -7 1174 -4Q1170 0 1165 0H1073Q1068 0 1064 -4Q1061 -7 1061 -12V-37Q1061 -40 1059 -41Q1057 -42 1055 -40Q1013 8 934 8Q868 8 822 -28Q776 -63 776 -143Q776 -227 830 -268Q883 -309 977 -309H1056Q1061 -309 1061 -314V-339Q1061 -376 1040 -398Q1020 -419 984 -419Q955 -419 936 -406Q918 -392 913 -369Q910 -358 899 -358L802 -364Q797 -364 794 -368Q790 -371 791 -375Q797 -439 850 -479Q904 -519 983 -519Q1040 -519 1084 -498Q1128 -476 1152 -438Q1177 -400 1177 -351ZM1061 -168V-220Q1061 -225 1056 -225H989Q945 -225 920 -206Q894 -187 894 -151Q894 -119 914 -102Q933 -86 964 -86Q1003 -86 1032 -108Q1061 -131 1061 -168ZM1252 187V115Q1252 103 1263 103Q1300 102 1321 94Q1342 87 1355 66Q1368 44 1376 3Q1377 1 1376 -3L1231 -498L1230 -502Q1230 -512 1241 -512H1340Q1350 -512 1353 -502L1433 -160Q1434 -156 1436 -156Q1438 -156 1439 -160L1519 -501Q1522 -512 1532 -512L1629 -511Q1635 -511 1638 -508Q1640 -504 1639 -498L1484 28Q1462 99 1440 134Q1417 169 1378 184Q1338 199 1265 199H1259Q1256 199 1254 196Q1252 192 1252 187ZM2084 -265 2083 -222Q2083 -210 2071 -210H1803Q1798 -210 1798 -205Q1800 -177 1802 -164Q1807 -131 1830 -111Q1853 -91 1888 -91Q1918 -92 1938 -106Q1959 -120 1970 -145Q1975 -156 1985 -153L2067 -136Q2079 -132 2075 -121Q2055 -59 2006 -26Q1958 8 1888 8Q1805 8 1755 -32Q1705 -72 1690 -143Q1685 -170 1684 -200Q1682 -230 1682 -280Q1682 -332 1687 -359Q1697 -432 1749 -476Q1801 -519 1881 -519Q1968 -519 2022 -470Q2075 -421 2081 -341Q2084 -308 2084 -265ZM1801 -347Q1798 -325 1798 -297Q1798 -292 1803 -292H1962Q1967 -292 1967 -297Q1965 -331 1963 -346Q1959 -379 1937 -399Q1915 -419 1882 -419Q1849 -419 1828 -400Q1806 -380 1801 -347ZM2446 -505Q2454 -501 2452 -490L2435 -399Q2434 -387 2421 -392Q2408 -397 2391 -397Q2384 -397 2370 -395Q2336 -392 2314 -364Q2291 -336 2291 -294V-12Q2291 -7 2288 -4Q2284 0 2279 0H2187Q2182 0 2178 -4Q2175 -7 2175 -12V-499Q2175 -504 2178 -508Q2182 -511 2187 -511H2279Q2284 -511 2288 -508Q2291 -504 2291 -499V-456Q2291 -452 2292 -452Q2294 -451 2296 -454Q2332 -517 2397 -517Q2425 -517 2446 -505ZM3109 -219Q3109 -166 3099 -130Q3081 -64 3032 -28Q2982 7 2908 7Q2834 7 2784 -30Q2733 -67 2717 -136Q2711 -162 2710 -176V-178Q2710 -188 2722 -188H2815Q2825 -188 2827 -177L2829 -165L2834 -151Q2842 -123 2861 -108Q2880 -93 2908 -93Q2938 -93 2958 -110Q2978 -128 2985 -160Q2992 -182 2992 -218Q2992 -254 2985 -281Q2978 -311 2958 -326Q2938 -341 2908 -341Q2881 -341 2860 -328Q2840 -316 2830 -292Q2827 -282 2817 -282H2721Q2716 -282 2712 -286Q2709 -289 2709 -294V-688Q2709 -693 2712 -696Q2716 -700 2721 -700H3079Q3084 -700 3088 -696Q3091 -693 3091 -688V-612Q3091 -607 3088 -604Q3084 -600 3079 -600H2830Q2825 -600 2825 -595V-409Q2825 -406 2827 -406Q2829 -405 2831 -407Q2851 -424 2878 -433Q2905 -442 2934 -442Q2993 -442 3034 -414Q3075 -385 3093 -332Q3109 -285 3109 -219Z"},"din:Player 6":{"w":3143,"d":"M499 -493Q499 -433 474 -387Q450 -341 406 -316Q361 -290 304 -290H181Q176 -290 176 -285V-12Q176 -7 172 -4Q169 0 164 0H72Q67 0 64 -4Q60 -7 60 -12V-689Q60 -694 64 -698Q67 -701 72 -701H303Q361 -701 406 -675Q450 -649 474 -602Q499 -554 499 -493ZM383 -491Q383 -541 356 -571Q330 -601 286 -601H181Q176 -601 176 -596V-388Q176 -383 181 -383H286Q330 -383 356 -412Q383 -442 383 -491ZM578 -12V-688Q578 -693 582 -696Q585 -700 590 -700H682Q687 -700 690 -696Q694 -693 694 -688V-12Q694 -7 690 -4Q687 0 682 0H590Q585 0 582 -4Q578 -7 578 -12ZM1177 -351V-12Q1177 -7 1174 -4Q1170 0 1165 0H1073Q1068 0 1064 -4Q1061 -7 1061 -12V-37Q1061 -40 1059 -41Q1057 -42 1055 -40Q1013 8 934 8Q868 8 822 -28Q776 -63 776 -143Q776 -227 830 -268Q883 -309 977 -309H1056Q1061 -309 1061 -314V-339Q1061 -376 1040 -398Q1020 -419 984 -419Q955 -419 936 -406Q918 -392 913 -369Q910 -358 899 -358L802 -364Q797 -364 794 -368Q790 -371 791 -375Q797 -439 850 -479Q904 -519 983 -519Q1040 -519 1084 -498Q1128 -476 1152 -438Q1177 -400 1177 -351ZM1061 -168V-220Q1061 -225 1056 -225H989Q945 -225 920 -206Q894 -187 894 -151Q894 -119 914 -102Q933 -86 964 -86Q1003 -86 1032 -108Q1061 -131 1061 -168ZM1252 187V115Q1252 103 1263 103Q1300 102 1321 94Q1342 87 1355 66Q1368 44 1376 3Q1377 1 1376 -3L1231 -498L1230 -502Q1230 -512 1241 -512H1340Q1350 -512 1353 -502L1433 -160Q1434 -156 1436 -156Q1438 -156 1439 -160L1519 -501Q1522 -512 1532 -512L1629 -511Q1635 -511 1638 -508Q1640 -504 1639 -498L1484 28Q1462 99 1440 134Q1417 169 1378 184Q1338 199 1265 199H1259Q1256 199 1254 196Q1252 192 1252 187ZM2084 -265 2083 -222Q2083 -210 2071 -210H1803Q1798 -210 1798 -205Q1800 -177 1802 -164Q1807 -131 1830 -111Q1853 -91 1888 -91Q1918 -92 1938 -106Q1959 -120 1970 -145Q1975 -156 1985 -153L2067 -136Q2079 -132 2075 -121Q2055 -59 2006 -26Q1958 8 1888 8Q1805 8 1755 -32Q1705 -72 1690 -143Q1685 -170 1684 -200Q1682 -230 1682 -280Q1682 -332 1687 -359Q1697 -432 1749 -476Q1801 -519 1881 -519Q1968 -519 2022 -470Q2075 -421 2081 -341Q2084 -308 2084 -265ZM1801 -347Q1798 -325 1798 -297Q1798 -292 1803 -292H1962Q1967 -292 1967 -297Q1965 -331 1963 -346Q1959 -379 1937 -399Q1915 -419 1882 -419Q1849 -419 1828 -400Q1806 -380 1801 -347ZM2446 -505Q2454 -501 2452 -490L2435 -399Q2434 -387 2421 -392Q2408 -397 2391 -397Q2384 -397 2370 -395Q2336 -392 2314 -364Q2291 -336 2291 -294V-12Q2291 -7 2288 -4Q2284 0 2279 0H2187Q2182 0 2178 -4Q2175 -7 2175 -12V-499Q2175 -504 2178 -508Q2182 -511 2187 -511H2279Q2284 -511 2288 -508Q2291 -504 2291 -499V-456Q2291 -452 2292 -452Q2294 -451 2296 -454Q2332 -517 2397 -517Q2425 -517 2446 -505ZM3110 -219Q3110 -172 3097 -128Q3081 -63 3032 -28Q2984 7 2910 7Q2841 7 2794 -25Q2747 -57 2728 -117L2726 -123Q2710 -159 2710 -215L2709 -530Q2709 -611 2764 -660Q2818 -708 2906 -708Q2990 -708 3043 -660Q3096 -611 3096 -532V-509Q3096 -504 3092 -500Q3089 -497 3084 -497H2992Q2987 -497 2984 -500Q2980 -504 2980 -509V-522Q2980 -559 2959 -582Q2938 -606 2906 -606Q2871 -606 2848 -582Q2826 -559 2826 -520V-413Q2826 -410 2828 -409Q2830 -408 2832 -410Q2870 -445 2925 -445Q2987 -445 3030 -412Q3073 -380 3091 -323Q3110 -277 3110 -219ZM2993 -222Q2993 -263 2981 -296Q2962 -349 2909 -349Q2855 -349 2836 -295Q2826 -266 2826 -220Q2826 -181 2834 -153Q2851 -93 2909 -93Q2967 -93 2984 -155Q2993 -187 2993 -222Z"},"cas:ZONE":{"w":3428,"d":"M0 0V-286H143V-143H714V0ZM143 -286V-428H286V-286ZM286 -428V-571H428V-428ZM428 -571V-714H571V-571ZM571 -714V-857H0V-1000H714V-714ZM1000 0V-143H1428V0ZM857 -143V-857H1000V-143ZM1428 -143V-857H1571V-143ZM1000 -857V-1000H1428V-857ZM2000 -428V-571H2142V-428ZM1714 0V-1000H1857V-714H2000V-571H1857V0ZM2285 0V-286H2142V-428H2285V-1000H2428V0ZM2571 0V-1000H3285V-857H2714V-571H3142V-428H2714V-143H3285V0Z"},"cas:02:00":{"w":4285,"d":"M143 0V-143H571V0ZM286 -428V-571H428V-428ZM0 -143V-857H143V-428H286V-286H143V-143ZM571 -143V-571H428V-714H571V-857H714V-143ZM143 -857V-1000H571V-857ZM857 0V-143H1000V-286H1143V-143H1571V0ZM1143 -286V-428H1285V-286ZM1285 -428V-571H1428V-428ZM857 -714V-857H1000V-714ZM1428 -571V-857H1571V-571ZM1000 -857V-1000H1428V-857ZM1857 -143V-428H2142V-143ZM1857 -571V-857H2142V-571ZM2714 0V-143H3142V0ZM2856 -428V-571H2999V-428ZM2571 -143V-857H2714V-428H2856V-286H2714V-143ZM3142 -143V-571H2999V-714H3142V-857H3285V-143ZM2714 -857V-1000H3142V-857ZM3571 0V-143H3999V0ZM3713 -428V-571H3856V-428ZM3428 -143V-857H3571V-428H3713V-286H3571V-143ZM3999 -143V-571H3856V-714H3999V-857H4142V-143ZM3571 -857V-1000H3999V-857Z"},"cas:WARNING:":{"w":6855,"d":"M143 0V-143H286V0ZM428 0V-143H571V0ZM286 -143V-714H428V-143ZM0 -143V-1000H143V-143ZM571 -143V-1000H714V-143ZM857 0V-857H1000V-571H1428V-857H1571V0H1428V-428H1000V0ZM1000 -857V-1000H1428V-857ZM2285 0V-143H2428V0ZM2142 -143V-286H2285V-143ZM2285 -571V-857H2428V-571ZM1714 0V-1000H2285V-857H1857V-571H2285V-428H2142V-286H2000V-428H1857V0ZM2856 -428V-571H2999V-428ZM2571 0V-1000H2714V-714H2856V-571H2714V0ZM3142 0V-286H2999V-428H3142V-1000H3285V0ZM3571 0V-143H3713V-857H3571V-1000H3999V-857H3856V-143H3999V0ZM4570 -428V-571H4713V-428ZM4285 0V-1000H4427V-714H4570V-571H4427V0ZM4856 0V-286H4713V-428H4856V-1000H4999V0ZM5284 0V-143H5713V-428H5427V-571H5856V0ZM5142 -143V-857H5284V-143ZM5713 -714V-857H5856V-714ZM5284 -857V-1000H5713V-857ZM6141 -143V-428H6427V-143ZM6141 -571V-857H6427V-571Z"},"cas:Lorem ipsum":{"w":9426,"d":"M0 0V-1000H143V-143H714V0ZM1000 0V-143H1428V0ZM857 -143V-571H1000V-143ZM1428 -143V-571H1571V-143ZM1000 -571V-714H1428V-571ZM2285 -428V-571H2428V-428ZM1714 0V-714H1857V-571H2000V-428H1857V0ZM2000 -571V-714H2285V-571ZM2714 0V-143H3142V0ZM2571 -143V-571H2714V-428H3142V-571H3285V-286H2714V-143ZM2714 -571V-714H3142V-571ZM3713 0V-571H3856V0ZM3999 0V-571H4142V0ZM3428 0V-714H3713V-571H3571V0ZM3856 -571V-714H3999V-571ZM5284 0V-143H5427V-571H5284V-714H5570V-143H5713V0ZM5427 -857V-1000H5570V-857ZM6570 -428V-571H6713V-428ZM5999 0V-714H6570V-571H6141V-428H6570V-286H6141V0ZM6855 0V-143H7427V0ZM7427 -143V-286H7570V-143ZM6998 -286V-428H7427V-286ZM6855 -428V-571H6998V-428ZM6998 -571V-714H7570V-571ZM7855 0V-143H8141V0ZM7712 -143V-714H7855V-143ZM8284 0V-143H8141V-286H8284V-714H8427V0ZM8855 0V-571H8998V0ZM9141 0V-571H9283V0ZM8569 0V-714H8855V-571H8712V0ZM8998 -571V-714H9141V-571Z"},"cas:10/20":{"w":4285,"d":"M143 0V-143H286V-714H143V-857H286V-1000H428V-143H571V0ZM1000 0V-143H1428V0ZM1143 -428V-571H1285V-428ZM857 -143V-857H1000V-428H1143V-286H1000V-143ZM1428 -143V-571H1285V-714H1428V-857H1571V-143ZM1000 -857V-1000H1428V-857ZM1714 -143V-286H1857V-143ZM1857 -286V-428H2000V-286ZM2000 -428V-571H2142V-428ZM2142 -571V-714H2285V-571ZM2285 -714V-857H2428V-714ZM2571 0V-143H2714V-286H2856V-143H3285V0ZM2856 -286V-428H2999V-286ZM2999 -428V-571H3142V-428ZM2571 -714V-857H2714V-714ZM3142 -571V-857H3285V-571ZM2714 -857V-1000H3142V-857ZM3571 0V-143H3999V0ZM3713 -428V-571H3856V-428ZM3428 -143V-857H3571V-428H3713V-286H3571V-143ZM3999 -143V-571H3856V-714H3999V-857H4142V-143ZM3571 -857V-1000H3999V-857Z"},"cas:eliminated by":{"w":11140,"d":"M143 0V-143H571V0ZM0 -143V-571H143V-428H571V-571H714V-286H143V-143ZM143 -571V-714H571V-571ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1857 0V-143H2000V-571H1857V-714H2142V-143H2285V0ZM2000 -857V-1000H2142V-857ZM2856 0V-571H2999V0ZM3142 0V-571H3285V0ZM2571 0V-714H2856V-571H2714V0ZM2999 -571V-714H3142V-571ZM3571 0V-143H3713V-571H3571V-714H3856V-143H3999V0ZM3713 -857V-1000H3856V-857ZM4856 0V-571H4999V0ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM5142 -143V-286H5284V-143ZM5284 0V-143H5713V-286H5284V-428H5713V-571H5856V0ZM5284 -571V-714H5713V-571ZM6284 0V-143H6570V0ZM6570 -143V-286H6713V-143ZM6141 -143V-714H5999V-857H6141V-1000H6284V-857H6427V-714H6284V-143ZM6998 0V-143H7427V0ZM6855 -143V-571H6998V-428H7427V-571H7570V-286H6998V-143ZM6998 -571V-714H7427V-571ZM7712 -143V-571H7855V-143ZM7855 -571V-714H8141V-571ZM7855 0V-143H8284V-428H8141V-571H8284V-1000H8427V0ZM9998 -143V-571H10140V-143ZM9712 -571V-714H9998V-571ZM9426 0V-1000H9569V-571H9712V-428H9569V-143H9998V0ZM10283 0V-143H10569V0ZM10569 -143V-428H10854V-286H10712V-143ZM10426 -428V-571H10569V-428ZM10283 -571V-714H10426V-571ZM10854 -428V-714H10997V-428Z"},"cas:Player 1":{"w":6855,"d":"M571 -571V-857H714V-571ZM0 0V-1000H571V-857H143V-571H571V-428H143V0ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1714 -143V-286H1857V-143ZM1857 0V-143H2285V-286H1857V-428H2285V-571H2428V0ZM1857 -571V-714H2285V-571ZM2571 0V-143H2856V0ZM2856 -143V-428H3142V-286H2999V-143ZM2714 -428V-571H2856V-428ZM2571 -571V-714H2714V-571ZM3142 -428V-714H3285V-428ZM3571 0V-143H3999V0ZM3428 -143V-571H3571V-428H3999V-571H4142V-286H3571V-143ZM3571 -571V-714H3999V-571ZM4856 -428V-571H4999V-428ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM6141 0V-143H6284V-714H6141V-857H6284V-1000H6427V-143H6570V0Z"},"cas:Player 2":{"w":6855,"d":"M571 -571V-857H714V-571ZM0 0V-1000H571V-857H143V-571H571V-428H143V0ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1714 -143V-286H1857V-143ZM1857 0V-143H2285V-286H1857V-428H2285V-571H2428V0ZM1857 -571V-714H2285V-571ZM2571 0V-143H2856V0ZM2856 -143V-428H3142V-286H2999V-143ZM2714 -428V-571H2856V-428ZM2571 -571V-714H2714V-571ZM3142 -428V-714H3285V-428ZM3571 0V-143H3999V0ZM3428 -143V-571H3571V-428H3999V-571H4142V-286H3571V-143ZM3571 -571V-714H3999V-571ZM4856 -428V-571H4999V-428ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM5999 0V-143H6141V-286H6284V-143H6713V0ZM6284 -286V-428H6427V-286ZM6427 -428V-571H6570V-428ZM5999 -714V-857H6141V-714ZM6570 -571V-857H6713V-571ZM6141 -857V-1000H6570V-857Z"},"cas:Player 3":{"w":6855,"d":"M571 -571V-857H714V-571ZM0 0V-1000H571V-857H143V-571H571V-428H143V0ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1714 -143V-286H1857V-143ZM1857 0V-143H2285V-286H1857V-428H2285V-571H2428V0ZM1857 -571V-714H2285V-571ZM2571 0V-143H2856V0ZM2856 -143V-428H3142V-286H2999V-143ZM2714 -428V-571H2856V-428ZM2571 -571V-714H2714V-571ZM3142 -428V-714H3285V-428ZM3571 0V-143H3999V0ZM3428 -143V-571H3571V-428H3999V-571H4142V-286H3571V-143ZM3571 -571V-714H3999V-571ZM4856 -428V-571H4999V-428ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM6141 0V-143H6570V0ZM5999 -143V-286H6141V-143ZM6570 -143V-428H6713V-143ZM6427 -428V-571H6570V-428ZM6284 -571V-714H6427V-571ZM6427 -714V-857H5999V-1000H6713V-857H6570V-714Z"},"cas:Player 4":{"w":6855,"d":"M571 -571V-857H714V-571ZM0 0V-1000H571V-857H143V-571H571V-428H143V0ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1714 -143V-286H1857V-143ZM1857 0V-143H2285V-286H1857V-428H2285V-571H2428V0ZM1857 -571V-714H2285V-571ZM2571 0V-143H2856V0ZM2856 -143V-428H3142V-286H2999V-143ZM2714 -428V-571H2856V-428ZM2571 -571V-714H2714V-571ZM3142 -428V-714H3285V-428ZM3571 0V-143H3999V0ZM3428 -143V-571H3571V-428H3999V-571H4142V-286H3571V-143ZM3571 -571V-714H3999V-571ZM4856 -428V-571H4999V-428ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM6141 -571V-714H6284V-571ZM6427 0V-286H5999V-571H6141V-428H6427V-714H6284V-857H6427V-1000H6570V-428H6713V-286H6570V0Z"},"cas:Player 5":{"w":6855,"d":"M571 -571V-857H714V-571ZM0 0V-1000H571V-857H143V-571H571V-428H143V0ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1714 -143V-286H1857V-143ZM1857 0V-143H2285V-286H1857V-428H2285V-571H2428V0ZM1857 -571V-714H2285V-571ZM2571 0V-143H2856V0ZM2856 -143V-428H3142V-286H2999V-143ZM2714 -428V-571H2856V-428ZM2571 -571V-714H2714V-571ZM3142 -428V-714H3285V-428ZM3571 0V-143H3999V0ZM3428 -143V-571H3571V-428H3999V-571H4142V-286H3571V-143ZM3571 -571V-714H3999V-571ZM4856 -428V-571H4999V-428ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM6141 0V-143H6570V0ZM5999 -143V-286H6141V-143ZM6570 -143V-571H6713V-143ZM5999 -571V-1000H6713V-857H6141V-714H6570V-571Z"},"cas:Player 6":{"w":6855,"d":"M571 -571V-857H714V-571ZM0 0V-1000H571V-857H143V-571H571V-428H143V0ZM1000 0V-143H1143V-857H1000V-1000H1285V-143H1428V0ZM1714 -143V-286H1857V-143ZM1857 0V-143H2285V-286H1857V-428H2285V-571H2428V0ZM1857 -571V-714H2285V-571ZM2571 0V-143H2856V0ZM2856 -143V-428H3142V-286H2999V-143ZM2714 -428V-571H2856V-428ZM2571 -571V-714H2714V-571ZM3142 -428V-714H3285V-428ZM3571 0V-143H3999V0ZM3428 -143V-571H3571V-428H3999V-571H4142V-286H3571V-143ZM3571 -571V-714H3999V-571ZM4856 -428V-571H4999V-428ZM4285 0V-714H4427V-571H4570V-428H4427V0ZM4570 -571V-714H4856V-571ZM6141 0V-143H6570V0ZM6570 -143V-428H6713V-143ZM5999 -143V-714H6141V-571H6570V-428H6141V-143ZM6141 -714V-857H6284V-714ZM6284 -857V-1000H6570V-857Z"}};
+const SCR = [
+  {k:'warn',   img:'img/s1.jpg', name:['01 Cảnh báo','01 Warning']},
+  {k:'feed',   img:'img/s2.jpg', name:['02 Killfeed','02 Killfeed']},
+  {k:'z30',    img:'img/s3.jpg', name:['03 Còn 00:30','03 00:30 left']},
+  {k:'shrink', img:'img/s4.jpg', name:['04 Zone thu hẹp','04 Zone shrinking']},
+  {k:'z05',    img:'img/s5.jpg', name:['05 Còn 00:05','05 00:05 left']},
+  {k:'kit',    img:'img/kit.png', name:['06 Bảng mẫu killfeed','06 Killfeed samples']}
+];
+const W='#FFFFFF', Y='#FFFF1D', D='#FF154D', C='#00CDEF', R='#FF1200';
+const SIDES = ['Hai màu tên để tách hai bên. Giữa hai tên là icon vũ khí màu trắng.','Two name colours tell the two sides apart. A white weapon icon sits between the names.'];
+// Words are pairs: [Vietnamese, English].
+const ROLES = [
+  {id:1, font:'imp', name:['Nhãn Zone','Zone label'], pt:22.7, meta:['22,7 pt · 4,7% chiều cao khung · căn giữa','22.7 pt · 4.7% of frame height · centred'],
+   pins:{hud:[[43.6,3.4]]}, focus:{hud:[50.2,5.4,4.2]},
+   states:[
+     {t:'ZONE', c:W, when:['Bình thường.','Normal.'], scr:['warn','feed','z30','z05']},
+     {t:'SHRINKING...', c:Y, when:['Zone đang thu hẹp: nhãn đổi chữ và chuyển vàng.','Zone is shrinking: the label changes its word and turns yellow.'], scr:['shrink']}]},
+  {id:2, font:'din', name:['Đồng hồ Zone','Zone timer'], pt:18.3, meta:['18,3 pt · 3,8% chiều cao khung · căn giữa','18.3 pt · 3.8% of frame height · centred'],
+   pins:{hud:[[57.6,7.7]]}, focus:{hud:[50.2,5.4,4.2]},
+   states:[
+     {t:'02:00', c:W, when:['Bình thường.','Normal.'], scr:['warn','feed']},
+     {t:'00:30', c:Y, when:['Cần chú ý.','Watch out.'], scr:['z30']},
+     {t:'00:05', c:D, when:['Nguy hiểm.','Danger.'], scr:['z05']},
+     {t:'00:30', c:D, when:['Khi nhãn là SHRINKING..., đồng hồ đã đỏ ngay ở 00:30.','While the label reads SHRINKING..., the timer is already red at 00:30.'], scr:['shrink']}]},
+  {id:3, font:'imp', name:['Nhãn cảnh báo','Warning label'], pt:28.1, meta:['28,1 pt · 5,9% chiều cao khung','28.1 pt · 5.9% of frame height'],
+   pins:{warn:[[18.7,39.4]]}, focus:{warn:[19,44,3]},
+   states:[{t:'WARNING:', c:'#C1BC21', when:['Mở đầu dòng cảnh báo giữa màn hình. Vàng ô liu, tối hơn vàng của đồng hồ.','Opens the warning line in the middle of the screen. Olive yellow, darker than the yellow of the timer.'], scr:['warn']}]},
+  {id:4, font:'din', name:['Câu cảnh báo','Warning sentence'], pt:21.4, meta:['21,4 pt · 4,5% chiều cao khung · căn giữa','21.4 pt · 4.5% of frame height · centred'],
+   pins:{warn:[[58.4,39.4]]}, focus:{warn:[58.4,44,1.5]},
+   states:[{t:'Lorem ipsum', c:'#E5E5E5', when:['Nội dung cảnh báo. File đang để chữ giả, màu xám sáng chứ không trắng hẳn.','The warning itself. The file still holds placeholder text. Light grey, not pure white.'], scr:['warn']}]},
+  {id:5, font:'din', name:['Chỉ số hai bên: máu, giáp, đạn','Side values: health, shield, ammo'], pt:10.2, skew:true, meta:['10,2 pt · 2,1% chiều cao khung · nghiêng 7°','10.2 pt · 2.1% of frame height · sheared 7°'],
+   pins:{hud:[[24.8,62],[74.7,62]]}, focus:{hud:[24.8,71,2.1]},
+   states:[
+     {t:'10/20', c:W, when:['Bình thường. Các số 100, 50, 999, 100% cũng dùng màu này.','Normal. The values 100, 50, 999 and 100% use this colour too.'], scr:['warn','feed']},
+     {t:'5/20', c:Y, when:['Đạn sắp hết.','Ammo is running low.'], scr:['z30','shrink']},
+     {t:'0/20', c:D, when:['Hết đạn.','Out of ammo.'], scr:['z05']}]},
+  {id:6, font:'din', name:['Killfeed: tên người chơi','Killfeed: player names'], pt:10.2, meta:['10,2 pt, dòng cũ hơn 8,1 pt rồi 6,1 pt','10.2 pt, older rows 8.1 pt then 6.1 pt'],
+   pins:{feed:[[50,70.2]], kit:[[31,4.3]]}, focus:{feed:[50,77.5,2.4], kit:[50,12,1.7]},
+   sample:()=>[[['Player 2',R,10.2],0,['Player 1',C,10.2]],[['Player 3',C,8.1],0,['Player 4',R,8.1]],[['Player 5',R,6.1],0,['Player 6',C,6.1]]],
+   states:[
+     {t:'Player 1', c:C, when:SIDES, scr:['feed','kit']},
+     {t:'Player 2', c:R, when:SIDES, scr:['feed','kit']}]},
+  {id:7, font:'din', name:['Killfeed: chữ hành động','Killfeed: action words'], pt:10.2, meta:['10,2 pt · chữ thường','10.2 pt · lowercase'],
+   pins:{kit:[[26,73.4]]}, focus:{kit:[50,73.4,1.7]},
+   sample:()=>[[['Player 4',R,10.2],['eliminated by',W,10.2],['ZONE',C,10.2]]],
+   states:[
+     {t:'eliminated by', c:W, when:['eliminated, eliminated by, disconnected: luôn trắng.','eliminated, eliminated by, disconnected: always white.'], scr:['kit']},
+     {t:'ZONE', c:C, when:['Chữ ZONE trong killfeed dùng Barlow màu cyan, không phải Alumni Sans.','ZONE in the killfeed is Barlow in cyan, not Alumni Sans.'], scr:['kit']}]}
+];
+const COLORS = [
+  ['#FFFFFF',['Trắng','White'],['Bình thường: nhãn ZONE, đồng hồ, chỉ số, chữ hành động','Normal: ZONE label, timer, side values, action words']],
+  ['#E5E5E5',['Xám sáng','Light grey'],['Câu cảnh báo','Warning sentence']],
+  ['#FFFF1D',['Vàng','Yellow'],['Cần chú ý: SHRINKING..., đồng hồ 00:30, đạn sắp hết','Watch out: SHRINKING..., timer at 00:30, low ammo']],
+  ['#C1BC21',['Vàng ô liu','Olive yellow'],['Chỉ nhãn WARNING:','The WARNING: label only']],
+  ['#FF154D',['Đỏ hồng','Pink-red'],['Nguy hiểm: đồng hồ 00:05, hết đạn','Danger: timer at 00:05, out of ammo']],
+  ['#00CDEF',['Xanh cyan','Cyan'],['Killfeed: tên người chơi, chữ ZONE','Killfeed: player names, the word ZONE']],
+  ['#FF1200',['Đỏ cam','Orange-red'],['Killfeed: tên người chơi','Killfeed: player names']]
+];
+const TAGS = '<span class="tag tag-imp">Alumni Sans Black</span>', TAGD = '<span class="tag tag-din">Barlow Semi Condensed SemiBold</span>';
+const T = {
+  vi:{
+    eyebrow:'HUD_fix_chosen.ai · khung HUD 600 × 480 pt',
+    h1:'Bản đồ chữ HUD',
+    lede:'Cả HUD chỉ dùng 2 font. ' + TAGS + ' cho nhãn viết hoa cần đập vào mắt. ' + TAGD + ' cho mọi thứ cần đọc: số, tên, câu.',
+    hint:'Bấm một thẻ hoặc một số trên hình để xem chữ đó nằm ở đâu. Đổi màn để xem màu chữ đổi theo trạng thái.',
+    famImpH:'Nhãn hô to', famImpP:'Chữ hoa, nét rất dày. Cả HUD chỉ có 3 chữ dùng font này.',
+    famDinH:'Chữ để đọc', famDinP:'Số, tên người chơi, câu thông báo. Mọi chữ còn lại trên HUD.',
+    lgH:'Cách đọc sơ đồ', lg1:'nhãn nền đặc, dây dày', lg2:'nhãn viền, dây mảnh', lg3:'số trên thẻ trùng với số trên hình', lg4:'ô màu kèm mã là màu thật của chữ mẫu',
+    colH:'7 màu chữ và ý nghĩa', colP:'Bấm một ô để chép mã màu.',
+    mix:'Dễ nhầm:', differs:'khác', strip1:'Dải nền sau chữ:', strip2:', mờ 70%, đậm ở giữa và tan dần về hai đầu',
+    ruleH:'Nhớ nhanh',
+    r1h:'Alumni Sans Black chỉ cho 3 nhãn', r1p:'ZONE, SHRINKING... và WARNING:. Mọi chữ khác là Barlow Semi Condensed SemiBold.',
+    r2h:'Màu chữ báo mức độ', r2p:'Trắng là bình thường, vàng là cần chú ý, đỏ hồng là nguy hiểm. Đồng hồ và số đạn đổi màu theo đúng thứ tự này.',
+    r3h:'Killfeed có màu riêng', r3p:'Tên người chơi dùng xanh cyan hoặc đỏ cam để tách hai bên. Chữ hành động luôn trắng. Dòng càng cũ chữ càng nhỏ: 10,2 / 8,1 / 6,1 pt.',
+    foot:'Cỡ chữ đo trên khung HUD 600 × 480 pt của file. Số ở hai cột chỉ số bị kéo nghiêng 7° (cột trái nghiêng sang phải, cột phải nghiêng sang trái), không dùng kiểu Italic của font. Chữ mẫu trong các thẻ được vẽ lại từ đúng hai font này, ảnh HUD là ảnh xuất từ file. Cả hai font đều miễn phí, giấy phép SIL Open Font License, lấy từ Google Fonts. Bản trước của HUD mới dùng Impact và DIN Alternate Bold; hai font hiện tại là hai font miễn phí gần giống nhất tìm được trên Google Fonts, cỡ chữ đã chỉnh để chiều cao chữ hoa giữ nguyên.',
+    tabsAria:'Chọn màn HUD', alt:'Ảnh HUD: ', away:'Không có trên màn này. Bấm thẻ để chuyển tới màn có chữ này.',
+    zoom:'Phóng to', copied:'Đã chép', copyFail:'Hãy chép tay mã này',
+    vMap:'Bản đồ chữ', vNew:'Có gì mới', viewsAria:'Chọn phần của trang',
+    nLede:'HUD mới đổi 4 việc so với HUD cũ: font, cỡ chữ, vị trí của 3 khối và thêm 1 trạng thái. Màu chữ, icon và dải nền giữ nguyên.',
+    nHint:'Kéo thanh trên hình để so HUD cũ (bên trái) với HUD mới (bên phải). Bấm một thẻ hoặc một chữ cái trên hình để xem khối đó đổi gì.',
+    oldL:'CŨ', newL:'MỚI', sameL:'GIỮ CHỖ', k_font:'FONT', k_size:'CỠ CHỮ', k_move:'VỊ TRÍ', k_new:'MỚI',
+    showOld:'Xem HUD cũ', showHalf:'Chia đôi', showNew:'Xem HUD mới',
+    onlyNew:'Màn mới. HUD cũ không có trạng thái này.', noneOld:'HUD cũ không có màn này',
+    rangeAria:'Kéo để so HUD cũ với HUD mới', ntabsAria:'Chọn màn để so sánh', altOld:'HUD cũ: ', altNew:'HUD mới: ',
+    sizeH:'Cỡ chữ: số pt tăng, chữ thật thì tùy chỗ',
+    sizeP:'Font Casio vẽ chữ cao kín ô chữ, Alumni Sans và Barlow thì không. Vì vậy số pt tăng ở mọi chỗ nhưng chỉ nhãn và câu cảnh báo cao lên thật. Số và tên thấp đi một chút, bù lại gọn bề ngang hơn hẳn.',
+    thRole:'Loại chữ', thPt:'Cỡ trong file', thH:'Chiều cao chữ', thW:'Bề ngang chữ mẫu', keyOld:'nét đứt: HUD cũ', keyNew:'nền đặc: HUD mới',
+    sameH:'Những gì giữ nguyên',
+    nFoot:'HUD cũ là 4 màn và bảng killfeed trong artboard 1 của file HUD_fix_chosen.ai. Chiều cao chữ là chiều cao chữ hoa hoặc chữ số, tính từ nét vẽ của từng font. Bề ngang lấy từ khung chữ trong file. Font cũ: Casio fx-9860GII của TH3_C0N-MAN trên FontStruct, giấy phép CC BY.'
+  },
+  en:{
+    eyebrow:'HUD_fix_chosen.ai · HUD frame 600 × 480 pt',
+    h1:'HUD type map',
+    lede:'The whole HUD uses just 2 fonts. ' + TAGS + ' for the all-caps labels that must jump out. ' + TAGD + ' for everything you read: numbers, names, sentences.',
+    hint:'Click a card or a number on the picture to see where that text sits. Switch screens to watch the text colours change with the state.',
+    famImpH:'Labels that shout', famImpP:'All caps, very heavy strokes. Only 3 words on the whole HUD use this font.',
+    famDinH:'Text you read', famDinP:'Numbers, player names, messages. Every other piece of text on the HUD.',
+    lgH:'How to read the map', lg1:'filled tag, thick wire', lg2:'outlined tag, thin wire', lg3:'the number on a card matches the number on the picture', lg4:'a swatch with a code is the real colour of the sample text',
+    colH:'7 text colours and what they mean', colP:'Click a tile to copy its colour code.',
+    mix:'Easy to mix up:', differs:'is not', strip1:'Strip behind the text:', strip2:', 70% opacity, darkest in the middle, fading out at both ends',
+    ruleH:'Quick rules',
+    r1h:'Alumni Sans Black is for 3 labels only', r1p:'ZONE, SHRINKING... and WARNING:. All other text is Barlow Semi Condensed SemiBold.',
+    r2h:'Text colour shows urgency', r2p:'White is normal, yellow means watch out, pink-red means danger. The timer and the ammo count change colour in exactly this order.',
+    r3h:'The killfeed has its own colours', r3p:'Player names are cyan or orange-red to tell the two sides apart. Action words are always white. Older rows get smaller: 10.2, 8.1, then 6.1 pt.',
+    foot:'Sizes are measured on the 600 × 480 pt HUD frame of the file. The numbers in the two side columns are sheared 7° (the left column leans right, the right column leans left); the italic style of the font is not used. The sample words in the cards are redrawn from these two fonts, and the HUD pictures are exports from the file. Both fonts are free under the SIL Open Font License, from Google Fonts. The earlier version of the new HUD used Impact and DIN Alternate Bold; the current two are the closest free matches found on Google Fonts, with sizes adjusted so capital height stays the same.',
+    tabsAria:'Choose a HUD screen', alt:'HUD picture: ', away:'Not on this screen. Click the card to jump to a screen that has this text.',
+    zoom:'Zoom', copied:'Copied', copyFail:'Copy this code by hand',
+    vMap:'Type map', vNew:'What changed', viewsAria:'Choose a part of the page',
+    nLede:'The new HUD changes 4 things from the old one: the font, the text sizes, the position of 3 blocks, and 1 added state. Text colours, icons and backing strips stay the same.',
+    nHint:'Drag the bar on the picture to compare the old HUD (left) with the new one (right). Click a card or a letter on the picture to see what changed in that block.',
+    oldL:'OLD', newL:'NEW', sameL:'SAME PLACE', k_font:'FONT', k_size:'SIZE', k_move:'POSITION', k_new:'NEW',
+    showOld:'Show old HUD', showHalf:'Split in half', showNew:'Show new HUD',
+    onlyNew:'New screen. The old HUD has no such state.', noneOld:'The old HUD has no such screen',
+    rangeAria:'Drag to compare the old HUD with the new one', ntabsAria:'Choose a screen to compare', altOld:'Old HUD: ', altNew:'New HUD: ',
+    sizeH:'Text size: point sizes went up, real letters only in places',
+    sizeP:'The Casio font draws letters that fill the whole type box; Alumni Sans and Barlow do not. So the point size went up everywhere, but only the labels and the warning sentence really got taller. Numbers and names are slightly shorter and much narrower.',
+    thRole:'Kind of text', thPt:'Size in the file', thH:'Letter height', thW:'Width of the sample word', keyOld:'dashed: old HUD', keyNew:'solid: new HUD',
+    sameH:'What stayed the same',
+    nFoot:'The old HUD is the 4 screens and the killfeed set on artboard 1 of HUD_fix_chosen.ai. Letter height is the height of capitals or digits, taken from the outlines of each font. Widths come from the text frames in the file. Old font: Casio fx-9860GII by TH3_C0N-MAN on FontStruct, CC BY licence.'
+  }
+};
+
+const $ = id => document.getElementById(id);
+const KEY = 'hud-type-map-lang';
+// The page opens on the tab What changed. The link can end in #en, #vi, #map, #en-map or #vi-map (#new still works).
+const hashParts = () => location.hash.replace('#', '').split('-');
+const hashLang = () => hashParts().find(h => h === 'vi' || h === 'en') || null;
+const hashView = () => { const p = hashParts(); return p.includes('new') ? 'new' : p.includes('map') ? 'map' : null; };
+let view = hashView() || 'new';
+let lang = 'vi';
+try { const v = localStorage.getItem(KEY); if (v === 'vi' || v === 'en') lang = v; } catch (e) {}
+lang = hashLang() || lang;
+const L = v => Array.isArray(v) ? v[lang === 'en' ? 1 : 0] : v;
+const cur = {role:ROLES[0], scr:'warn'};
+ROLES.forEach(r => r.cur = 0);
+const present = (r, k) => r.states.some(s => s.scr.includes(k));
+const pick = (o, k) => o[k] || (k !== 'kit' ? o.hud : null) || null;
+
+function tx(font, text, color, pt, cls){
+  const g = S[font + ':' + text]; if (!g) return '';
+  // The box around a sample: units above the baseline, and its whole height. Casio draws capitals a full em tall; Alumni Sans has low capitals (591), so its box is lower.
+  const up = font === 'cas' ? 1010 : font === 'imp' ? 645 : 860, h = font === 'cas' ? 1170 : font === 'imp' ? 840 : 1120;
+  return `<svg class="tx ${cls||''}" viewBox="0 ${-up} ${g.w} ${h}" role="img" aria-label="${text}" style="color:${color};height:calc(var(--k)*${(pt*h/1000).toFixed(2)}px);width:calc(var(--k)*${(pt*g.w/1000).toFixed(2)}px)"><path d="${g.d}" fill="currentColor"/></svg>`;
+}
+function sampleHTML(r){
+  if (r.sample) return r.sample().map(row => '<div class="strip">' + row.map(s => s === 0 ? '<i class="ico"></i>' : tx('din', s[0], s[1], s[2])).join('') + '</div>').join('');
+  const st = r.states[r.cur];
+  return '<div class="strip">' + tx(r.font, st.t, st.c, r.pt, r.skew ? 'skew' : '') + '</div>';
+}
+
+// Runs once: the pictures and the listeners.
+function init(){
+  $('stage').innerHTML = SCR.map((s, i) => `<img data-k="${s.k}" ${i === 0 ? `src="${s.img}"` : `data-src="${s.img}"`} alt="">`).join('') + '<div id="pins"></div>';
+  $('tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) setScr(t.dataset.k, false); });
+  $('stage').addEventListener('click', e => { const p = e.target.closest('.pin'); if (p) { const r = ROLES[+p.dataset.id - 1]; select(r, r.cur); } });
+  $('swatches').addEventListener('click', e => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    const note = b.querySelector('em'), hex = b.dataset.hex;
+    const done = ok => { note.textContent = T[lang][ok ? 'copied' : 'copyFail']; setTimeout(() => { note.textContent = ''; }, 1600); };
+    try { navigator.clipboard.writeText(hex).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+  });
+  $('lang').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) setLang(b.dataset.lang, true); });
+  window.addEventListener('hashchange', () => { const h = hashLang(), v = hashView(); if (h) setLang(h, false); if (v && v !== view) setView(v, false); });
+  initNew();
+}
+
+// Runs on load and on every language change: everything that carries words.
+function paint(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (v != null) el.innerHTML = v; });
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('tabs').setAttribute('aria-label', t.tabsAria);
+  $('tabs').innerHTML = SCR.map(s => `<button class="tab" role="tab" data-k="${s.k}">${L(s.name)}</button>`).join('');
+  document.querySelectorAll('#stage img').forEach(im => { im.alt = t.alt + L(SCR.find(s => s.k === im.dataset.k).name); });
+  $('c-imp').innerHTML = ''; $('c-din').innerHTML = '';
+  ROLES.forEach(r => {
+    const el = document.createElement('article');
+    el.className = 'card'; el.dataset.id = r.id;
+    el.innerHTML = `<header><span class="num">${r.id}</span><h3><button type="button">${L(r.name)}</button></h3><span class="tag ${r.font === 'imp' ? 'tag-imp' : 'tag-din'}">${r.font === 'imp' ? 'Alumni' : 'Barlow'}</span></header>
+      <div class="sample"></div><p class="meta">${L(r.meta)}</p>
+      <div class="chips">${r.states.map((s, i) => `<button type="button" class="chip" data-i="${i}"><i style="background:${s.c}"></i>${s.c}<span>${s.t}</span></button>`).join('')}</div>
+      <p class="when"></p>`;
+    el.addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      select(r, chip ? +chip.dataset.i : r.cur);
+    });
+    $(r.font === 'imp' ? 'c-imp' : 'c-din').appendChild(el);
+    r.el = el;
+  });
+  $('swatches').innerHTML = COLORS.map(c => `<button type="button" class="sw" data-hex="${c[0]}"><b style="background:${c[0]}"></b><div><code>${c[0]}</code><strong>${L(c[1])}</strong><span>${L(c[2])}</span><em></em></div></button>`).join('');
+  paintNew();
+}
+
+function setLang(v, fromButton){
+  if (v !== 'vi' && v !== 'en') return;
+  if (fromButton) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+    try { location.replace('#' + v + (view === 'map' ? '-map' : '')); } catch (e) {}
+  }
+  if (v === lang) return;
+  lang = v;
+  paint(); render(); renderNew();
+}
+function select(r, i){
+  cur.role = r; r.cur = i;
+  const st = r.states[i];
+  if (st.scr.includes(cur.scr)) render(); else setScr(st.scr[0], true);
+}
+function setScr(k, keep){
+  cur.scr = k;
+  ROLES.forEach(r => {
+    if (keep && r === cur.role) return;
+    const i = r.states.findIndex(s => s.scr.includes(k));
+    if (i >= 0) r.cur = i;
+  });
+  if (!present(cur.role, k)) cur.role = ROLES.find(r => present(r, k));
+  render();
+}
+
+function render(){
+  const k = cur.scr, scr = SCR.find(s => s.k === k), t = T[lang];
+  document.querySelectorAll('#tabs .tab').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
+  document.querySelectorAll('#stage img').forEach(im => {
+    const on = im.dataset.k === k;
+    if (on && !im.getAttribute('src')) im.src = im.dataset.src;
+    im.classList.toggle('on', on);
+  });
+  let pins = '';
+  ROLES.forEach(r => {
+    const here = present(r, k);
+    r.el.classList.toggle('on', r === cur.role);
+    r.el.classList.toggle('away', !here);
+    r.el.querySelector('.sample').innerHTML = sampleHTML(r);
+    r.el.querySelector('.when').textContent = here ? L(r.states[r.cur].when) : t.away;
+    r.el.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-pressed', i === r.cur));
+    if (here) (pick(r.pins, k) || []).forEach(p => { pins += `<button type="button" class="pin${r === cur.role ? ' on' : ''}" data-id="${r.id}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${L(r.name)}">${r.id}</button>`; });
+  });
+  $('pins').innerHTML = pins;
+  const f = pick(cur.role.focus, k) || [50, 50, 1], z = f[2], A = 62 / 17;
+  const im = $('lensimg');
+  if (im.getAttribute('src') !== scr.img) im.src = scr.img;
+  im.style.width = (z * 100) + '%';
+  im.style.left = Math.min(0, Math.max((1 - z) * 100, (0.5 - f[0] / 100 * z) * 100)) + '%';
+  im.style.top = Math.min(0, Math.max((1 - z * 0.8 * A) * 100, (0.5 - f[1] / 100 * z * 0.8 * A) * 100)) + '%';
+  $('lenscap').textContent = t.zoom + ' ×' + (lang === 'vi' ? String(z).replace('.', ',') : String(z)) + ' · ' + cur.role.id + ' ' + L(cur.role.name);
+  requestAnimationFrame(wires);
+}
+
+function wires(){
+  const svg = $('wires'), map = $('map');
+  if (getComputedStyle(svg).display === 'none') { svg.innerHTML = ''; return; }
+  const m = map.getBoundingClientRect();
+  let out = '';
+  ROLES.forEach(r => {
+    const ps = document.querySelectorAll('.pin[data-id="' + r.id + '"]');
+    if (!ps.length) return;
+    const c = r.el.getBoundingClientRect(), ccx = c.left + c.width / 2;
+    let p = null, best = Infinity;
+    ps.forEach(el => { const b = el.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - ccx); if (d < best) { best = d; p = b; } });
+    const left = ccx < p.left + p.width / 2;
+    const ex = p.left + p.width / 2 - m.left + (left ? -16 : 16), ey = p.top + p.height / 2 - m.top;
+    const sx = (left ? c.right : c.left) - m.left, sy = c.top + Math.min(c.height / 2, 60) - m.top;
+    const dx = Math.abs(ex - sx) * 0.5 * (left ? 1 : -1);
+    out += `<path class="${r.font === 'imp' ? 'w-imp' : 'w-din'}${r === cur.role ? ' on' : ''}" d="M${sx.toFixed(1)} ${sy.toFixed(1)}C${(sx + dx).toFixed(1)} ${sy.toFixed(1)} ${(ex - dx).toFixed(1)} ${ey.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}"/>`;
+  });
+  svg.innerHTML = out;
+}
+
+/* ---------- Tab 2: the old HUD (artboard 1 of the file) against the new HUD ---------- */
+// o = old picture, n = new picture. A screen without o exists only in the new HUD.
+const CMP = [
+  {k:'warn',   o:'img/o1.jpg', n:'img/s1.jpg', def:'B'},
+  {k:'feed',   o:'img/o2.jpg', n:'img/s2.jpg', def:'D'},
+  {k:'z30',    o:'img/o3.jpg', n:'img/s3.jpg', def:'C'},
+  {k:'shrink', o:null,         n:'img/s4.jpg', def:'E'},
+  {k:'z05',    o:'img/o5.jpg', n:'img/s5.jpg', def:'A'},
+  {k:'kit',    o:'img/kit_old.png', n:'img/kit.png', def:'D', fw:375, fh:300, lens:{o:[187.5,207], n:[187.5,207], w:200}}
+];
+// Rectangles are [x, y, width, height] in points on the 600 x 480 frame: o = old place, n = new place.
+// lens: the centre of the zoomed crop in the old and in the new picture, and how many points wide the crop is.
+const BLOCKS = [
+  {id:'A', name:['Nhãn Zone và đồng hồ','Zone label and timer'], kinds:['font','size'], scr:['warn','feed','z30','z05'],
+   pins:[[38.2,5.4]], rects:[{n:[246,3,108,47]}], lens:{o:[300,27], n:[300,27], w:260},
+   pairs:[{t:'ZONE', c:W, o:12, f:'imp', n:22.7}, {t:'02:00', c:W, o:14, f:'din', n:18.3}],
+   notes:[['Vị trí và dải nền giữ nguyên.','Same place, same backing strip.'],
+          ['ZONE giờ là chữ Alumni Sans Black nét dày, cao hơn trước 12%. Đồng hồ thấp hơn một chút (7%) nhưng gọn hơn 29% bề ngang.','ZONE is now heavy Alumni Sans Black, 12% taller than before. The timer is slightly shorter (7%) but 29% narrower.']]},
+  {id:'B', name:['Dòng cảnh báo','Warning line'], kinds:['font','size','move'], scr:['warn'],
+   pins:[[2.6,43.4]], rects:[{o:[31,52,538,33], n:[31,191.6,538,33]}], lens:{o:[165,68.6], n:[165,208.3], w:290},
+   pairs:[{t:'WARNING:', c:'#C1BC21', o:16, f:'imp', n:28.1}, {t:'Lorem ipsum', c:'#E5E5E5', o:11, f:'din', n:21.4}],
+   notes:[['Dời từ ngay dưới đồng hồ xuống giữa màn hình: thấp hơn trước 140 pt, bằng 29% chiều cao khung.','Moved from right under the timer down to the middle of the screen: 140 pt lower, 29% of the frame height.', true],
+          ['Câu cảnh báo tăng từ 11 lên 21,4 pt, chữ cao hơn trước 36%.','The warning sentence went from 11 to 21.4 pt; its letters are 36% taller than before.']]},
+  {id:'C', name:['Chỉ số hai bên','Side values'], kinds:['font','size','move'], scr:['warn','feed','z30','shrink','z05'],
+   pins:[[31.8,65],[67.8,65]], rects:[{o:[29,300,59,81], n:[119.5,300,59,81]}, {o:[511,300,59,81], n:[419,300,59,81]}], lens:{o:[58.5,340.5], n:[149,340.5], w:110, tall:true},
+   pairs:[{t:'10/20', c:W, o:8.2, f:'din', n:10.2, skew:true}],
+   notes:[['Hai cột dời vào gần giữa màn hình, mỗi bên khoảng 90 pt, bằng 15% bề ngang khung. Độ cao giữ nguyên.','Both columns moved in toward the centre, about 90 pt each, 15% of the frame width. Same height on screen.', true],
+          ['Icon giữ nguyên hình và cỡ. Số vẫn nghiêng 7°, gọn hơn 35% bề ngang.','Icons keep their shape and size. Numbers are still sheared 7° and are 35% narrower.']]},
+  {id:'D', name:['Killfeed','Killfeed'], kinds:['font','size','move'], scr:['feed','kit'],
+   pins:[[27.6,77.5]], rects:[{o:[144,408,312,50], n:[180,347,240,50]}], lens:{o:[300,433], n:[300,372], w:330},
+   pairs:[{t:'Player 1', c:C, o:8.1, f:'din', n:10.2}, {t:'eliminated by', c:W, o:8.1, f:'din', n:10.2}],
+   notes:[['Dời lên 61 pt (13% chiều cao khung), xa mép dưới hơn.','Moved up 61 pt (13% of the frame height), further from the bottom edge.', true],
+          ['Tên gọn hơn 45% bề ngang nên dải nền mỗi dòng ngắn đi 72 pt.','Names are 45% narrower, so the strip of each row is 72 pt shorter.'],
+          ['Vẫn 3 dòng nhỏ dần: 10,2 / 8,1 / 6,1 pt. Trước là 8,1 / 6,6 / 5,3 pt.','Still 3 rows that get smaller: 10.2 / 8.1 / 6.1 pt. Before: 8.1 / 6.6 / 5.3 pt.']]},
+  {id:'E', name:['Trạng thái mới: Zone thu hẹp','New state: Zone shrinking'], kinds:['new'], scr:['shrink'],
+   pins:[[38.2,5.4]], rects:[{n:[246,3,108,47]}], lens:{o:null, n:[300,27], w:260},
+   notes:[['Bộ HUD cũ ở artboard 1 không có màn này.','The old HUD on artboard 1 has no such screen.'],
+          ['Nhãn đổi thành SHRINKING... màu vàng. Đồng hồ chuyển đỏ hồng ngay từ 00:30.','The label becomes SHRINKING... in yellow. The timer turns pink-red as early as 00:30.']]}
+];
+// h = height of capitals or digits in points, w = width of the sample word in points: [old, new]; hp and wp = the change in percent.
+const SIZES = [
+  {name:['Nhãn Zone','Zone label'], word:'ZONE', o:'12', n:'22.7', h:[12.0,13.4], hp:12, w:[41.5,32.8], wp:-21},
+  {name:['Đồng hồ Zone','Zone timer'], word:'02:00', o:'14', n:'18.3', h:[14.0,13.0], hp:-7, w:[60.6,42.9], wp:-29},
+  {name:['Nhãn cảnh báo','Warning label'], word:'WARNING:', o:'16', n:'28.1', h:[16.0,16.6], hp:4, w:[110.8,87.9], wp:-21},
+  {name:['Câu cảnh báo','Warning sentence'], word:'Lorem ipsum', o:'11', n:'21.4', h:[11.0,15.0], hp:36, w:[104.7,111.7], wp:7},
+  {name:['Chỉ số hai bên','Side values'], word:'10/20', o:'8.2', n:'10.2', h:[8.2,7.2], hp:-12, w:[35.2,22.9], wp:-35},
+  {name:['Killfeed: tên người chơi','Killfeed: player names'], word:'Player 1', o:'8.1 / 6.6 / 5.3', n:'10.2 / 8.1 / 6.1', h:[8.1,7.1], hp:-12, w:[56.1,30.7], wp:-45},
+  {name:['Killfeed: chữ hành động','Killfeed: action words'], word:'eliminated by', o:'8.1', n:'10.2', h:[8.1,7.1], hp:-12, w:[91.1,54.8], wp:-40}
+];
+const TILES = [
+  ['1 → 2', ['font','fonts'], ['Casio fx-9860GII đổi thành Alumni Sans Black và Barlow Semi Condensed SemiBold','Casio fx-9860GII gives way to Alumni Sans Black and Barlow Semi Condensed SemiBold']],
+  ['7 / 7', ['loại chữ đổi cỡ','kinds of text resized'], ['Số pt đều tăng, từ 15% đến 95%','Every point size went up, by 15% to 95%']],
+  ['3', ['khối dời chỗ','blocks moved'], ['Dòng cảnh báo, chỉ số hai bên, killfeed','Warning line, side values, killfeed']],
+  ['+1', ['trạng thái mới','new state'], ['Zone đang thu hẹp: SHRINKING...','The zone is shrinking: SHRINKING...']],
+  ['0', ['màu chữ bị đổi','text colours changed'], ['Cả 7 màu chữ giữ nguyên mã','All 7 text colours keep their codes']]
+];
+const SAME = [
+  [['7 màu chữ','7 text colours'], ['Cùng mã màu, cùng cách dùng: trắng, vàng rồi đỏ hồng theo mức độ.','Same codes, same use: white, yellow, then pink-red as urgency rises.'], true],
+  [['Dải nền sau chữ','Strips behind the text'], ['Vẫn #130C0E, mờ 70% (dòng cảnh báo 50%). Chỉ dải của killfeed ngắn lại.','Still #130C0E at 70% opacity (50% on the warning line). Only the killfeed strips got shorter.']],
+  [['Icon','Icons'], ['Cùng hình, cùng cỡ. Icon hai cột chỉ dời theo cột.','Same shapes, same sizes. The side icons only moved with their columns.']],
+  [['Số nghiêng 7°','Numbers sheared 7°'], ['Hai cột chỉ số vẫn kéo nghiêng như cũ.','The two side columns lean the same way as before.']],
+  [['Chỗ của Zone và đồng hồ','Place of Zone and timer'], ['Vẫn ở giữa mép trên, cùng dải nền 93 × 23 pt.','Still top centre, on the same 93 × 23 pt strip.']],
+  [['Nhịp của killfeed','Rhythm of the killfeed'], ['Vẫn 3 dòng, dòng cũ hơn thì nhỏ hơn, tên vẫn hai màu.','Still 3 rows, older rows smaller, names in the same two colours.']]
+];
+const MARKER = '<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FFFF1D"/></marker></defs>';
+const ncur = {scr:'warn', b:'B', p:50};
+let seenNew = false;
+const num = v => lang === 'vi' ? String(v).replace(/\./g, ',') : String(v);
+const pct = v => (v > 0 ? '+' : '−') + Math.abs(v) + '%';
+const scrOf = k => CMP.find(x => x.k === k), blockOf = id => BLOCKS.find(x => x.id === id);
+
+function initNew(){
+  $('views').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) setView(b.dataset.view, true); });
+  $('ntabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) pickScr(b.dataset.k); });
+  $('ncards').addEventListener('click', e => { const c = e.target.closest('.ncard'); if (c) pickBlock(c.dataset.b); });
+  $('cpins').addEventListener('click', e => { const p = e.target.closest('.pin'); if (p) pickBlock(p.dataset.b); });
+  $('crange').addEventListener('input', e => { ncur.p = +e.target.value; applyP(); });
+  $('snap').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) tween(+b.dataset.p); });
+  window.addEventListener('resize', () => { if (view === 'new') fitLenses(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (view === 'new') fitLenses(); }).observe($('cstage'));
+}
+
+// Everything in tab 2 that carries words.
+function paintNew(){
+  const t = T[lang];
+  $('views').setAttribute('aria-label', t.viewsAria);
+  $('tiles').innerHTML = TILES.map(x => `<div class="tile"><b>${x[0]}</b><strong>${L(x[1])}</strong><span>${L(x[2])}</span></div>`).join('');
+  $('ntabs').setAttribute('aria-label', t.ntabsAria);
+  $('ntabs').innerHTML = CMP.map(s => `<button class="tab" role="tab" data-k="${s.k}">${L(SCR.find(x => x.k === s.k).name)}${s.o ? '' : ` <span class="flag">${t.newL}</span>`}</button>`).join('');
+  $('crange').setAttribute('aria-label', t.rangeAria);
+  const cap = (f, pt) => `<b>${f === 'cas' ? 'Casio' : f === 'imp' ? 'Alumni' : 'Barlow'}</b> ${num(pt)} pt`;
+  $('ncards').innerHTML = BLOCKS.map(b => `<article class="card ncard" data-b="${b.id}">
+    <header><span class="num">${b.id}</span><h3><button type="button">${L(b.name)}</button></h3><span class="kinds">${b.kinds.map(k => `<span class="kind${k === 'new' ? ' new' : ''}">${t['k_' + k]}</span>`).join('')}</span></header>
+    ${b.pairs ? b.pairs.map(p => `<div class="pairrow">
+      <figure class="pp"><div class="sample s-old"><div class="strip">${tx('cas', p.t, p.c, p.o, p.skew ? 'skew' : '')}</div></div><figcaption>${cap('cas', p.o)}</figcaption></figure>
+      <span class="arr" aria-hidden="true">→</span>
+      <figure class="pp"><div class="sample"><div class="strip">${tx(p.f, p.t, p.c, p.n, p.skew ? 'skew' : '')}</div></div><figcaption>${cap(p.f, p.n)}</figcaption></figure>
+    </div>`).join('') : `<div class="sample"><div class="strip">${tx('imp', 'SHRINKING...', Y, 22.7)}</div><div class="strip">${tx('din', '00:30', D, 18.3)}</div></div>
+    <p class="meta">Alumni ${num(22.7)} pt ${Y} · Barlow ${num(18.3)} pt ${D}</p>`}
+    <ul class="notes">${b.notes.map(n => `<li${n[2] ? ' class="hot"' : ''}>${L(n)}</li>`).join('')}</ul>
+  </article>`).join('');
+  $('sizes').innerHTML = `<thead><tr><th>${t.thRole}</th><th>${t.thPt}</th><th>${t.thH}</th><th>${t.thW}</th></tr></thead><tbody>` + SIZES.map(r => `<tr>
+    <td><strong>${L(r.name)}</strong><small>${r.word}</small></td>
+    <td class="v">${num(r.o)} → ${num(r.n)} pt</td>
+    <td><div class="cellv"><span class="hb" aria-hidden="true"><i class="o" style="height:${r.h[0] * 2}px"></i><i class="n" style="height:${r.h[1] * 2}px"></i></span><span class="v">${num(r.h[0].toFixed(1))} → ${num(r.h[1].toFixed(1))} pt</span><span class="d">${pct(r.hp)}</span></div></td>
+    <td><div class="cellv"><span class="wb" aria-hidden="true"><i class="o" style="width:${r.w[0]}px"></i><i class="n" style="width:${r.w[1]}px"></i></span><span class="v">${num(r.w[0].toFixed(1))} → ${num(r.w[1].toFixed(1))} pt</span><span class="d">${pct(r.wp)}</span></div></td>
+  </tr>`).join('') + '</tbody>';
+  $('same').innerHTML = SAME.map(x => `<li><span class="eq" aria-hidden="true">=</span><strong>${L(x[0])}</strong><span class="why">${L(x[1])}${x[2] ? `<span class="dots">${COLORS.map(c => `<i style="background:${c[0]}" title="${c[0]}"></i>`).join('')}</span>` : ''}</span></li>`).join('');
+}
+
+function setView(v, fromButton){
+  view = v === 'new' ? 'new' : 'map';
+  $('view-map').hidden = view !== 'map';
+  $('view-new').hidden = view !== 'new';
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
+  if (fromButton) { try { location.replace('#' + lang + (view === 'map' ? '-map' : '')); } catch (e) {} }
+  if (view === 'map') { render(); return; }
+  renderNew();
+  if (!seenNew) { seenNew = true; CMP.forEach(s => [s.o, s.n].forEach(u => { if (u) { const i = new Image(); i.src = u; } })); }
+}
+function pickBlock(id){
+  ncur.b = id;
+  if (!blockOf(id).scr.includes(ncur.scr)) ncur.scr = blockOf(id).scr[0];
+  renderNew();
+}
+function pickScr(k){
+  ncur.scr = k;
+  if (!scrOf(k).o || !blockOf(ncur.b).scr.includes(k)) ncur.b = scrOf(k).def;
+  renderNew();
+}
+// p = how many percent of the picture, counted from the left, show the old HUD.
+function applyP(){
+  const p = scrOf(ncur.scr).o ? ncur.p : 0, st = $('cstage');
+  st.style.setProperty('--p', p + '%');
+  $('crange').value = p;
+  st.querySelector('.side-old').style.opacity = p > 9 ? 1 : 0;
+  st.querySelector('.side-new').style.opacity = p < 91 ? 1 : 0;
+}
+function tween(to){
+  const from = ncur.p, t0 = performance.now();
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { ncur.p = to; applyP(); return; }
+  const step = now => {
+    const u = Math.min(1, (now - t0) / 450);
+    ncur.p = from + (to - from) * (1 - Math.pow(1 - u, 3));
+    applyP();
+    if (u < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const box = (r, cls) => `<rect class="${cls}" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="3"/>`;
+const mtag = (r, txt, cls) => r[1] < 30
+  ? `<span class="mtag below ${cls}" style="left:${(r[0] / 6).toFixed(2)}%;top:${((r[1] + r[3]) / 4.8).toFixed(2)}%">${txt}</span>`
+  : `<span class="mtag ${cls}" style="left:${(r[0] / 6).toFixed(2)}%;top:${(r[1] / 4.8).toFixed(2)}%">${txt}</span>`;
+// An arrow from the old place to the new one: straight across the gap, or hooked around the right side when the gap is too small.
+function arrow(o, n){
+  const ocx = o[0] + o[2] / 2, ocy = o[1] + o[3] / 2, ncx = n[0] + n[2] / 2, ncy = n[1] + n[3] / 2, dx = ncx - ocx, dy = ncy - ocy;
+  let d;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    d = `M${dx > 0 ? o[0] + o[2] + 3 : o[0] - 3} ${ocy}L${dx > 0 ? n[0] - 4 : n[0] + n[2] + 4} ${ncy}`;
+  } else {
+    const y1 = dy > 0 ? o[1] + o[3] + 3 : o[1] - 3, y2 = dy > 0 ? n[1] - 4 : n[1] + n[3] + 4;
+    if ((y2 - y1) * (dy > 0 ? 1 : -1) >= 18) d = `M${o[0] + o[2] / 4} ${y1}L${n[0] + n[2] / 4} ${y2}`;
+    else { const x = Math.max(o[0] + o[2], n[0] + n[2]) + 34; d = `M${o[0] + o[2] + 4} ${ocy}C${x} ${ocy} ${x} ${ncy} ${n[0] + n[2] + 6} ${ncy}`; }
+  }
+  return `<path class="m-arrow" d="${d}" marker-end="url(#ah)"/>`;
+}
+
+function renderNew(){
+  const s = scrOf(ncur.scr), b = blockOf(ncur.b), t = T[lang], name = L(SCR.find(x => x.k === s.k).name);
+  document.querySelectorAll('#ntabs .tab').forEach(x => x.setAttribute('aria-selected', x.dataset.k === s.k));
+  document.querySelectorAll('.ncard').forEach(c => c.classList.toggle('on', c.dataset.b === b.id));
+  const io = $('c-old'), inw = $('c-new');
+  if (inw.getAttribute('src') !== s.n) inw.src = s.n;
+  inw.alt = t.altNew + name;
+  io.hidden = !s.o;
+  if (s.o && io.getAttribute('src') !== s.o) io.src = s.o;
+  io.alt = s.o ? t.altOld + name : '';
+  $('cstage').classList.toggle('solo', !s.o);
+  $('conly').hidden = !!s.o;
+  $('crange').disabled = !s.o;
+  document.querySelectorAll('#snap button').forEach(x => { x.disabled = !s.o; });
+  let marks = '', tags = '', pins = '';
+  if (s.k !== 'kit') {
+    BLOCKS.filter(x => x.scr.includes(s.k)).forEach(x => x.pins.forEach(p => { pins += `<button type="button" class="pin${x === b ? ' on' : ''}" data-b="${x.id}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${L(x.name)}">${x.id}</button>`; }));
+    if (b.scr.includes(s.k)) b.rects.forEach(r => {
+      const o = s.o ? r.o : null;
+      if (o) { marks += box(o, 'm-old') + arrow(o, r.n); tags += mtag(o, t.oldL, 'o'); }
+      marks += box(r.n, 'm-new');
+      tags += mtag(r.n, (r.o || b.id === 'E') ? t.newL : t.sameL, 'n');
+    });
+  }
+  $('marks').innerHTML = MARKER + marks;
+  $('cpins').innerHTML = tags + pins;
+  applyP();
+  fitLenses();
+}
+// The two zoomed crops under the picture: the same block in the old and in the new HUD, at the same scale.
+function fitLenses(){
+  const s = scrOf(ncur.scr), ls = s.lens || blockOf(ncur.b).lens, t = T[lang], fw = s.fw || 600, fh = s.fh || 480, sw = $('cstage').clientWidth;
+  if (!sw) return;
+  $('lenses').classList.toggle('tall', !!ls.tall);
+  [['lz-old', s.o, s.o ? ls.o : null, t.oldL], ['lz-new', s.n, ls.n, t.newL]].forEach(a => {
+    const el = $(a[0]), im = el.querySelector('img'), none = el.querySelector('.none'), c = a[2];
+    el.querySelector('.cap').textContent = a[3];
+    if (none) { none.hidden = !!c; none.textContent = t.noneOld; }
+    im.hidden = !c;
+    if (!c) return;
+    if (im.getAttribute('src') !== a[1]) im.src = a[1];
+    const lw = el.clientWidth, lh = el.clientHeight, z = lw / ls.w;
+    im.style.width = (fw * z) + 'px';
+    im.style.left = Math.min(0, Math.max(lw - fw * z, lw / 2 - c[0] * z)) + 'px';
+    im.style.top = Math.min(0, Math.max(lh - fh * z, lh / 2 - c[1] * z)) + 'px';
+    el.querySelector('.cap').textContent = a[3] + ' · ×' + num((z / (sw / fw)).toFixed(1));
+  });
+}
+
+init();
+paint();
+render();
+setView(view, false);
+let tick = 0;
+const later = () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; wires(); }); };
+window.addEventListener('resize', later);
+window.addEventListener('scroll', later, {passive:true});
+window.addEventListener('load', () => {
+  later();
+  SCR.forEach(s => { const i = new Image(); i.src = s.img; });
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+if (window.ResizeObserver) new ResizeObserver(later).observe($('map'));
+</script>
+</body>
+</html>

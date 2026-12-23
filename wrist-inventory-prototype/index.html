@@ -1,0 +1,461 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wrist Inventory Prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: the playable scene fills the page; one quiet strip of controls and input help sits under it. */
+:root{
+  color-scheme: dark;
+  --ink:#04070c; --panel:#0a1220; --line:#1d3b47;
+  --text:#f2fbff; --muted:#8fa9b5;
+  --cyan:#60e2ec; --gold:#ead065; --red:#ff5c5c; --orange:#ffab3d;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --label:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 28px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+h1{margin:0;font:400 1.35rem var(--display);letter-spacing:.04em;text-transform:uppercase}
+h1 b{font-weight:400;color:var(--gold)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;font:600 .95rem var(--label);letter-spacing:.08em;text-transform:uppercase}
+.btn:hover{border-color:var(--cyan)}
+.btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stage{width:100%;max-width:max(300px,calc((100vh - 200px) * 16 / 9));margin:0 auto;aspect-ratio:16/9;border:1px solid var(--line);background:#000;touch-action:none;-webkit-user-select:none;user-select:none}
+.stage svg{display:block;width:100%;height:100%;cursor:none;outline:none}
+.help{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.help div{border:1px solid var(--line);background:var(--panel);padding:10px 14px;min-width:0}
+.help b{display:block;font:600 .8rem var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px}
+.help kbd{font:600 .9rem var(--label);border:1px solid var(--muted);padding:0 6px;color:var(--gold)}
+.note{color:var(--muted);font-size:.9rem;max-width:90ch}
+@media (max-width:820px){.help{grid-template-columns:1fr}}
+
+/* scene */
+svg text{font-family:var(--display);fill:var(--text)}
+svg .din{font-family:var(--label);font-weight:600}
+.cell{transition:transform .12s ease-out;color:var(--cyan)}
+.cell .under{fill:#07111d;opacity:.34}
+.cell .fill{fill:url(#gCy)}
+.cell .edge{fill:none;stroke:currentColor;stroke-width:3;filter:drop-shadow(0 0 6px currentColor)}
+.cell .plus{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;display:none}
+.cell.is-hi,.cell.is-grip,.cell.is-target{color:var(--gold);transform:translate(var(--dx),var(--dy))}
+.cell.is-hi .fill,.cell.is-grip .fill,.cell.is-target .fill{fill:url(#gGold)}
+.cell.is-hi .edge,.cell.is-grip .edge,.cell.is-target .edge{stroke-width:4.5}
+.cell.is-grip .plus,.cell.is-target .plus{display:inline}
+.cell.is-grip .icon,.cell.is-target .icon,.cell.is-empty .icon{display:none}
+.cell.is-empty .under{opacity:.66}
+.cell.is-empty .fill{fill:none}
+.cell.is-empty .edge{stroke-width:2;stroke-dasharray:11 9;opacity:.6;filter:none}
+.cell.is-empty .plus{display:inline;opacity:.45}
+.cell.is-full{color:var(--red)}
+.cell.is-full .fill{fill:var(--red);opacity:.26}
+.cell.is-full .edge{stroke-width:4}
+.cell .qty{font-size:32px;letter-spacing:1px;paint-order:stroke;stroke:#04070c;stroke-width:6px;stroke-linejoin:round}
+.arc{fill:none;stroke:var(--cyan);stroke-width:2;opacity:.6}
+.tick{stroke:var(--cyan);stroke-width:2;opacity:.7}
+.num{font-family:var(--label);font-weight:600;font-size:20px;fill:var(--cyan);opacity:.85}
+.warn .num,.warn .cnt-sub{fill:var(--red)}
+.warn .cnt{fill:var(--red)}
+.cnt{font-size:44px}
+.cnt-sub{font-family:var(--label);font-weight:600;font-size:15px;letter-spacing:4px;fill:var(--cyan)}
+.ring-base{fill:rgba(7,17,29,.45);stroke:var(--cyan);stroke-width:7;opacity:.3}
+.ring{fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--gold))}
+.cursor circle{fill:none;stroke:var(--text);stroke-width:3;transition:r .08s}
+.cursor.can circle{stroke:var(--gold)}
+.cursor.down circle{fill:rgba(234,208,101,.35);stroke:var(--gold)}
+.ripple{fill:none;stroke:var(--cyan);stroke-width:2.5}
+.guide{stroke:var(--gold);stroke-width:2.5;stroke-dasharray:4 12;stroke-linecap:round;opacity:.85}
+.shadow{fill:#000;opacity:.45}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Wrist Inventory <b>Prototype</b></h1>
+    <div class="btns">
+      <button class="btn" id="handL" aria-pressed="true">Tay trái · Y</button>
+      <button class="btn" id="handR" aria-pressed="false">Tay phải · B</button>
+      <button class="btn" id="reset">Đặt lại</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <svg id="scene" viewBox="0 0 2000 1125" tabindex="0" role="application" aria-label="Cảnh thử Wrist Inventory: giữ Y để mở kho, dùng chuột làm tay còn lại để lấy và cất item">
+      <defs>
+        <linearGradient id="gCy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60e2ec" stop-opacity=".30"/><stop offset="1" stop-color="#60e2ec" stop-opacity=".07"/></linearGradient>
+        <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead065" stop-opacity=".46"/><stop offset="1" stop-color="#ead065" stop-opacity=".13"/></linearGradient>
+        <radialGradient id="gEmit"><stop offset="0" stop-color="#60e2ec" stop-opacity=".9"/><stop offset="1" stop-color="#60e2ec" stop-opacity="0"/></radialGradient>
+      </defs>
+      <image id="bgL" href="img/bgL.jpg" width="2000" height="1125" preserveAspectRatio="none"/>
+      <image id="bgR" href="img/bgR.jpg" width="2000" height="1125" preserveAspectRatio="none" style="display:none"/>
+      <rect width="2000" height="1125" fill="#04070c" opacity=".5"/>
+      <g id="world"></g>
+      <g id="emitter"></g>
+      <g id="band"></g>
+      <g id="fx"></g>
+      <g id="labels"></g>
+      <g id="heldLayer"></g>
+      <g id="cursor" class="cursor" style="display:none"><circle r="24"/></g>
+    </svg>
+  </div>
+
+  <div class="help">
+    <div><b>Mở / đóng kho</b>Giữ phím <kbd id="k1">Y</kbd>, hoặc giữ chuột trên đèn ở cổ tay. Bấm nhanh rồi thả là reload.</div>
+    <div><b>Lấy item</b>Chuột là bàn tay còn lại. Rê lên một ô, giữ chuột để grip, kéo ra khỏi band rồi thả. Thả khi còn trong band thì item về lại ô.</div>
+    <div><b>Cất item</b>Kéo một item đang nằm ngoài vào band rồi thả. Item cùng loại với đồ đã có sẽ tự hút vào ô đó, tối đa 2 mỗi ô. Khi kho đầy, thả lên ô có item khác thì item cũ bị đẩy ra.</div>
+  </div>
+  <p class="note">Bản thử dùng chuột và bàn phím thay cho hai tay cầm VR. Mấy điểm sau là giả định của bản thử, chưa được quy định: giữ lại <span id="k2">Y</span> để đóng kho; mỗi lần grip lấy ra 1 item; khi item cũ bị đẩy ra thì cả chồng trong ô đó cùng ra; kho đầy mà thả ngoài ô, hoặc thả lên ô cùng loại đã đủ 2, thì item rơi xuống; kho chưa đầy mà thả lên ô có item khác thì item vào ô trống đầu tiên.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const svg = $("scene");
+const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rad = d => d * Math.PI / 180;
+
+// ---- geometry of the Band Fan (same numbers as the Illustrator file) ----
+const C = {x:1000, y:706}, R0 = 322, R1 = 520, STEP = 28, RAISE = 34, GAP = 5, RMID = 421;
+const P = (r, a) => [C.x + r * Math.cos(rad(a)), C.y - r * Math.sin(rad(a))];
+const HOLD_MS = 450, FLOOR = 1010, MAX_STACK = 2;   // one slot holds up to two of the same item
+const ITEMS = {
+  tape:   {name:"DUCT TAPE", src:"img/tape.png",    ar:566/625},
+  shield: {name:"SHIELD",    src:"img/shield.png",  ar:595/547},
+  grenade:{name:"GRENADE",   src:"img/grenade.png", ar:539/625},
+  fuelcan:{name:"FUEL CAN",  src:"img/fuelcan.png", ar:411/586},
+  ammo:   {name:"AMMO BOX",  src:"img/ammo.png",    ar:627/431}
+};
+const size = (key, gm) => { const s = Math.sqrt(ITEMS[key].ar); return [gm * s, gm / s]; };
+
+// ---- state ----
+let hand = "left", slots, world, uid = 0;
+let open = false, openT = 0;
+let held = null;                 // {key, from, phase:'ghost'|'solid'}
+let incoming = {}, returning = 0;
+let pointer = {x:1500, y:400}, active = false, pressed = false;
+let hoverSlot = 0, targetSlot = 0, targetMode = "", inAssist = false, warn = false;
+let flashUntil = 0, transient = null, dropNote = null, reloadUntil = 0, quiet = {};   // per slot: no hover label until this time, while its +1 plays
+let holdStart = 0, holdFired = false, holdSrc = "";
+let tweens = [], cells = [], worldEls = new Map();
+
+function fresh(){
+  slots = [{key:"tape", n:2}, {key:"shield", n:1}, {key:"grenade", n:1}, {key:"fuelcan", n:1}, null];
+  world = [{id:++uid, key:"tape", x:290, y:FLOOR}, {id:++uid, key:"grenade", x:470, y:FLOOR},
+           {id:++uid, key:"ammo", x:1430, y:FLOOR}, {id:++uid, key:"ammo", x:1600, y:FLOOR}, {id:++uid, key:"shield", x:1775, y:FLOOR}];
+  open = false; openT = 0; held = null; incoming = {}; returning = 0; flashUntil = 0; transient = null; dropNote = null;
+}
+const E = () => ({x: hand === "left" ? 970 : 1030, y: 956});
+const slotAngle = s => { const a = 174 - STEP * s; return hand === "left" ? a : 180 - a; };
+// what a slot holds, counting an item that is still flying into it
+const kindOf = s => slots[s-1] ? slots[s-1].key : (incoming[s] || null);
+const qty = s => (slots[s-1] ? slots[s-1].n : 0) + (incoming[s] ? 1 : 0);
+// assist: a stack of the same item with room first, then the first empty slot
+function stackSlot(key, hover){ if (hover && kindOf(hover) === key && qty(hover) < MAX_STACK) return hover; for (let s = 1; s <= 5; s++) if (kindOf(s) === key && qty(s) < MAX_STACK) return s; return 0; }
+function firstEmpty(){ for (let s = 1; s <= 5; s++) if (!kindOf(s)) return s; return 0; }
+const count = () => slots.filter(Boolean).length;
+function polar(p){ const dx = p.x - C.x, dy = C.y - p.y; return {r: Math.hypot(dx, dy), a: Math.atan2(dy, dx) * 180 / Math.PI}; }
+function slotAt(pl){ if (pl.r < R0 - 8 || pl.r > R1 + RAISE + 10) return 0; for (let s = 1; s <= 5; s++) if (Math.abs(pl.a - slotAngle(s)) <= 14) return s; return 0; }
+const assist = pl => pl.r >= 235 && pl.r <= 612 && pl.a >= 6 && pl.a <= 174;
+function cellPath(A){
+  const ho = 14 - Math.asin(GAP / R1) * 180 / Math.PI, hi = 14 - Math.asin(GAP / R0) * 180 / Math.PI;
+  const f = p => p[0].toFixed(1) + " " + p[1].toFixed(1);
+  return "M" + f(P(R1, A + ho)) + " A" + R1 + " " + R1 + " 0 0 1 " + f(P(R1, A - ho)) + " L" + f(P(R0, A - hi)) + " A" + R0 + " " + R0 + " 0 0 0 " + f(P(R0, A + hi)) + " Z";
+}
+const anchorFor = A => A < 48 ? "start" : (A > 132 ? "end" : "middle");
+
+// ---- static parts ----
+const gBand = $("band"), gWorld = $("world"), gEmit = $("emitter"), gFx = $("fx"), gLab = $("labels"), gHeld = $("heldLayer"), gCur = $("cursor");
+let arcEl, cntEl, cntSub, ringEl, hintG, hintKey, emitGlow, emitCore, emitRing, ringBase;
+let lab1, lab2, fullTxt, handLab1, handLab2, dropTxt, reloadTxt, heldImg, guide;
+
+function buildEmitter(){
+  gEmit.innerHTML = "";
+  const e = E();
+  emitGlow = el("ellipse", {cx:e.x, cy:e.y, rx:52, ry:24, fill:"url(#gEmit)"}, gEmit);
+  emitRing = el("ellipse", {cx:e.x, cy:e.y, rx:30, ry:13, fill:"none", stroke:"#60e2ec", "stroke-width":2, opacity:.8}, gEmit);
+  emitCore = el("ellipse", {cx:e.x, cy:e.y, rx:16, ry:7, fill:"#f2fbff"}, gEmit);
+  ringBase = el("circle", {cx:e.x, cy:e.y, r:58, class:"ring-base"}, gEmit);
+  ringEl = el("circle", {cx:e.x, cy:e.y, r:58, class:"ring", transform:"rotate(-90 " + e.x + " " + e.y + ")", "stroke-dasharray":(2 * Math.PI * 58).toFixed(1)}, gEmit);
+  hintG = el("g", {}, gEmit);
+  const side = hand === "left" ? 1 : -1, hx = e.x + side * 150, anc = side > 0 ? "start" : "end";
+  el("line", {x1:e.x + side * 46, y1:e.y - 36, x2:hx - side * 10, y2:e.y - 76, stroke:"#ead065", "stroke-width":2, opacity:.8}, hintG);
+  hintKey = el("text", {x:hx, y:e.y - 72, "font-size":40, "text-anchor":anc, style:"fill:var(--gold)"}, hintG);
+  const t2 = el("text", {x:hx, y:e.y - 44, "font-size":20, "text-anchor":anc, class:"din", "letter-spacing":1.5, style:"fill:var(--cyan)"}, hintG);
+  t2.textContent = "TAP = RELOAD";
+  hintKey.textContent = "HOLD " + (hand === "left" ? "Y" : "B");
+  reloadTxt = el("text", {x:e.x, y:e.y - 92, "font-size":34, "text-anchor":"middle", style:"fill:var(--cyan)", opacity:0}, gEmit);
+  reloadTxt.textContent = "RELOAD";
+}
+
+function buildBand(){
+  gBand.innerHTML = ""; cells = [];
+  const a0 = P(304, 163), a1 = P(304, 17);
+  arcEl = el("path", {class:"arc", d:"M" + a0.join(" ") + " A304 304 0 0 1 " + a1.join(" ")}, gBand);
+  for (let s = 1; s <= 5; s++) {
+    const A = slotAngle(s), t0 = P(292, A), t1 = P(304, A), n = P(272, A);
+    el("line", {class:"tick", x1:t0[0], y1:t0[1], x2:t1[0], y2:t1[1]}, gBand);
+    const tx = el("text", {class:"num", x:n[0], y:n[1] + 7, "text-anchor":"middle"}, gBand); tx.textContent = s;
+  }
+  const left = hand === "left";
+  cntEl = el("text", {class:"cnt", x: left ? 407 : 1593, y:560, "text-anchor": left ? "start" : "end"}, gBand);
+  cntSub = el("text", {class:"cnt-sub", x: left ? 408 : 1591, y:588, "text-anchor": left ? "start" : "end"}, gBand); cntSub.textContent = "SLOTS";
+  for (let s = 1; s <= 5; s++) {
+    const A = slotAngle(s), d = cellPath(A), c = P(RMID, A);
+    const g = el("g", {class:"cell is-empty"}, gBand);
+    g.style.setProperty("--dx", (RAISE * Math.cos(rad(A))).toFixed(1) + "px");
+    g.style.setProperty("--dy", (-RAISE * Math.sin(rad(A))).toFixed(1) + "px");
+    el("path", {class:"under", d}, g); el("path", {class:"fill", d}, g); el("path", {class:"edge", d}, g);
+    el("path", {class:"plus", d:"M" + (c[0] - 15) + " " + c[1] + " h30 M" + c[0] + " " + (c[1] - 15) + " v30"}, g);
+    const icon = el("image", {class:"icon", preserveAspectRatio:"xMidYMid meet"}, g);
+    const q = P(RMID - 66, A);
+    const qt = el("text", {class:"qty", x:q[0], y:q[1] + 12, "text-anchor":"middle", style:"display:none"}, g);
+    cells[s] = {g, icon, qt, A, c, d, key:null, st:"", shown:-1};
+  }
+}
+
+function buildLabels(){
+  gLab.innerHTML = ""; gHeld.innerHTML = "";
+  lab1 = el("text", {"font-size":40, "letter-spacing":1}, gLab);
+  lab2 = el("text", {"font-size":20, class:"din", "letter-spacing":3}, gLab);
+  fullTxt = el("text", {x:1000, y:150, "font-size":46, "text-anchor":"middle", "letter-spacing":1.5, style:"fill:var(--red)"}, gLab); fullTxt.textContent = "INVENTORY FULL";
+  dropTxt = el("text", {"font-size":18, class:"din", "letter-spacing":1.5, "text-anchor":"middle", style:"fill:var(--red)"}, gLab); dropTxt.textContent = "ITEM DROPS";
+  handLab1 = el("text", {"font-size":34, "text-anchor":"middle", "letter-spacing":1}, gLab);
+  handLab2 = el("text", {"font-size":18, class:"din", "letter-spacing":1.5, "text-anchor":"middle", style:"fill:var(--orange)"}, gLab); handLab2.textContent = "IN HAND";
+  guide = el("line", {class:"guide", style:"display:none"}, gLab);
+  heldImg = el("image", {preserveAspectRatio:"xMidYMid meet", style:"display:none;pointer-events:none"}, gHeld);
+}
+
+function renderWorld(){
+  gWorld.innerHTML = ""; worldEls.clear();
+  for (const it of world) {
+    const [w, h] = size(it.key, 132);
+    const g = el("g", {}, gWorld);
+    const sh = el("ellipse", {class:"shadow", rx:w * .46, ry:10}, g);
+    const im = el("image", {href:ITEMS[it.key].src, width:w, height:h, preserveAspectRatio:"xMidYMid meet"}, g);
+    worldEls.set(it.id, {im, sh, w, h});
+  }
+}
+function worldAt(p){ let best = null, bd = 78; for (const it of world) { const d = Math.hypot(p.x - it.x, p.y - it.y); if (d < bd) { bd = d; best = it; } } return best; }
+
+// ---- tweens and effects ----
+function tween(dur, fn, done){ tweens.push({t0: performance.now(), dur, fn, done}); }
+function fly(key, from, to, gmA, gmB, opacity, dur, done){
+  const im = el("image", {href:ITEMS[key].src, preserveAspectRatio:"xMidYMid meet", opacity, style:"pointer-events:none"}, gHeld);
+  tween(dur, k => { const e = 1 - (1 - k) * (1 - k), gm = gmA + (gmB - gmA) * e, [w, h] = size(key, gm), x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e;
+    im.setAttribute("x", x - w / 2); im.setAttribute("y", y - h / 2); im.setAttribute("width", w); im.setAttribute("height", h); }, () => { im.remove(); done && done(); });
+}
+function ripple(s){
+  const c = cells[s]; if (!c) return;
+  [0, 130].forEach(delay => setTimeout(() => {
+    const p = el("path", {class:"ripple", d:c.d}, gFx);
+    tween(520, k => { const sc = 1 + .16 * k; p.setAttribute("transform", "translate(" + c.c[0] + " " + c.c[1] + ") scale(" + sc + ") translate(" + (-c.c[0]) + " " + (-c.c[1]) + ")"); p.setAttribute("opacity", (.7 * (1 - k)).toFixed(2)); }, () => p.remove());
+  }, delay));
+}
+function plusOne(s, key){
+  const A = slotAngle(s), p = P(R1 + 96, A);
+  const t = el("text", {x:p[0], y:p[1], "text-anchor":anchorFor(A)}, gFx);
+  quiet[s] = performance.now() + 1500;
+  const a = el("tspan", {"font-size":98}, t); a.textContent = "+1";
+  const b = el("tspan", {"font-size":54, dx:16}, t); b.textContent = ITEMS[key].name;
+  tween(1500, k => { t.setAttribute("y", p[1] - 46 * (1 - (1 - k) * (1 - k))); t.setAttribute("opacity", k < .6 ? 1 : (1 - (k - .6) / .4).toFixed(2)); }, () => t.remove());
+}
+function dropToWorld(key, p, full){
+  const it = {id:++uid, key, x:clamp(p.x, 100, 1900), y:Math.min(p.y, FLOOR)};
+  world.push(it); renderWorld();
+  const y0 = it.y;
+  tween(380, k => { it.y = y0 + (FLOOR - y0) * k * k; });
+  if (full) dropNote = {x:it.x, y:Math.min(y0 + 110, FLOOR - 60), until: performance.now() + 1300, text:"ITEM DROPS"};
+}
+// what was in a slot is pushed out: it hops outward and falls to the ground
+function eject(old, s){
+  const c = cells[s], side = Math.cos(rad(c.A)) >= 0 ? 1 : -1;
+  for (let i = 0; i < old.n; i++) {
+    const it = {id:++uid, key:old.key, x:c.c[0], y:c.c[1]};
+    world.push(it);
+    const x0 = it.x, y0 = it.y, x1 = clamp(x0 + side * (150 + 150 * Math.abs(Math.cos(rad(c.A))) + i * 130), 100, 1900);
+    tween(560, k => { it.x = x0 + (x1 - x0) * k; it.y = y0 + (FLOOR - y0) * k * k - 130 * Math.sin(Math.PI * k); });
+    if (i === 0) dropNote = {x:x1, y:FLOOR - 120, until: performance.now() + 1500, text:"PUSHED OUT"};
+  }
+  renderWorld();
+}
+
+// ---- actions ----
+function setOpen(v){
+  open = v; const from = openT, to = v ? 1 : 0;
+  if (!v && held && held.phase === "ghost") held = null;
+  tween(v ? 320 : 200, k => { const e = 1 - (1 - k) * (1 - k); openT = from + (to - from) * e; });
+}
+function startHold(src){ if (holdSrc) return; holdSrc = src; holdStart = performance.now(); holdFired = false; }
+function endHold(src){ if (holdSrc !== src) return; if (!holdFired) reloadUntil = performance.now() + 650; holdSrc = ""; }
+function release(){
+  compute();
+  const h = held, p = {x:pointer.x, y:pointer.y}; held = null;
+  if (h.phase === "ghost") {
+    const s = h.from, c = cells[s]; returning = s;
+    fly(h.key, p, {x:c.c[0], y:c.c[1]}, 150, 112, .5, 150, () => { returning = 0; ripple(s); transient = {slot:s, l1:ITEMS[h.key].name, l2:"RETURNED", c1:"var(--text)", c2:"var(--cyan)", until: performance.now() + 1200}; });
+    return;
+  }
+  if (inAssist && targetSlot) {
+    const s = targetSlot, mode = targetMode, c = cells[s];
+    if (mode === "swap") { const old = slots[s-1]; slots[s-1] = null; if (old) eject(old, s); }   // full inventory: the new item takes this slot
+    incoming[s] = h.key;
+    fly(h.key, p, {x:c.c[0], y:c.c[1]}, 150, 112, 1, mode === "pull" ? 300 : 170, () => { delete incoming[s]; if (slots[s-1]) slots[s-1].n += 1; else slots[s-1] = {key:h.key, n:1}; ripple(s); plusOne(s, h.key); });
+  } else if (inAssist && warn) {
+    flashUntil = performance.now() + 1400; dropToWorld(h.key, p, true);
+  } else dropToWorld(h.key, p, false);
+}
+
+// ---- per-frame logic ----
+function compute(){
+  const now = performance.now(), pl = polar(pointer), ready = open && openT > .95;
+  hoverSlot = ready && active ? slotAt(pl) : 0;
+  inAssist = ready && active && assist(pl);
+  targetSlot = 0; targetMode = ""; warn = now < flashUntil;
+  if (held) {
+    if (held.phase === "ghost" && !inAssist) { const v = slots[held.from - 1]; if (v) { v.n -= 1; if (v.n <= 0) slots[held.from - 1] = null; } held.phase = "solid"; held.from = 0; }
+    if (held.phase === "solid" && inAssist) {
+      const key = held.key, st = stackSlot(key, hoverSlot), free = firstEmpty(), hv = hoverSlot ? slots[hoverSlot - 1] : null;
+      // 1. the same item is already in the inventory with room: pulled into that stack, wherever it is dropped
+      if (st) { targetSlot = st; targetMode = st === hoverSlot ? "stack" : "pull"; }
+      else if (hoverSlot && !kindOf(hoverSlot)) { targetSlot = hoverSlot; targetMode = "direct"; }
+      else if (free) { targetSlot = free; targetMode = "assist"; }
+      // 2. inventory full, dropped on a slot holding another item: that item is pushed out
+      else if (hv && hv.key !== key && !incoming[hoverSlot]) { targetSlot = hoverSlot; targetMode = "swap"; }
+      else warn = true;
+    }
+  }
+}
+function setLabel(s, raised, l1, l2, c1, c2){
+  const A = slotAngle(s), p = P(R1 + (raised ? RAISE : 0) + 64, A), anc = anchorFor(A);
+  lab1.setAttribute("x", p[0]); lab1.setAttribute("y", p[1]); lab1.setAttribute("text-anchor", anc); lab1.style.fill = c1; lab1.textContent = l1;
+  lab2.setAttribute("x", p[0]); lab2.setAttribute("y", p[1] + 28); lab2.setAttribute("text-anchor", anc); lab2.style.fill = c2; lab2.textContent = l2;
+  lab1.style.display = lab2.style.display = "";
+}
+function frame(){
+  const now = performance.now();   // one clock for everything (the rAF timestamp can differ from it)
+  // tweens
+  for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i], k = clamp((now - t.t0) / t.dur, 0, 1); t.fn(k); if (k >= 1) { tweens.splice(i, 1); t.done && t.done(); } }
+  // hold to open / close
+  let prog = 0;
+  if (holdSrc) { prog = Math.min(1, (now - holdStart) / HOLD_MS); if (prog >= 1 && !holdFired) { holdFired = true; setOpen(!open); } }
+  compute();
+  const e = E();
+  // emitter
+  const circ = 2 * Math.PI * 58;
+  ringEl.setAttribute("stroke-dashoffset", (circ * (1 - (holdSrc && !holdFired ? prog : 0))).toFixed(1));
+  ringEl.style.display = holdSrc && !holdFired ? "" : "none";
+  ringBase.style.display = (!open || holdSrc) ? "" : "none";
+  hintG.style.display = (!open && openT < .05 && !held) ? "" : "none";
+  reloadTxt.setAttribute("opacity", now < reloadUntil ? ((reloadUntil - now) / 650).toFixed(2) : 0);
+  // band
+  const sc = .6 + .4 * openT;
+  gBand.setAttribute("transform", "translate(" + e.x + " " + e.y + ") scale(" + sc.toFixed(3) + ") translate(" + (-e.x) + " " + (-e.y) + ")");
+  gBand.setAttribute("opacity", openT.toFixed(2));
+  gBand.style.display = openT > 0.01 ? "" : "none";
+  gBand.classList.toggle("warn", warn);
+  for (let s = 1; s <= 5; s++) {
+    const c = cells[s], v = slots[s-1], key = v ? v.key : null;
+    const gripHere = (held && held.phase === "ghost" && held.from === s) || returning === s;
+    const shown = v ? v.n - (gripHere ? 1 : 0) : 0;      // what is still lying in the slot
+    let st;
+    if (warn) st = "full";
+    else if (gripHere) st = shown > 0 ? "hi" : "grip";
+    else if (v) st = ((hoverSlot === s && !held) || targetSlot === s || incoming[s]) ? "hi" : "item";
+    else st = (targetSlot === s || incoming[s]) ? "target" : "empty";
+    if (shown !== c.shown) { c.shown = shown; c.qt.textContent = "x" + shown; c.qt.style.display = shown >= 2 ? "" : "none"; }
+    if (st !== c.st) { c.g.setAttribute("class", "cell is-" + st); c.st = st; }
+    if (key !== c.key) { c.key = key; if (key) { const [w, h] = size(key, 112); c.icon.setAttribute("href", ITEMS[key].src); c.icon.setAttribute("x", c.c[0] - w / 2); c.icon.setAttribute("y", c.c[1] - h / 2); c.icon.setAttribute("width", w); c.icon.setAttribute("height", h); } else c.icon.removeAttribute("href"); }
+  }
+  cntEl.textContent = count() + "/5";
+  // labels
+  lab1.style.display = lab2.style.display = "none";
+  if (openT > .95 && !warn) {
+    if (held && held.phase === "ghost") setLabel(held.from, true, ITEMS[held.key].name, "GRIPPED", "var(--gold)", "var(--gold)");
+    else if (held && targetSlot) {
+      if (targetMode === "direct") setLabel(targetSlot, true, "SLOT " + targetSlot, "RELEASE TO STORE", "var(--gold)", "var(--gold)");
+      else if (targetMode === "stack") setLabel(targetSlot, true, "SLOT " + targetSlot, "RELEASE TO STACK", "var(--gold)", "var(--gold)");
+      else if (targetMode === "pull") setLabel(targetSlot, true, "SAME ITEM", "AUTO STACK", "var(--text)", "var(--cyan)");
+      else if (targetMode === "swap") setLabel(targetSlot, true, "SLOT " + targetSlot, "RELEASE TO REPLACE", "var(--gold)", "var(--gold)");
+      else setLabel(targetSlot, true, "FIRST FREE SLOT", "AUTO ASSIGN", "var(--text)", "var(--cyan)");
+    }
+    else if (!held && hoverSlot && slots[hoverSlot - 1] && !(quiet[hoverSlot] > now)) setLabel(hoverSlot, true, ITEMS[slots[hoverSlot - 1].key].name, "GRIP TO TAKE", "var(--gold)", "var(--orange)");
+    else if (transient && now < transient.until) setLabel(transient.slot, false, transient.l1, transient.l2, transient.c1, transient.c2);
+  }
+  fullTxt.style.display = warn && openT > .5 ? "" : "none";
+  if (dropNote && now < dropNote.until) { dropTxt.style.display = ""; dropTxt.textContent = dropNote.text; dropTxt.setAttribute("x", dropNote.x); dropTxt.setAttribute("y", dropNote.y); } else dropTxt.style.display = "none";
+  // world items
+  for (const it of world) { const w = worldEls.get(it.id); if (!w) continue; w.im.setAttribute("x", it.x - w.w / 2); w.im.setAttribute("y", it.y - w.h / 2); w.sh.setAttribute("cx", it.x); w.sh.setAttribute("cy", FLOOR + w.h / 2 - 4); w.sh.setAttribute("opacity", (.15 + .3 * clamp(1 - (FLOOR - it.y) / 500, 0, 1)).toFixed(2)); }
+  // held item
+  if (held) {
+    const [w, h] = size(held.key, 150);
+    heldImg.style.display = ""; heldImg.setAttribute("href", ITEMS[held.key].src);
+    heldImg.setAttribute("x", pointer.x - w / 2); heldImg.setAttribute("y", pointer.y - h / 2); heldImg.setAttribute("width", w); heldImg.setAttribute("height", h);
+    heldImg.setAttribute("opacity", held.phase === "ghost" ? .5 : 1);
+    const showHand = held.phase === "solid" && !inAssist;
+    handLab1.style.display = handLab2.style.display = showHand ? "" : "none";
+    if (showHand) { handLab1.textContent = ITEMS[held.key].name; handLab1.setAttribute("x", pointer.x); handLab1.setAttribute("y", pointer.y + h / 2 + 46); handLab2.setAttribute("x", pointer.x); handLab2.setAttribute("y", pointer.y + h / 2 + 70); }
+    // dotted line to the slot the item will go to, when that is not the slot under the hand
+    const tgt = held.phase === "solid" && targetSlot && targetSlot !== hoverSlot ? cells[targetSlot] : null;
+    guide.style.display = tgt ? "" : "none";
+    if (tgt) { guide.setAttribute("x1", pointer.x); guide.setAttribute("y1", pointer.y); guide.setAttribute("x2", tgt.c[0] + RAISE * Math.cos(rad(tgt.A))); guide.setAttribute("y2", tgt.c[1] - RAISE * Math.sin(rad(tgt.A))); }
+  } else { heldImg.style.display = "none"; handLab1.style.display = handLab2.style.display = "none"; guide.style.display = "none"; }
+  // cursor
+  gCur.style.display = active ? "" : "none";
+  gCur.setAttribute("transform", "translate(" + pointer.x.toFixed(1) + " " + pointer.y.toFixed(1) + ")");
+  const can = !held && (Math.hypot(pointer.x - e.x, pointer.y - e.y) < 75 || (hoverSlot && slots[hoverSlot - 1]) || worldAt(pointer));
+  gCur.setAttribute("class", "cursor" + (pressed ? " down" : (can ? " can" : "")));
+  gCur.firstElementChild.setAttribute("r", pressed ? 15 : 24);
+  requestAnimationFrame(frame);
+}
+
+// ---- input ----
+function toScene(ev){ const m = svg.getScreenCTM(); if (!m) return pointer; const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(m.inverse()); return {x:q.x, y:q.y}; }
+svg.addEventListener("pointermove", ev => { pointer = toScene(ev); active = true; });
+svg.addEventListener("pointerleave", () => { if (!pressed) active = false; });
+svg.addEventListener("pointerdown", ev => {
+  pointer = toScene(ev); active = true; pressed = true;
+  try { svg.setPointerCapture(ev.pointerId); } catch (err) {}
+  ev.preventDefault(); compute();
+  const e = E();
+  if (held) return;
+  if (Math.hypot(pointer.x - e.x, pointer.y - e.y) < 75) { startHold("ptr"); return; }
+  if (hoverSlot && slots[hoverSlot - 1]) { held = {key:slots[hoverSlot - 1].key, from:hoverSlot, phase:"ghost"}; transient = null; return; }
+  const it = worldAt(pointer);
+  if (it) { world.splice(world.indexOf(it), 1); renderWorld(); held = {key:it.key, from:0, phase:"solid"}; }
+});
+function up(ev){ if (!pressed) return; pointer = toScene(ev); pressed = false; endHold("ptr"); if (held) release(); if (ev.pointerType === "touch") active = false; }
+svg.addEventListener("pointerup", up);
+svg.addEventListener("pointercancel", up);
+const holdKey = () => hand === "left" ? "y" : "b";
+window.addEventListener("keydown", ev => { if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return; if (ev.key.toLowerCase() === holdKey()) { startHold("key"); ev.preventDefault(); } });
+window.addEventListener("keyup", ev => { if (ev.key.toLowerCase() === holdKey()) endHold("key"); });
+window.addEventListener("blur", () => { holdSrc = ""; });
+
+function setHand(h){
+  hand = h; holdSrc = "";
+  $("bgL").style.display = h === "left" ? "" : "none"; $("bgR").style.display = h === "left" ? "none" : "";
+  $("handL").setAttribute("aria-pressed", String(h === "left")); $("handR").setAttribute("aria-pressed", String(h === "right"));
+  $("k1").textContent = $("k2").textContent = h === "left" ? "Y" : "B";
+  gFx.innerHTML = ""; buildEmitter(); buildBand();
+}
+$("handL").addEventListener("click", () => setHand("left"));
+$("handR").addEventListener("click", () => setHand("right"));
+$("reset").addEventListener("click", () => { tweens = []; gFx.innerHTML = ""; gHeld.innerHTML = ""; fresh(); buildLabels(); renderWorld(); buildBand(); });
+
+function start(data){
+  fresh();
+  if (data && Array.isArray(data.slots) && Array.isArray(data.world)) { slots = data.slots.map(v => typeof v === "string" ? {key:v, n:1} : (v && ITEMS[v.key] ? {key:v.key, n:clamp(v.n | 0, 1, MAX_STACK)} : null)); world = data.world.map(w => ({id:++uid, key:w.key, x:w.x, y:FLOOR})); open = !!data.open; openT = open ? 1 : 0; if (data.hand === "right") hand = "right"; }
+  if (location.hash === "#open") { open = true; openT = 1; }
+  buildLabels(); setHand(hand); renderWorld();
+  requestAnimationFrame(frame);
+}
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({slots: slots.map(v => v ? {key:v.key, n:v.n} : null), world: world.map(w => ({key:w.key, x:w.x})), open, hand}));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+
+</body></html>
